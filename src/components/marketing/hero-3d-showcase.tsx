@@ -262,8 +262,9 @@ export function Hero3DShowcase() {
 
       {/* 2. Main 3D Stage Container with Real Perspective */}
       <div className="relative mt-6 [perspective:1400px]">
-        {/* Ambient Halo Behind Stage */}
-        <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-r from-cyan-500/15 via-sky-500/10 to-indigo-500/15 blur-3xl transition-all duration-500 group-hover:scale-105 group-hover:from-cyan-400/30 group-hover:via-sky-400/25 group-hover:to-blue-500/30 group-hover:opacity-100 dark:from-cyan-500/20 dark:via-blue-600/15 dark:to-purple-600/15" />
+        {/* Ambient Cosmic Halo Behind Stage */}
+        <div className="pointer-events-none absolute -inset-8 -z-10 rounded-[48px] bg-gradient-to-r from-cyan-500/25 via-blue-600/20 to-purple-600/25 blur-3xl transition-all duration-700 group-hover:scale-110 group-hover:from-cyan-400/40 group-hover:via-sky-500/35 group-hover:to-indigo-500/40" />
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[450px] w-[750px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(6,182,212,0.22),rgba(59,130,246,0.12)_45%,transparent_70%)] blur-2xl" />
 
         {/* 3D Floating & Tilted Interactive Card Platform (Continuous Sekin Tebranish + 3D Hover) */}
         <motion.div
@@ -290,7 +291,7 @@ export function Hero3DShowcase() {
             scale: 1.015,
             transition: { duration: 0.35, ease: "easeOut" },
           }}
-          className="group relative transform-gpu cursor-default rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_30px_80px_rgba(6,182,212,0.35),0_0_50px_rgba(14,165,233,0.25)] sm:p-7 dark:border-sky-500/30 dark:bg-[#060c22]/95 dark:shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_40px_rgba(14,165,233,0.15)] dark:hover:border-cyan-400/90 dark:hover:shadow-[0_35px_90px_rgba(0,0,0,0.95),0_0_60px_rgba(6,182,212,0.35)]"
+          className="group relative transform-gpu cursor-default rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_30px_90px_rgba(6,182,212,0.4),0_0_55px_rgba(14,165,233,0.3)] sm:p-7 dark:border-sky-500/30 dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#0c193e_0%,#07102a_50%,#030716_100%)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_45px_rgba(14,165,233,0.2)] dark:hover:border-cyan-400/90 dark:hover:shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(6,182,212,0.4)]"
         >
           {/* Top Holographic Specular Light Line */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80 transition-all duration-300 group-hover:h-[3px] group-hover:opacity-100 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.9)]" />
@@ -332,11 +333,41 @@ export function Hero3DShowcase() {
             </div>
           </div>
 
-          {/* Live Document Preview Canvas (Looks like an authentic A4 official paper) */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/80 p-5 shadow-inner sm:p-8 dark:border-slate-800 dark:bg-gradient-to-b dark:from-[#0a122c] dark:to-[#050b1e]">
+          {/* Live Document Preview Canvas with 3D Cyber-Academic Hologram Background */}
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white via-slate-50/90 to-slate-100/95 p-5 shadow-2xl backdrop-blur-xl sm:p-8 dark:border-sky-500/35 dark:bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,rgba(14,165,233,0.18)_0%,rgba(59,130,246,0.08)_42%,rgba(2,6,23,0.95)_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.85)]">
+            {/* Top specular accent line */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent opacity-90 shadow-[0_0_15px_rgba(56,189,248,0.8)]" />
+
+            {/* Ambient Holographic Radial Orbs in Canvas Corners */}
+            <div className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-cyan-500/25 blur-3xl transition-all duration-700 group-hover:scale-125 group-hover:opacity-100 dark:bg-cyan-400/20" />
+            <div className="pointer-events-none absolute -right-20 -bottom-20 h-64 w-64 rounded-full bg-indigo-500/25 blur-3xl transition-all duration-700 group-hover:scale-125 group-hover:opacity-100 dark:bg-indigo-600/20" />
+            <div className="pointer-events-none absolute top-12 left-1/2 h-36 w-[520px] -translate-x-1/2 rounded-full bg-sky-400/15 blur-2xl dark:bg-sky-400/20" />
+
+            {/* Official Academic Guilloche & Micro-Security Pattern */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.06] dark:opacity-[0.14]"
+              style={{
+                backgroundImage: `
+                  linear-gradient(to right, rgba(56,189,248,0.4) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(56,189,248,0.4) 1px, transparent 1px)
+                `,
+                backgroundSize: "28px 28px",
+                maskImage: "radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 90%)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 85% 70% at 50% 40%, #000 30%, transparent 90%)",
+              }}
+            />
+
+            {/* 3D Holographic Crest / Guilloche Circles behind title */}
+            <div className="pointer-events-none absolute top-[38%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center opacity-10 dark:opacity-20">
+              <div className="h-80 w-80 animate-[spin_80s_linear_infinite] rounded-full border border-dashed border-cyan-400/40" />
+              <div className="absolute h-60 w-60 rounded-full border border-sky-400/30" />
+              <div className="absolute h-44 w-44 animate-[spin_50s_linear_infinite_reverse] rounded-full border border-dashed border-indigo-400/30" />
+            </div>
+
             {/* Watermark Logo in Background */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.04] dark:opacity-[0.06]">
-              <span className="text-7xl font-black tracking-widest text-slate-900 sm:text-9xl dark:text-white">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.05] select-none dark:opacity-[0.08]">
+              <span className="bg-gradient-to-b from-cyan-400 via-sky-300 to-transparent bg-clip-text text-7xl font-black tracking-widest text-transparent sm:text-9xl">
                 DOCNOVA
               </span>
             </div>
@@ -361,8 +392,8 @@ export function Hero3DShowcase() {
               </div>
             </div>
 
-            {/* Document Table of Contents / Outline Preview with Interactive Hover Items */}
-            <div className="relative mt-6 space-y-2 rounded-xl border border-slate-200/80 bg-white/70 p-4 transition-colors duration-300 group-hover:border-cyan-500/40 sm:p-5 dark:border-slate-800/80 dark:bg-[#070e24]/70 dark:group-hover:border-cyan-500/30">
+            {/* Document Table of Contents / Outline Preview with Frosted Glass Plate */}
+            <div className="relative mt-6 space-y-2 rounded-xl border border-slate-200/90 bg-white/80 p-4 shadow-md backdrop-blur-xl transition-all duration-300 group-hover:border-cyan-500/40 sm:p-5 dark:border-sky-500/25 dark:bg-[#07112c]/80 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_10px_25px_rgba(0,0,0,0.4)] dark:group-hover:border-cyan-400/35">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2 text-xs font-bold text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
                 <span>Mundarija va Tuzilishi</span>
                 <span>Hajm</span>
