@@ -15,6 +15,7 @@ import {
   Calculator,
   FileImage,
   Coins,
+  FileCheck2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ interface StudentSubNavProps {
     | "image-topics"
     | "exam-prep"
     | "mock-test"
+    | "titul-generator"
     | "tokens";
   className?: string;
 }
@@ -42,6 +44,7 @@ export interface StudentSectionItem {
     | "image-topics"
     | "exam-prep"
     | "mock-test"
+    | "titul-generator"
     | "tokens";
   title: string;
   shortTitle: string;
@@ -102,11 +105,11 @@ export const STUDENT_SECTIONS: StudentSectionItem[] = [
   },
   {
     id: "exam-prep",
-    title: "Test va Imtihonlarga tayyorgarlik",
-    shortTitle: "Imtihon & Test",
+    title: "Hemis va Oraliq nazorat",
+    shortTitle: "Hemis & Nazorat",
     href: "/academic/exam-prep",
     icon: CheckSquare,
-    badge: "Biletlar & MCQ",
+    badge: "Hemis & Testlar",
   },
   {
     id: "mock-test",
@@ -116,6 +119,14 @@ export const STUDENT_SECTIONS: StudentSectionItem[] = [
     icon: Globe2,
     badge: "IELTS • TRKI • TÖMER",
     isFeatured: true,
+  },
+  {
+    id: "titul-generator",
+    title: "Hemis Titul Generator",
+    shortTitle: "Titul Generator",
+    href: "/academic/titul-generator",
+    icon: FileCheck2,
+    badge: "OTM Standart",
   },
   {
     id: "tokens",
@@ -147,11 +158,14 @@ export function StudentSubNav({ activeTab, className }: StudentSubNavProps) {
                 : pathname.includes("/academic/referat") ||
                     pathname.includes("/academic/essay-builder")
                   ? "referat"
-                  : pathname.includes("/academic/exam-prep")
-                    ? "exam-prep"
-                    : pathname.includes("/academic/coursework") || pathname === "/coursework"
-                      ? "coursework"
-                      : undefined);
+                  : pathname.includes("/academic/titul-generator")
+                    ? "titul-generator"
+                    : pathname.includes("/academic/exam-prep") ||
+                        pathname.includes("/academic/hemis-nazorat")
+                      ? "exam-prep"
+                      : pathname.includes("/academic/coursework") || pathname === "/coursework"
+                        ? "coursework"
+                        : undefined);
 
   return (
     <div

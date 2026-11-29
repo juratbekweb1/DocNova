@@ -29,6 +29,7 @@ import {
   ArrowUpRight,
   FileImage,
   Coins,
+  Gift,
 } from "lucide-react";
 import { StudentSubNav } from "@/components/academic/student-sub-nav";
 import { AcademicBackground3D } from "@/components/marketing/academic-background-3d";
@@ -259,18 +260,18 @@ export default function AcademicHubPage() {
     },
     {
       id: "exam-prep",
-      title: "Test va Imtihonlarga tayyorgarlik",
-      subtitle: "Bilet savollari yechimlari va interaktiv testlar",
+      title: "Hemis va Oraliq nazorat",
+      subtitle: "Testlar yechimi, bilet savollari va AI shpargalka",
       description:
-        "Fanlar bo'yicha imtihon biletlari, 10 talik variantli testlar (MCQ) va tushuntirishli yechimlar orqali sessiyaga 100% tayyorlaning.",
+        "Hemis oraliq (ON) va yakuniy (YN) testlari (MCQ), bilet savollarining to'liq yozma javoblari hamda kamera orqali tezkor AI test yechuvchi.",
       href: "/academic/exam-prep",
       secondaryHref: "/academic/exam-prep?mode=image",
       secondaryCta: "Rasm tashlash",
       icon: CheckSquare,
-      badge: "Interaktiv",
+      badge: "Hemis ON / YN",
       badgeStyle: "bg-purple-500/15 text-purple-300 border-purple-500/35",
-      stats: "Biletlar • Testlar • Shpargalkalar",
-      cta: "Imtihonga tayyorlanish",
+      stats: "Hemis testlari • Biletlar • Instant AI",
+      cta: "Hemis & Testlarni yechish",
       gridSpan: "col-span-1",
       theme: {
         borderHover: "dark:group-hover:border-purple-400 group-hover:border-purple-500",
@@ -370,6 +371,19 @@ export default function AcademicHubPage() {
   ];
 
   const utilityTools = [
+    {
+      id: "titul-generator",
+      title: "Hemis & Titul Generator",
+      description:
+        "OTM gerbi va davlat standarti bilan 1 soniyada tayyor Titul varaq (.docx & PDF).",
+      href: "/academic/titul-generator",
+      icon: FileCheck2,
+      badge: "Hemis 2026",
+      theme: {
+        borderHover: "hover:border-cyan-400/70",
+        iconBox: "border-cyan-500/30 bg-cyan-500/10 text-cyan-400",
+      },
+    },
     {
       id: "merge-pdf",
       title: "PDF Birlashtirish",
@@ -532,6 +546,13 @@ export default function AcademicHubPage() {
               </div>
 
               <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+                <Link
+                  href="/academic/referral"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95 sm:w-auto sm:text-sm"
+                >
+                  <Gift className="h-4 w-4" />
+                  <span>🎁 Bepul token olish</span>
+                </Link>
                 <Link
                   href="/academic/tokens"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-md shadow-amber-500/30 transition-all hover:scale-105 active:scale-95 sm:w-auto sm:text-sm"

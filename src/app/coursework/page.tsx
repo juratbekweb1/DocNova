@@ -29,6 +29,7 @@ import {
   AlertTriangle,
   ShieldCheck,
   FileImage,
+  FileCheck2,
 } from "lucide-react";
 import { StudentSubNav } from "@/components/academic/student-sub-nav";
 import { GalleryTopicTriggerButton } from "@/components/academic/image-topic-parser";
@@ -1928,6 +1929,15 @@ export default function CourseworkGenerator() {
                   <span>{downloading ? "⏳" : "📥"}</span>
                   <span>{downloading ? downloadProgress || "Yuklanmoqda..." : "PDF (.pdf)"}</span>
                 </button>
+
+                {/* Hemis Titul */}
+                <Link
+                  href="/academic/titul-generator"
+                  className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-sky-400/50 bg-sky-500/10 px-3.5 py-2 text-xs font-bold text-sky-400 shadow-sm transition-all hover:scale-105 hover:bg-sky-500/20"
+                >
+                  <FileCheck2 className="h-4 w-4 shrink-0" />
+                  <span>🎓 Hemis Titul</span>
+                </Link>
 
                 {/* Print */}
                 <button

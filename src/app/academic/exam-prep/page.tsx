@@ -242,14 +242,18 @@ export default function AcademicExamPrepPage() {
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-semibold text-purple-400">
               <CheckSquare className="h-3.5 w-3.5" />
-              <span>Sessiya & Oraliq Nazoratlar</span>
+              <span>Hemis ON / YN & Oraliq Nazoratlar</span>
             </div>
             <h1 className="text-foreground text-2xl font-extrabold sm:text-3xl">
-              Test va Imtihonlarga tayyorgarlik
+              Hemis va Oraliq nazorat{" "}
+              <span className="bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
+                (Test & Bilet Yechuvchi AI)
+              </span>
             </h1>
             <p className="text-foreground-secondary mt-1 max-w-2xl text-xs sm:text-sm">
-              Fanlar bo&apos;yicha imtihon biletlari, 10 talik test savollari (MCQ) va to&apos;liq
-              tushuntirishli yechimlar to&apos;plami.
+              Hemis tizimi oraliq (ON) va yakuniy (YN) nazoratlari, test savollari (MCQ) yechimi,
+              bilet savollarining to&apos;liq yozma javoblari hamda kamera orqali tezkor AI test
+              yechish.
             </p>
           </div>
         </div>
@@ -491,6 +495,15 @@ export default function AcademicExamPrepPage() {
                   onChange={handleChange}
                   className="border-border bg-background text-foreground w-full rounded-xl border px-3.5 py-2.5 text-xs focus:border-purple-400 focus:outline-none sm:text-sm"
                 >
+                  <option value="Hemis Oraliq Nazorat (ON) — Variantli testlar (MCQ) va to'g'ri javob izohlari">
+                    Hemis Oraliq Nazorat (ON) — Testlar (MCQ) va to&apos;g&apos;ri javob izohlari
+                  </option>
+                  <option value="Hemis Yakuniy Nazorat (YN) — Bilet savollari va to'liq yozma javoblar">
+                    Hemis Yakuniy Nazorat (YN) — Bilet savollari va to&apos;liq yozma javoblar
+                  </option>
+                  <option value="Kamera yoki Rasm orqali test savollarini tezkor yechish (Instant AI Solver)">
+                    Kamera / Rasm orqali test savollarini yechish (Instant AI Solver)
+                  </option>
                   <option value="Bilet savollari va to'liq yechimlar">
                     Bilet savollari va to&apos;liq yozma javoblar
                   </option>
@@ -498,7 +511,7 @@ export default function AcademicExamPrepPage() {
                     Variantli Testlar (MCQ 10 ta savol + to&apos;g&apos;ri javob izohi)
                   </option>
                   <option value="Tezkor shpargalka va qisqa konspekt">
-                    Tezkor shpargalka va qisqa konspekt
+                    Tezkor shpargalka, formulalar va qisqa konspekt
                   </option>
                 </select>
               </div>

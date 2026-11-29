@@ -20,6 +20,7 @@ import {
   Wifi,
   Flame,
   Check,
+  Gift,
 } from "lucide-react";
 import { StudentSubNav } from "@/components/academic/student-sub-nav";
 import {
@@ -239,6 +240,32 @@ export default function AcademicTokensPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Referral Callout */}
+        <div className="mb-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-slate-900/40 p-4 backdrop-blur-md sm:flex-row sm:p-5">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-300">
+              <Gift className="h-6 w-6" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-white sm:text-base">
+                Pul to&apos;lashni xohlamaysizmi? Do&apos;stingizni taklif qiling!
+              </h4>
+              <p className="text-xs text-slate-300">
+                Har bir ro&apos;yxatdan o&apos;tgan do&apos;stingiz uchun sizga +1 Token,
+                do&apos;stingizga esa +1 bonus token beriladi.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/academic/referral"
+            className="flex shrink-0 items-center gap-2 rounded-xl border border-emerald-400/40 bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:scale-105 active:scale-95 sm:text-sm"
+          >
+            <Gift className="h-4 w-4" />
+            <span>🎁 Bepul token olish</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
         {/* =========================================================================

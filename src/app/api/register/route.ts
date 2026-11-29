@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return rateLimitResponse;
     }
 
-    const { email, name, password } = await request.json();
+    const { email, name, password, referralCode } = await request.json();
 
     if (!email || !name || !password) {
       return NextResponse.json(
@@ -29,8 +29,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "User with this email already exists" }, { status: 400 });
     }
 
+    // Check optional referral
+    let referrer = null;
+    if (referralCode && typeof referralCode === "string") {
+      try {
+        referrer = await prisma.user.findFirst({
+          where: {
+            OR: [{ id: referralCode.trim() }, { username: referralCode.trim() }],
+          },
+          select: { id: true },
+        });
+      } catch (e) {
+        console.warn("Referral lookup failed non-fatally:", e);
+      }
+    }
+
     // Hash password with high cost factor for premium security
     const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Initial tokens: 3 by default + 1 extra bonus if invited via referral!
+    const initialTokens = referrer ? 4 : 3;
 
     // Create user and a default Personal Organization
     const user = await prisma.user.create({
@@ -38,6 +56,7 @@ export async function POST(request: NextRequest) {
         email,
         name,
         passwordHash: hashedPassword,
+        academicTokens: initialTokens,
         organizations: {
           create: {
             role: "OWNER",
@@ -56,6 +75,18 @@ export async function POST(request: NextRequest) {
         name: true,
       },
     });
+
+    // Award bonus token to referring user
+    if (referrer) {
+      try {
+        await prisma.user.update({
+          where: { id: referrer.id },
+          data: { academicTokens: { increment: 1 } },
+        });
+      } catch (err) {
+        console.error("Referrer bonus increment error:", err);
+      }
+    }
 
     return NextResponse.json({ message: "User created successfully", user }, { status: 201 });
   } catch (error) {

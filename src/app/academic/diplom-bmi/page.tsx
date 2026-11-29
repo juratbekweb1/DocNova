@@ -1290,6 +1290,13 @@ export default function DiplomBmiPage() {
                       <FileDown className="h-3.5 w-3.5" />
                       <span>{isExportingPdf ? "PDF..." : "PDF (.pdf)"}</span>
                     </button>
+                    <Link
+                      href="/academic/titul-generator"
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-sky-400/50 bg-sky-500/10 px-3 py-1.5 text-xs font-bold text-sky-400 shadow-sm transition-all hover:bg-sky-500/20"
+                      title="Hemis titul varaq yaratish"
+                    >
+                      <span>🎓 Titul</span>
+                    </Link>
                     <button
                       onClick={handlePrint}
                       className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"

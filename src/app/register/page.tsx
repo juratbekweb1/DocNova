@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { signIn, useSession } from "next-auth/react";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const refCode = searchParams.get("ref") || searchParams.get("r") || "";
   const { status } = useSession();
   const [_error, setError] = useState<string | null>(null);
 
@@ -33,6 +35,7 @@ export default function RegisterPage() {
           name: `${data.firstName} ${data.lastName}`,
           phone: data.phone,
           password: data.password,
+          referralCode: refCode || undefined,
         }),
       });
 
@@ -70,8 +73,24 @@ export default function RegisterPage() {
         transition={{ duration: 0.6 }}
         className="relative z-10 w-full max-w-md"
       >
+        {refCode && (
+          <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-center text-xs font-semibold text-emerald-400 backdrop-blur-md">
+            🎁 Siz do&apos;stingiz taklifi orqali keldingiz! Ro&apos;yxatdan o&apos;tgach sizga
+            qo&apos;shimcha +1 bepul bonus token beriladi.
+          </div>
+        )}
         <RegisterForm onSubmit={handleRegister} />
       </motion.div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={<div className="flex min-h-screen items-center justify-center">Yuklanmoqda...</div>}
+    >
+      <RegisterContent />
+    </Suspense>
   );
 }

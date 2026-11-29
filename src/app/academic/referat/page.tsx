@@ -922,6 +922,13 @@ export default function AcademicReferatPage() {
                       <FileDown className="h-3.5 w-3.5" />
                       <span>{isExportingPdf ? "PDF..." : "PDF (.pdf)"}</span>
                     </button>
+                    <Link
+                      href="/academic/titul-generator"
+                      className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-sky-400/50 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-400 shadow-sm transition-all hover:bg-sky-500/20"
+                      title="Hemis titul varaq yaratish"
+                    >
+                      <span>🎓 Titul</span>
+                    </Link>
                     <button
                       onClick={handleCopy}
                       className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors"
