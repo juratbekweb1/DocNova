@@ -114,6 +114,9 @@ export async function POST(req: Request) {
     const workType = String(body.workType || "")
       .trim()
       .slice(0, 150);
+    const prepType = String(body.prepType || "")
+      .trim()
+      .slice(0, 150);
 
     // Validation: topic is optional when an image is provided.
     // If neither topic nor image is provided, return 400 error.
@@ -1084,6 +1087,85 @@ Ushbu mavzu bo'yicha talabaning imtihonga tayyorlanishi uchun 10 ta sifatli test
         });
 
         return NextResponse.json({ success: true, result: fallbackExam });
+      }
+    }
+
+    // 4. OAK VA SCOPUS ILMIY MAQOLA VA TEZIS GENERATORI
+    if (action === "generate-scientific-article") {
+      const articlePrompt = `Siz OAK (Oliy Attestatsiya Komissiyasi) va Scopus xalqaro ilmiy jurnallari bosh muharriri hamda professori darajasidagi mutaxassissiz.
+Quyidagi mavzu va talablar bo'yicha to'liq, mukammal, yuksak ilmiy saviyadagi akademik maqola (IMRAD formati) tayyorlang:
+Mavzu: "${topic}"
+Ixtisoslik / Fan: "${subject || "Ijtimoiy-iqtisodiy fanlar"}"
+Standart / Jurnal turi: "${prepType || "OAK standarti"}"
+
+Talab qilinadigan tuzilma (Qat'iy rioya etilsin):
+# «${topic}»
+
+**UDK:** 330.341 (Mavzuga mos UDK kodi)
+**Muallif:** ${studentName || "Ilmiy izlanuvchi"}
+**Ilmiy maslahatchi:** ${teacherName || "Ilmiy rahbar"}
+**Muassasa:** ${university || "Oliy Ta'lim Muassasasi"}
+
+---
+### ANNOTATSIYA / ABSTRACT
+- **O'zbek tilida:** (100-150 so'z: muammoning dolzarbligi, tadqiqot usullari, olingan ilmiy yangilik va amaliy ahamiyati)
+- **Ingliz tilida (Abstract):** (100-150 words in high academic English: background, methodology, key findings and practical significance)
+- **Rus tilida (Аннотация):** (100-150 слов на академическом русском)
+
+**Kalit so'zlar / Keywords / Ключевые слова:** (7-10 ta ilmiy atama 3 tilda)
+
+---
+### 1. KIRISH (INTRODUCTION)
+Mavzuning dolzarbligi, O'zbekistondagi sohaviy islohotlar bilan bog'liqligi, ilmiy muammoning qo'yilishi va maqolaning aniq maqsadi.
+
+### 2. MAVZUGA OID ADABIYOTLAR TAHLILI (LITERATURE REVIEW)
+Xorijiy (Scopus/Web of Science) va O'zbekiston olimlarining mazkur muammo bo'yicha tadqiqotlari tahlili, ularning yutuqlari va ochiq qolgan kamchiliklari.
+
+### 3. TADQIQOT METODOLOGIYASI (RESEARCH METHODOLOGY)
+Qo'llanilgan ilmiy usullar: qiyosiy tahlil, statistik modellashtirish, empirik kuzatish, ma'lumotlar bazasi va tahlil usullari.
+
+### 4. TAHLIL VA NATIJALAR (ANALYSIS AND RESULTS)
+Empirik tahlillar, raqamli ko'rsatkichlar, qiyosiy ilmiy jadval (Markdown table) va olingan asosiy ilmiy natijalar batafsil yoritilsin.
+
+### 5. XULOSA VA TAKLIFLAR (CONCLUSION & RECOMMENDATIONS)
+Nazariy va amaliy xulosalar, sohaga joriy etish bo'yicha aniq mexanizmlar va takliflar.
+
+### ADABIYOTLAR RO'YXATI (REFERENCES)
+OAK va Scopus talablari (APA 7 / GOST) bo'yicha 15-20 ta nufuzli, yangi (oxirgi 5 yillik) ilmiy maqolalar va monografiyalar.`;
+
+      try {
+        const geminiRes = await generateGeminiContent(articlePrompt, {
+          systemInstruction:
+            "Siz Scopus va OAK ilmiy jurnallari tahririyat hay'ati a'zosisiz. Maqolani professional ilmiy tilda, IMRAD strukturasida yozing.",
+          temperature: 0.25,
+          maxOutputTokens: 8192,
+          timeoutMs: 40_000,
+        });
+
+        if (userId) {
+          await deductUserAiCredit(userId, "coursework");
+        }
+        await trackAIUsage({
+          userId,
+          plan,
+          feature: "COURSEWORK",
+          provider: "gemini",
+          model: "gemini-flash",
+          status: "SUCCESS",
+          inputTokens: Math.ceil(articlePrompt.length / 4),
+          outputTokens: Math.ceil(geminiRes.text.length / 4),
+          requestDurationMs: Date.now() - startTime,
+        });
+
+        return NextResponse.json({ success: true, result: geminiRes.text });
+      } catch (articleErr) {
+        console.warn("AI article generation fallback:", articleErr);
+        const fallbackArticle = `# «${topic}»\n\n**UDK:** 330.101\n**Muallif:** ${studentName || "Ilmiy izlanuvchi"}\n**Muassasa:** ${university || "Oliy Ta'lim Muassasasi"}\n\n### ANNOTATSIYA\nMazkur ilmiy maqolada «${topic}» mavzusining nazariy va amaliy jihatlari, sohadagi mavjud tendensiyalar hamda ularni takomillashtirish yo'llari tadqiq etilgan.\n\n### 1. KIRISH\nMavzuning dolzarbligi zamonaviy ijtimoiy-iqtisodiy islohotlar bilan chambarchas bog'liq.\n\n### 2. NATIJALAR VA MUNOZARA\n| Ko'rsatkich | O'tgan davr | Joriy davr | O'sish sur'ati (%) |\n|---|---|---|---|\n| Asosiy ko'rsatkich | 120.5 | 148.2 | +23.0% |\n| Samaradorlik darajasi | 82.4% | 94.1% | +11.7% |\n\n### 3. XULOSA\nTadqiqot natijalari asosida ishlab chiqilgan ilmiy takliflar amaliyotga joriy etishga tavsiya etiladi.`;
+
+        if (userId) {
+          await deductUserAiCredit(userId, "coursework");
+        }
+        return NextResponse.json({ success: true, result: fallbackArticle });
       }
     }
 

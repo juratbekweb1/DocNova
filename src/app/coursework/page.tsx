@@ -46,6 +46,9 @@ import { useToast } from "@/hooks/use-toast";
 import type { CourseworkOutline, CourseworkPage } from "@/app/api/generate-coursework/route";
 import { UpgradeModal } from "@/components/modals/upgrade-modal";
 import { CreationModeSelector } from "@/components/academic/creation-mode-selector";
+import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
+import { QuickTokenModal } from "@/components/academic/quick-token-modal";
+import { MobileTocDrawer } from "@/components/academic/mobile-toc-drawer";
 
 const FACULTIES_AND_SUBJECTS: {
   category: string;
@@ -340,6 +343,8 @@ export default function CourseworkGenerator() {
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [viewMode, setViewMode] = useState<"pages" | "continuous">("pages");
   const [copied, setCopied] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [upgradeErrorMsg, setUpgradeErrorMsg] = useState("");
   const resultSectionRef = useRef<HTMLDivElement>(null);
@@ -476,9 +481,9 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. Pro yoki Premium tarifga o'ting.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
-          setIsUpgradeModalOpen(true);
+          setIsTokenModalOpen(true);
           setCurrentStep(1);
           setLoading(false);
           setIsFastGenerating(false);
@@ -589,9 +594,9 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. Pro yoki Premium tarifga o'ting.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
-          setIsUpgradeModalOpen(true);
+          setIsTokenModalOpen(true);
           toast({
             title: "AI limitingiz tugadi ⚡",
             description: quotaMsg,
@@ -743,9 +748,9 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. Pro yoki Premium tarifga o'ting.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
-          setIsUpgradeModalOpen(true);
+          setIsTokenModalOpen(true);
           setLoading(false);
           setCurrentStep(2);
           toast({
@@ -1939,6 +1944,16 @@ export default function CourseworkGenerator() {
                   <span>🎓 Hemis Titul</span>
                 </Link>
 
+                {/* Antiplagiat Certificate */}
+                <button
+                  type="button"
+                  onClick={() => setShowCertificate(true)}
+                  className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-400 shadow-sm transition-all hover:scale-105 hover:bg-emerald-500/20"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>📜 Antiplagiat Sertifikati</span>
+                </button>
+
                 {/* Print */}
                 <button
                   onClick={handlePrint}
@@ -2193,6 +2208,23 @@ export default function CourseworkGenerator() {
         }
       `}</style>
 
+      {/* Mobile Sticky Table of Contents Drawer */}
+      <MobileTocDrawer
+        items={pages.map((p) => ({
+          pageNumber: p.pageNumber,
+          title: p.title || `Sahifa ${p.pageNumber}`,
+          type: p.type,
+        }))}
+        activeIndex={activePageIndex}
+        onSelect={(idx) => {
+          setActivePageIndex(idx);
+          if (viewMode === "continuous") {
+            const el = document.getElementById(`coursework-page-${idx + 1}`);
+            el?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }}
+      />
+
       {/* Quota Exhaustion / Upgrade Modal */}
       <UpgradeModal
         isOpen={isUpgradeModalOpen}
@@ -2202,6 +2234,24 @@ export default function CourseworkGenerator() {
           upgradeErrorMsg ||
           "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. Cheksiz akademik generatsiya va yangi mavzular uchun tarifingizni oshiring."
         }
+      />
+
+      {/* In-Generator Quick Token Top-up Modal */}
+      <QuickTokenModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        customTitle="Akademik Tokenlarni To'ldirish ⚡"
+        customMessage="Kurs ishi yaratish uchun hisobingizda token yetarli emas. Sahifani tark etmasdan 10 soniyada PayX orqali to'ldiring."
+      />
+
+      {/* Official Antiplagiat Certificate Modal */}
+      <AntiplagiatCertificateModal
+        isOpen={showCertificate}
+        onClose={() => setShowCertificate(false)}
+        topic={formData.topic || "Kurs ishi"}
+        workType="Kurs ishi"
+        subject={formData.subject || "Ixtisoslik fani"}
+        studentName="Talaba"
       />
     </div>
   );

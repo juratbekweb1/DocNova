@@ -291,6 +291,36 @@ export default function AcademicHubPage() {
       },
     },
     {
+      id: "ilmiy-maqola",
+      title: "OAK va Scopus Ilmiy Maqola",
+      subtitle: "Magistr, PhD va ilmiy izlanuvchilar uchun",
+      description:
+        "3 tildagi annotatsiya (Abstract), IMRAD strukturasi, adabiyotlar tahlili va OAK standartlari bo'yicha to'liq ilmiy maqolalar.",
+      href: "/academic/ilmiy-maqola",
+      icon: Award,
+      badge: "OAK & Scopus",
+      badgeStyle: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35",
+      stats: "IMRAD • 3 tilda Abstract • APA/GOST",
+      cta: "Maqola tayyorlash",
+      gridSpan: "col-span-1",
+      theme: {
+        borderHover: "dark:group-hover:border-fuchsia-400 group-hover:border-fuchsia-500",
+        glowPrimary: "from-fuchsia-500/40 via-purple-600/20 to-transparent",
+        glowSecondary: "from-pink-500/30 via-fuchsia-700/15 to-transparent",
+        topBeam: "via-fuchsia-400",
+        overlayGrad:
+          "dark:from-fuchsia-950/40 dark:via-transparent dark:to-purple-950/25 from-fuchsia-50/60 to-transparent",
+        cardGlow:
+          "hover:shadow-[0_25px_60px_rgba(217,70,239,0.35),0_0_30px_rgba(232,121,249,0.25)]",
+        iconBox:
+          "border-fuchsia-500/40 bg-gradient-to-br from-fuchsia-500/25 to-purple-600/15 text-fuchsia-400 shadow-[0_0_25px_rgba(217,70,239,0.35)] group-hover:border-fuchsia-300 group-hover:shadow-[0_0_35px_rgba(217,70,239,0.6)]",
+        titleHover: "group-hover:text-fuchsia-400 dark:group-hover:text-fuchsia-300",
+        subColor: "text-fuchsia-400/90 group-hover:text-fuchsia-300 transition-colors",
+        btnStyle:
+          "bg-gradient-to-r from-fuchsia-600 via-pink-500 to-purple-600 hover:from-fuchsia-500 hover:to-pink-400 text-white shadow-lg shadow-fuchsia-500/30 border border-fuchsia-400/40",
+      },
+    },
+    {
       id: "mock-test",
       title: "Mock Test (Chet tillari)",
       subtitle: "IELTS, TRKI va TÖMER xalqaro simulyatori",

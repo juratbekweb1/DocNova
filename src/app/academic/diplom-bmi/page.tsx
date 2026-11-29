@@ -40,6 +40,8 @@ import {
   inAppHint,
 } from "@/lib/pdf-export";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
+import { QuickTokenModal } from "@/components/academic/quick-token-modal";
 
 interface SpecialtyOption {
   id: string;
@@ -303,6 +305,8 @@ export default function DiplomBmiPage() {
   const [copied, setCopied] = useState(false);
   const [slidesCount, setSlidesCount] = useState<number>(15);
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
 
   const renderedMarkdown = useMemo(
     () => (result ? <ReactMarkdown components={markdownComponents}>{result}</ReactMarkdown> : null),
@@ -394,10 +398,12 @@ export default function DiplomBmiPage() {
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {
+          setIsTokenModalOpen(true);
           toast({
-            title: "Oylik limitingiz tugadi ⚠️",
+            title: "Token yetarli emas ⚠️",
             description:
-              data.upgradeMessage || "Ko'proq foydalanish uchun Pro yoki Premium tarifga o'ting.",
+              data.upgradeMessage ||
+              "BMI yozish uchun PayX orqali token sotib oling yoki do'stingizni taklif qiling.",
             variant: "destructive",
           });
           return;
@@ -1298,6 +1304,14 @@ export default function DiplomBmiPage() {
                       <span>🎓 Titul</span>
                     </Link>
                     <button
+                      type="button"
+                      onClick={() => setShowCertificate(true)}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-400 shadow-sm transition-all hover:bg-emerald-500/20"
+                      title="Rasmiy antiplagiat sertifikati"
+                    >
+                      <span>📜 Sertifikat</span>
+                    </button>
+                    <button
                       onClick={handlePrint}
                       className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
                       title="Chop etish yoki PDF sifatida saqlash"
@@ -1363,6 +1377,24 @@ export default function DiplomBmiPage() {
           }
         }
       `}</style>
+
+      {/* In-Generator Quick Token Top-up Modal */}
+      <QuickTokenModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        customTitle="BMI va Diplom Tokeni ⚡"
+        customMessage="BMI loyihasini yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan PayX orqali to'ldiring."
+      />
+
+      {/* Official Antiplagiat Certificate Modal */}
+      <AntiplagiatCertificateModal
+        isOpen={showCertificate}
+        onClose={() => setShowCertificate(false)}
+        topic={formData.topic || "Bitiruv Malakaviy Ishi"}
+        workType="BMI / Diplom ishi"
+        subject={formData.specialty || "Ixtisoslik fani"}
+        studentName="Talaba"
+      />
     </div>
   );
 }

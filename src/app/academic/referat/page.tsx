@@ -33,6 +33,8 @@ import {
   inAppHint,
 } from "@/lib/pdf-export";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
+import { QuickTokenModal } from "@/components/academic/quick-token-modal";
 import { formatImageTopicsTemplateContext } from "@/lib/academic/topic-fidelity";
 
 const REFERAT_PROGRESS_STEPS = [
@@ -85,6 +87,8 @@ export default function AcademicReferatPage() {
   const [copied, setCopied] = useState(false);
   const [slidesCount, setSlidesCount] = useState<number>(8);
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const resultPreviewRef = useRef<HTMLDivElement>(null);
 
   const renderedMarkdown = useMemo(
@@ -152,10 +156,12 @@ export default function AcademicReferatPage() {
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {
+          setIsTokenModalOpen(true);
           toast({
-            title: "Oylik limitingiz tugadi ⚠️",
+            title: "Token yetarli emas ⚠️",
             description:
-              data.upgradeMessage || "Ko'proq foydalanish uchun Pro yoki Premium tarifga o'ting.",
+              data.upgradeMessage ||
+              "Mustaqil ish yozish uchun PayX orqali token sotib oling yoki do'stingizni taklif qiling.",
             variant: "destructive",
           });
           return;
@@ -930,6 +936,14 @@ export default function AcademicReferatPage() {
                       <span>🎓 Titul</span>
                     </Link>
                     <button
+                      type="button"
+                      onClick={() => setShowCertificate(true)}
+                      className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-400 shadow-sm transition-all hover:bg-emerald-500/20"
+                      title="Rasmiy antiplagiat sertifikati"
+                    >
+                      <span>📜 Sertifikat</span>
+                    </button>
+                    <button
                       onClick={handleCopy}
                       className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors"
                     >
@@ -997,6 +1011,24 @@ export default function AcademicReferatPage() {
           }
         }
       `}</style>
+
+      {/* In-Generator Quick Token Top-up Modal */}
+      <QuickTokenModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        customTitle="Mustaqil ish va Referat Tokeni ⚡"
+        customMessage="Mustaqil ish yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan PayX orqali to'ldiring."
+      />
+
+      {/* Official Antiplagiat Certificate Modal */}
+      <AntiplagiatCertificateModal
+        isOpen={showCertificate}
+        onClose={() => setShowCertificate(false)}
+        topic={formData.topic || "Mustaqil ish / Referat"}
+        workType={formData.workType || "Referat"}
+        subject={formData.subject || "Ixtisoslik fani"}
+        studentName={formData.studentName || "Talaba"}
+      />
     </div>
   );
 }
