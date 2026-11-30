@@ -25,6 +25,7 @@ import { UrlImageModeSync } from "@/components/academic/creation-mode-selector";
 import { ImageTopicParser } from "@/components/academic/image-topic-parser";
 import { formatImageTopicsTemplateContext } from "@/lib/academic/topic-fidelity";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { QuickTokenModal } from "@/components/academic/quick-token-modal";
 
 export default function AcademicExamPrepPage() {
   const { toast } = useToast();
@@ -55,6 +56,7 @@ export default function AcademicExamPrepPage() {
     setImageFileName("");
   };
   const [showImageParser, setShowImageParser] = useState(false);
+  const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const imageParserRef = useRef<HTMLDivElement>(null);
   const resultPreviewRef = useRef<HTMLDivElement>(null);
 
@@ -146,6 +148,7 @@ export default function AcademicExamPrepPage() {
               data.upgradeMessage || "Ko'proq foydalanish uchun Pro yoki Premium tarifga o'ting.",
             variant: "destructive",
           });
+          setIsTokenModalOpen(true);
           return;
         }
         throw new Error(data.error || "Material tuzishda xatolik yuz berdi");
@@ -763,6 +766,14 @@ export default function AcademicExamPrepPage() {
           </div>
         </div>
       </div>
+
+      {/* In-Generator Quick Token Top-up Modal */}
+      <QuickTokenModal
+        isOpen={isTokenModalOpen}
+        onClose={() => setIsTokenModalOpen(false)}
+        customTitle="Imtihon va Test Tokeni ⚡"
+        customMessage="Imtihon savol-javoblarini shakllantirish uchun tokeningiz yetarli emas. Sahifadan chiqmasdan PayX orqali to'ldiring."
+      />
     </div>
   );
 }

@@ -96,11 +96,13 @@ export default function TitulGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:bg-[#020817] dark:text-white">
-      <StudentSubNav activeTab="titul-generator" />
+    <div className="min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:bg-[#020817] dark:text-white print:bg-white print:p-0 print:pb-0">
+      <div className="print:hidden">
+        <StudentSubNav activeTab="titul-generator" />
+      </div>
 
       {/* Top Banner */}
-      <div className="border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#070e24]/70">
+      <div className="border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#070e24]/70 print:hidden">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-sky-500/35 bg-sky-500/10 px-3.5 py-1 text-xs font-bold text-sky-600 dark:text-sky-400">
@@ -142,10 +144,10 @@ export default function TitulGeneratorPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 print:m-0 print:max-w-none print:p-0">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 print:block">
           {/* Left: Input Form Controls */}
-          <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-sky-500/20 dark:bg-[#070e24]/85">
+          <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-sky-500/20 dark:bg-[#070e24]/85 print:hidden">
             <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
               <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
                 <Building2 className="h-5 w-5 text-sky-500" />
@@ -338,8 +340,8 @@ export default function TitulGeneratorPage() {
           </div>
 
           {/* Right: Realistic A4 Titul Sheet Preview */}
-          <div className="flex flex-col items-center lg:col-span-7">
-            <div className="mb-3 flex w-full max-w-[595px] items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col items-center lg:col-span-7 print:block print:w-full">
+            <div className="mb-3 flex w-full max-w-[595px] items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 print:hidden">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                 <span>Jonli A4 Ko&apos;rinishi (Times New Roman 14pt Standart)</span>
@@ -352,7 +354,7 @@ export default function TitulGeneratorPage() {
             {/* A4 Sheet Container */}
             <div
               ref={printRef}
-              className="relative min-h-[842px] w-full max-w-[595px] rounded-2xl border border-slate-300 bg-white p-8 text-black shadow-2xl transition sm:p-12"
+              className="relative min-h-[842px] w-full max-w-[595px] rounded-2xl border border-slate-300 bg-white p-8 text-black shadow-2xl transition sm:p-12 print:m-0 print:min-h-0 print:w-full print:max-w-none print:rounded-none print:border-none print:p-0 print:shadow-none"
               style={{
                 fontFamily: "'Times New Roman', Times, serif",
                 boxShadow: "0 25px 60px rgba(0,0,0,0.15)",
@@ -412,7 +414,7 @@ export default function TitulGeneratorPage() {
               </div>
 
               {/* City and Year Footer */}
-              <div className="absolute inset-x-0 bottom-10 text-center text-[12px] font-bold sm:text-[13px]">
+              <div className="absolute inset-x-0 bottom-10 text-center text-[12px] font-bold sm:text-[13px] print:bottom-8">
                 <p>
                   {city} &mdash; {year}
                 </p>
@@ -421,6 +423,24 @@ export default function TitulGeneratorPage() {
           </div>
         </div>
       </div>
+
+      <style>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 20mm 15mm 20mm 25mm;
+          }
+          body {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          nav, header, footer, aside, [role="navigation"] {
+            display: none !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

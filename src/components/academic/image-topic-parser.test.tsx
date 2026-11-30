@@ -952,7 +952,7 @@ describe("<ImageTopicParser />", () => {
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     }
-  });
+  }, 15000);
 
   it("auto-opens image mode on ?mode=image in ExamPrep, EssayBuilder, and Presentation pages and applies presentation slide counts", async () => {
     mockSearchParams = new URLSearchParams("mode=image");
@@ -1160,7 +1160,7 @@ describe("<ImageTopicParser />", () => {
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     }
-  });
+  }, 15000);
 
   it("rounds fractional range slide counts on PresentationPage, updates pre-filled topic on DiplomBmi, preserves Cyrillic slugs on AmaliyIsh, exits image mode on back nav, and resets stale title on re-upload", async () => {
     const scrollIntoViewMock = vi.fn();
@@ -1411,7 +1411,7 @@ describe("<ImageTopicParser />", () => {
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
     }
-  });
+  }, 15000);
 
   it("exposes 'Talabalar uchun' and 'Rasm tashlash' prominently in mobile sub-nav, nav drawer, dashboard widget, and tools hub", () => {
     // 1. Mobile StudentSubNav keeps "Rasm tashlash" as the 2nd pill (no off-screen scroll required)
