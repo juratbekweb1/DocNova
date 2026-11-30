@@ -497,52 +497,126 @@ export default function AcademicHubPage() {
         {/* Sub-nav */}
         <StudentSubNav />
 
-        {/* 2. Hero 3D Floating Stage */}
+        {/* 2. Hero 3D Futuristic Cyber-Podium Stage */}
         <section className="relative mx-auto mt-6 max-w-7xl px-4 sm:mt-8 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/80 p-8 shadow-2xl backdrop-blur-xl sm:p-12 md:py-16 dark:border-sky-500/25 dark:bg-[#070e24]/85 dark:shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
-            {/* Top Specular Light Line */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80" />
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[600px] -translate-x-1/2 rounded-full bg-cyan-500/15 blur-3xl dark:bg-cyan-500/25" />
+          {/* Ambient Multi-Hue Pulsing Aura */}
+          <div className="pointer-events-none absolute -inset-2 -z-10 rounded-[36px] bg-gradient-to-r from-cyan-500/25 via-blue-600/20 to-purple-600/25 opacity-80 blur-3xl" />
 
-            <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-700 shadow-sm dark:border-sky-500/35 dark:bg-sky-950/70 dark:text-sky-300">
-                <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-                <span>DocNova Talabalar Portali 2026</span>
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                </span>
-              </div>
+          {/* Outer Multi-Border Glow Frame */}
+          <div className="relative overflow-hidden rounded-[32px] border border-cyan-500/30 bg-gradient-to-b from-white via-slate-50/95 to-slate-100/90 p-1 shadow-2xl backdrop-blur-2xl transition-all duration-300 dark:border-cyan-400/35 dark:bg-[radial-gradient(ellipse_100%_80%_at_50%_-15%,#0f2248_0%,#08122c_45%,#030716_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_25px_70px_rgba(0,0,0,0.85)]">
+            {/* Top Scanning Laser Specular Line */}
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_20px_rgba(6,182,212,0.9)]" />
 
-              {/* Title */}
-              <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-                Talabalar va Ilmiy Izlanuvchilar{" "}
-                <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 bg-clip-text text-transparent">
-                  Markazi
-                </span>
-              </h1>
+            {/* Futuristic Corner Tech Brackets */}
+            <div className="pointer-events-none absolute top-3.5 left-3.5 h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-cyan-400/70" />
+            <div className="pointer-events-none absolute top-3.5 right-3.5 h-3.5 w-3.5 rounded-tr-md border-t-2 border-r-2 border-cyan-400/70" />
+            <div className="pointer-events-none absolute bottom-3.5 left-3.5 h-3.5 w-3.5 rounded-bl-md border-b-2 border-l-2 border-cyan-400/70" />
+            <div className="pointer-events-none absolute right-3.5 bottom-3.5 h-3.5 w-3.5 rounded-br-md border-r-2 border-b-2 border-cyan-400/70" />
 
-              {/* Subtitle */}
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg dark:text-slate-300">
-                Kurs ishlari, diplom loyihalari (BMI), mustaqil ishlar, taqdimot slaydlari, imtihon
-                biletlari va chet tillari bo&apos;yicha xalqaro mock testlar — barchasi bitta qulay
-                va intuitiv 3D platformada.
-              </p>
-
-              {/* Quick Feature Badges with 3D Bevels */}
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-medium">
-                <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 font-semibold text-emerald-400 shadow-sm backdrop-blur-md">
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>OTM standartlariga 100% mos</span>
+            {/* Inner Content Container */}
+            <div className="relative z-10 px-6 py-10 sm:px-10 sm:py-14 md:py-16">
+              <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
+                {/* Holographic Glowing Pill Badge */}
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 py-1.5 text-xs font-bold text-sky-700 shadow-[0_0_20px_rgba(6,182,212,0.2)] backdrop-blur-md dark:border-cyan-400/45 dark:bg-sky-950/70 dark:text-cyan-300">
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-cyan-400" />
+                  <span className="tracking-wide">DocNova Talabalar Portali 2026</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400/60" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  </span>
+                  <span className="text-[10px] font-extrabold tracking-wider text-emerald-400 uppercase">
+                    Faol AI 3.0
+                  </span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-1.5 font-semibold text-sky-400 shadow-sm backdrop-blur-md">
-                  <FileCheck2 className="h-4 w-4" />
-                  <span>Word (.docx) va PDF format</span>
+
+                {/* Main 3D Title with Iridescent Glow */}
+                <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+                  Talabalar va Ilmiy Izlanuvchilar{" "}
+                  <span className="relative inline-block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(56,189,248,0.5)]">
+                    Markazi
+                  </span>
+                </h1>
+
+                {/* Subtitle */}
+                <p className="max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg dark:text-slate-300">
+                  Kurs ishlari, diplom loyihalari (BMI), mustaqil ishlar, taqdimot slaydlari,
+                  imtihon biletlari va chet tillari bo&apos;yicha xalqaro mock testlar — barchasi
+                  bitta qulay va intuitiv 3D platformada.
+                </p>
+
+                {/* 3 Distinct 3D Interactive Feature Pedestals */}
+                <div className="grid w-full grid-cols-1 gap-3.5 pt-2 sm:grid-cols-3 sm:gap-4">
+                  {/* Feature 1: OTM */}
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/60 hover:bg-emerald-500/15 hover:shadow-[0_10px_25px_rgba(16,185,129,0.2)] dark:bg-emerald-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-transform group-hover/pill:scale-110">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black text-slate-900 sm:text-sm dark:text-white">
+                        OTM standartlariga 100% mos
+                      </div>
+                      <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        Kirish, 3 bob, adabiyotlar
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Feature 2: Word & PDF */}
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/60 hover:bg-sky-500/15 hover:shadow-[0_10px_25px_rgba(14,165,233,0.2)] dark:bg-sky-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/20 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-transform group-hover/pill:scale-110">
+                      <FileCheck2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black text-slate-900 sm:text-sm dark:text-white">
+                        Word (.docx) va PDF format
+                      </div>
+                      <div className="text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                        Times New Roman 14pt GOST
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Feature 3: Tezkor AI */}
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 hover:bg-amber-500/15 hover:shadow-[0_10px_25px_rgba(245,158,11,0.2)] dark:bg-amber-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/20 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-transform group-hover/pill:scale-110">
+                      <Clock className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black text-slate-900 sm:text-sm dark:text-white">
+                        Tezkor 24/7 AI generatsiya
+                      </div>
+                      <div className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                        2 daqiqada to&apos;liq tayyor ish
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 font-semibold text-amber-400 shadow-sm backdrop-blur-md">
-                  <Clock className="h-4 w-4" />
-                  <span>Tezkor 24/7 AI generatsiya</span>
+
+                {/* Interactive Fast-Launch Actions inside Hero */}
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href="/academic/coursework"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-500 px-6 py-3 text-xs font-bold text-white shadow-lg shadow-sky-500/30 transition-all duration-200 hover:scale-105 hover:from-blue-500 hover:to-cyan-400 active:scale-95 sm:text-sm"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>Kurs ishini boshlash</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/academic/image-topics"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-5 py-3 text-xs font-bold text-sky-700 transition-all duration-200 hover:scale-105 hover:border-cyan-400 hover:bg-cyan-500/20 active:scale-95 sm:text-sm dark:text-cyan-300"
+                  >
+                    <FileImage className="h-4 w-4" />
+                    <span>Rasm orqali mavzular</span>
+                  </Link>
+                  <Link
+                    href="/academic/titul-generator"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white/80 px-5 py-3 text-xs font-bold text-slate-700 transition-all duration-200 hover:scale-105 hover:border-slate-400 active:scale-95 sm:text-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:border-slate-600"
+                  >
+                    <FileCheck2 className="h-4 w-4" />
+                    <span>Titul Generator (.docx)</span>
+                  </Link>
                 </div>
               </div>
             </div>
