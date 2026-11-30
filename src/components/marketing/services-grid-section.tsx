@@ -654,7 +654,7 @@ export function ServicesGridSection() {
         </p>
 
         {/* INTERACTIVE TAB SWITCHER (Talabalar bo'limi / Asosiy xizmatlar) */}
-        <div className="mt-8 inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1.5 shadow-md dark:border-slate-800 dark:bg-[#070e24]">
+        <div className="mt-8 inline-flex items-center rounded-full border-0 bg-slate-100 p-1.5 shadow-lg backdrop-blur-md dark:bg-[#070e24]">
           <button
             type="button"
             onClick={() => setActiveTab("students")}
@@ -696,7 +696,7 @@ export function ServicesGridSection() {
                 <div key={service.title} className="group relative flex">
                   <Link
                     href={service.href}
-                    className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-slate-800/80 ${service.theme.borderHover} bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${service.theme.cardGlow}`}
+                    className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${service.theme.cardGlow}`}
                   >
                     {/* Ambient 3D Neon Orbs & Top Light Beam (Expands brilliantly on hover) */}
                     <div
@@ -757,7 +757,7 @@ export function ServicesGridSection() {
                       </div>
 
                       {/* Card Bottom CTA Link */}
-                      <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800/80">
+                      <div className="mt-6 flex items-center justify-between border-t border-slate-100/10 pt-4 dark:border-white/5">
                         <span className="text-xs font-bold text-sky-500 group-hover:underline dark:text-cyan-400">
                           Batafsil / Foydalanish
                         </span>
@@ -779,7 +779,7 @@ export function ServicesGridSection() {
                ========================================================================= */
           <div key="students-grid" className="space-y-6 text-left">
             {/* TOP HEADER: 1-rasmdagi "Talabalar uchun asosiy bo'limlar" */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-500/20 bg-sky-500/5 p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border-0 bg-sky-500/5 p-4 shadow-md backdrop-blur-xl sm:flex-row sm:items-center">
               <div className="flex items-start gap-2.5 sm:items-center">
                 <Layers className="mt-0.5 h-5 w-5 shrink-0 text-sky-400 sm:mt-0" />
                 <div>
@@ -802,7 +802,7 @@ export function ServicesGridSection() {
             </div>
 
             {/* 3D TOKEN PROMO & SOTIB OLISH MODULI */}
-            <div className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 via-sky-500/10 to-indigo-500/10 p-5 shadow-lg backdrop-blur-xl dark:from-[#1c1400]/80 dark:via-[#091533]/85 dark:to-[#050f24]/90 dark:shadow-[0_10px_30px_rgba(245,158,11,0.15)]">
+            <div className="relative overflow-hidden rounded-2xl border-0 bg-gradient-to-r from-amber-500/10 via-sky-500/10 to-indigo-500/10 p-5 shadow-lg backdrop-blur-xl dark:from-[#1c1400]/80 dark:via-[#091533]/85 dark:to-[#050f24]/90 dark:shadow-[0_10px_30px_rgba(245,158,11,0.15)]">
               <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
               <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="flex items-center gap-3.5">
@@ -845,7 +845,7 @@ export function ServicesGridSection() {
                 return (
                   <div key={module.id} className="group relative flex">
                     <div
-                      className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-slate-800/80 ${module.theme.borderHover} bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
+                      className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
                     >
                       {/* Ambient 3D Neon Orbs & Top Light Beam (Expands brilliantly on hover) */}
                       <div
@@ -899,7 +899,7 @@ export function ServicesGridSection() {
                         </div>
 
                         {/* Card Bottom: Stats + Action Button */}
-                        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-slate-800/80">
+                        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100/10 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-white/5">
                           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                             {module.stats}
                           </span>
@@ -932,7 +932,7 @@ export function ServicesGridSection() {
             {/* PASTKI KENG KARTA (Prezentatsiya va Slaydlar) */}
             <div className="group relative flex">
               <div
-                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-slate-800/80 ${widePresentationModule.theme.borderHover} bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-8 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${widePresentationModule.theme.cardGlow}`}
+                className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-8 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${widePresentationModule.theme.cardGlow}`}
               >
                 {/* Ambient 3D Neon Orbs & Top Light Beam (Expands brilliantly on hover) */}
                 <div
@@ -990,7 +990,7 @@ export function ServicesGridSection() {
                         return (
                           <div
                             key={feat.title}
-                            className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/80 dark:bg-[#0a1226]/80"
+                            className="rounded-xl border-0 bg-slate-50/80 p-3 shadow-sm dark:bg-[#0a1226]/80"
                           >
                             <div
                               className={`flex items-center gap-1.5 text-xs font-bold ${feat.color}`}
@@ -1012,7 +1012,7 @@ export function ServicesGridSection() {
                   </div>
 
                   {/* Wide card bottom bar */}
-                  <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center dark:border-slate-800/80">
+                  <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100/10 pt-4 sm:flex-row sm:items-center dark:border-white/5">
                     <span className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-orange-400" />
                       <span>{widePresentationModule.stats}</span>
@@ -1048,7 +1048,7 @@ export function ServicesGridSection() {
               {/* 1. TEST VA IMTIHONLARGA TAYYORGARLIK */}
               <div className="group relative col-span-1 flex">
                 <div
-                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-slate-800/80 ${examModule.theme.borderHover} bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${examModule.theme.cardGlow}`}
+                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${examModule.theme.cardGlow}`}
                 >
                   {/* Ambient 3D Neon Orbs & Top Light Beam (Expands brilliantly on hover) */}
                   <div
@@ -1097,7 +1097,7 @@ export function ServicesGridSection() {
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-slate-800/80">
+                    <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-slate-100/10 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-white/5">
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         {examModule.stats}
                       </span>
@@ -1127,7 +1127,7 @@ export function ServicesGridSection() {
               {/* 2. MOCK TEST (CHET TILLARI) - 2 COLS */}
               <div className="group relative col-span-1 flex lg:col-span-2">
                 <div
-                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 dark:border-slate-800/80 ${mockTestModule.theme.borderHover} bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${mockTestModule.theme.cardGlow}`}
+                  className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${mockTestModule.theme.cardGlow}`}
                 >
                   {/* Ambient 3D Neon Orbs & Top Light Beam (Expands brilliantly on hover) */}
                   <div
@@ -1196,7 +1196,7 @@ export function ServicesGridSection() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-slate-800/80">
+                    <div className="mt-4 flex flex-col items-start justify-between gap-3 border-t border-slate-100/10 pt-4 sm:flex-row sm:flex-wrap sm:items-center dark:border-white/5">
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         {mockTestModule.stats}
                       </span>
@@ -1218,7 +1218,7 @@ export function ServicesGridSection() {
                  ========================================================================= */}
             <div className="relative my-8 sm:my-10">
               <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-slate-200/90 dark:border-slate-800/80" />
+                <div className="h-px w-full bg-gradient-to-r from-transparent via-sky-500/30 to-transparent" />
               </div>
               <div className="relative flex justify-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-sky-500 uppercase shadow-md dark:border-sky-500/35 dark:bg-[#070e24] dark:text-cyan-400">
@@ -1257,7 +1257,7 @@ export function ServicesGridSection() {
                     <Link
                       key={tool.id}
                       href={tool.href}
-                      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/80 ${tool.theme.borderHover} bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612]`}
+                      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-0 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
                     >
                       <div>
                         <div className="mb-3 flex items-center justify-between">
@@ -1277,7 +1277,7 @@ export function ServicesGridSection() {
                           {tool.description}
                         </p>
                       </div>
-                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold dark:border-slate-800/60">
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100/10 pt-3 text-xs font-semibold dark:border-white/5">
                         <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                           Bepul foydalanish
                         </span>
@@ -1295,7 +1295,7 @@ export function ServicesGridSection() {
             {/* =========================================================================
                   DAVLAT TA'LIM STANDARTI (MOVSO RUZ) AKADEMIK BANNER
                  ========================================================================= */}
-            <div className="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xl sm:p-8 md:flex-row dark:border-slate-800/90 dark:bg-gradient-to-r dark:from-[#0a1636]/95 dark:via-[#070e24]/98 dark:to-[#04091a]">
+            <div className="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-2xl border-0 bg-white p-6 shadow-xl sm:p-8 md:flex-row dark:bg-gradient-to-r dark:from-[#0a1636]/95 dark:via-[#070e24]/98 dark:to-[#04091a] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
               {/* Ambient Glow (Desktop only) */}
               <div className="pointer-events-none absolute -top-20 -left-20 hidden h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.25)_0%,transparent_70%)] md:block" />
               <div className="pointer-events-none absolute -right-20 -bottom-20 hidden h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(37,99,235,0.2)_0%,transparent_70%)] md:block" />

@@ -291,7 +291,7 @@ export function Hero3DShowcase() {
             scale: 1.015,
             transition: { duration: 0.35, ease: "easeOut" },
           }}
-          className="group relative transform-gpu cursor-default rounded-3xl border border-slate-200/90 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 hover:border-cyan-400/80 hover:shadow-[0_30px_90px_rgba(6,182,212,0.4),0_0_55px_rgba(14,165,233,0.3)] sm:p-7 dark:border-sky-500/30 dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#0c193e_0%,#07102a_50%,#030716_100%)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_45px_rgba(14,165,233,0.2)] dark:hover:border-cyan-400/90 dark:hover:shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(6,182,212,0.4)]"
+          className="group relative transform-gpu cursor-default rounded-3xl border-0 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 hover:shadow-[0_30px_90px_rgba(6,182,212,0.4),0_0_55px_rgba(14,165,233,0.3)] sm:p-7 dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#0c193e_0%,#07102a_50%,#030716_100%)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_45px_rgba(14,165,233,0.2)] dark:hover:shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(6,182,212,0.4)]"
         >
           {/* Top Holographic Specular Light Line */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80 transition-all duration-300 group-hover:h-[3px] group-hover:opacity-100 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.9)]" />
@@ -334,7 +334,7 @@ export function Hero3DShowcase() {
           </div>
 
           {/* Live Document Preview Canvas with 3D Cyber-Academic Hologram Background */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white via-slate-50/90 to-slate-100/95 p-5 shadow-2xl backdrop-blur-xl sm:p-8 dark:border-sky-500/35 dark:bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,rgba(14,165,233,0.18)_0%,rgba(59,130,246,0.08)_42%,rgba(2,6,23,0.95)_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.85)]">
+          <div className="relative overflow-hidden rounded-2xl border-0 bg-gradient-to-b from-white via-slate-50/90 to-slate-100/95 p-5 shadow-2xl backdrop-blur-xl sm:p-8 dark:bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,rgba(14,165,233,0.18)_0%,rgba(59,130,246,0.08)_42%,rgba(2,6,23,0.95)_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.85)]">
             {/* Top specular accent line */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent opacity-90 shadow-[0_0_15px_rgba(56,189,248,0.8)]" />
 
@@ -393,7 +393,7 @@ export function Hero3DShowcase() {
             </div>
 
             {/* Document Table of Contents / Outline Preview with Frosted Glass Plate */}
-            <div className="relative mt-6 space-y-2 rounded-xl border border-slate-200/90 bg-white/80 p-4 shadow-md backdrop-blur-xl transition-all duration-300 group-hover:border-cyan-500/40 sm:p-5 dark:border-sky-500/25 dark:bg-[#07112c]/80 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_10px_25px_rgba(0,0,0,0.4)] dark:group-hover:border-cyan-400/35">
+            <div className="relative mt-6 space-y-2 rounded-xl border-0 bg-white/80 p-4 shadow-md backdrop-blur-xl transition-all duration-300 sm:p-5 dark:bg-[#07112c]/80 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06),0_10px_25px_rgba(0,0,0,0.4)]">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2 text-xs font-bold text-slate-500 uppercase dark:border-slate-800 dark:text-slate-400">
                 <span>Mundarija va Tuzilishi</span>
                 <span>Hajm</span>

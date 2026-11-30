@@ -49,7 +49,7 @@ export function HeroFeaturesBar() {
 
   return (
     <section className="relative mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-[30px] border border-slate-200/90 bg-white/95 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 sm:p-8 dark:border-sky-500/25 dark:bg-[#070e24]/95 dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)]">
+      <div className="relative overflow-hidden rounded-[30px] border-0 bg-white/95 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 sm:p-8 dark:bg-[#070e24]/95 dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)]">
         {/* Interior ambient neon reflection & specular beam */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-sky-500/5 to-indigo-500/5 dark:from-cyan-500/10 dark:via-sky-500/5 dark:to-blue-500/10" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />

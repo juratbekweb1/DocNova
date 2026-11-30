@@ -32,7 +32,7 @@ const AnimatedBackground = () => <AcademicBackground3D />;
 const FaqItem = ({ faq }: { faq: { question: string; answer: string } }) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-colors hover:border-cyan-500/40 dark:border-slate-800/80 dark:bg-[#0a1024]">
+    <div className="overflow-hidden rounded-2xl border-0 bg-white shadow-md transition-all hover:shadow-lg dark:bg-[#0a1024] dark:shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex w-full items-center justify-between px-6 py-4.5 text-left font-semibold text-slate-900 transition-colors hover:bg-slate-50 dark:text-white dark:hover:bg-slate-800/40"
@@ -51,7 +51,7 @@ const FaqItem = ({ faq }: { faq: { question: string; answer: string } }) => {
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <div className="border-t border-slate-100 px-6 pt-3 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base dark:border-slate-800/60 dark:text-slate-300">
+            <div className="border-t border-slate-100 px-6 pt-3 pb-5 text-sm leading-relaxed text-slate-600 sm:text-base dark:border-white/5 dark:text-slate-300">
               {faq.answer}
             </div>
           </motion.div>
