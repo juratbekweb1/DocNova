@@ -82,7 +82,7 @@ export function FiguresStrip() {
 const steps = [
   {
     title: "Mavzuni yozing",
-    body: "Fan, mavzu va hajmni kiriting — yoki o‘qituvchi bergan mavzular ro‘yxatini rasmga olib yuklang.",
+    body: "Fan, mavzu va hajmni kiriting — yoki o‘qituvchi bergan mavzular ro‘yxatini rasmga olib yuklang.",
     detail: "Mavzu · fan · bet soni",
   },
   {
@@ -110,7 +110,7 @@ export function ProcessSection() {
             Uch qadam. <span className="text-nova italic">Ortiqcha hech narsa.</span>
           </h2>
           <p className="text-foreground-secondary mt-6 max-w-md text-base leading-relaxed">
-            Shablon to‘ldirish, formatlash va manbalarni tartiblash bilan vaqt yo‘qotmang — bularni
+            Shablon to‘ldirish, formatlash va manbalarni tartiblash bilan vaqt yo‘qotmang — bularni
             DocNova o‘z zimmasiga oladi.
           </p>
         </Reveal>
@@ -196,7 +196,7 @@ export function StandardsSection() {
         <Reveal className="lg:col-span-5">
           <SectionLabel index="03">Sifat</SectionLabel>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Akademik talablar — <span className="text-nova italic">standart sifatida.</span>
+            Akademik talablar — <span className="text-nova italic">standart sifatida.</span>
           </h2>
           <p className="text-foreground-secondary mt-6 max-w-md leading-relaxed">
             Har bir hujjat O‘zbekiston OTMlarining amaldagi rasmiylashtirish qoidalari asosida
@@ -223,27 +223,25 @@ export function StandardsSection() {
           {/* Specification sheet */}
           <figure className="paper-sheet relative rounded-2xl p-7 sm:p-10 lg:rotate-[1.2deg]">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[oklch(0.45_0.17_268)] uppercase">
+              <span className="text-nova-600 dark:text-nova-300 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
                 Rasmiylashtirish varaqasi
               </span>
-              <NovaStar className="h-3.5 w-3.5 text-[oklch(0.68_0.14_70)]" />
+              <NovaStar className="text-gilt h-3.5 w-3.5" />
             </div>
             <dl className="mt-8">
               {spec.map(([k, v]) => (
                 <div
                   key={k}
-                  className="grid grid-cols-[minmax(0,9rem)_1fr] gap-4 border-t border-[oklch(0.22_0.025_270/0.1)] py-4 text-sm sm:grid-cols-[11rem_1fr]"
+                  className="border-hairline grid grid-cols-[minmax(0,9rem)_1fr] gap-4 border-t py-4 text-sm sm:grid-cols-[11rem_1fr]"
                 >
-                  <dt className="text-[oklch(0.48_0.025_270)]">{k}</dt>
-                  <dd className="font-paper text-[0.9875rem] font-semibold text-[oklch(0.22_0.025_270)]">
-                    {v}
-                  </dd>
+                  <dt className="text-foreground-muted">{k}</dt>
+                  <dd className="font-paper text-foreground text-[0.9875rem] font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>
-            <figcaption className="flex items-center justify-between border-t border-[oklch(0.22_0.025_270/0.1)] pt-5 text-xs text-[oklch(0.48_0.025_270)]">
+            <figcaption className="border-hairline text-foreground-muted flex items-center justify-between border-t pt-5 text-xs">
               <span>OTM talablariga muvofiq</span>
-              <span className="font-mono font-semibold text-[oklch(0.55_0.13_62)] tabular-nums">
+              <span className="text-gilt-700 dark:text-gilt-300 font-mono font-semibold tabular-nums">
                 A4 · 210 × 297
               </span>
             </figcaption>
@@ -264,7 +262,7 @@ const faqs = [
   {
     question: "DocNova nima va u qanday ishlaydi?",
     answer:
-      "DocNova — talabalar, tadqiqotchilar va mutaxassislar uchun sun’iy intellekt platformasi. Siz mavzu va talablaringizni kiritasiz, tizim esa OTM standartlariga mos, mundarija, boblar va xulosasi bilan tayyor Word hujjatini bir necha daqiqada yaratib beradi.",
+      "DocNova — talabalar, tadqiqotchilar va mutaxassislar uchun sun’iy intellekt platformasi. Siz mavzu va talablaringizni kiritasiz, tizim esa OTM standartlariga mos, mundarija, boblar va xulosasi bilan tayyor Word hujjatini bir necha daqiqada yaratib beradi.",
   },
   {
     question: "Kurs ishi va referatlar qanchalik aniq tayyorlanadi?",
@@ -376,7 +374,7 @@ export function ClosingCta() {
             Boshlash uchun 3 ta bepul token
           </p>
           <h2 className="font-display text-display-lg mt-6">
-            Keyingi ishingiz — <span className="text-gilt-300 italic">bugun tayyor.</span>
+            Keyingi ishingiz — <span className="text-gilt-300 italic">bugun tayyor.</span>
           </h2>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
             Ro‘yxatdan o‘ting va birinchi hujjatingizni bir necha daqiqada oling.

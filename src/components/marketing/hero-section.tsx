@@ -48,28 +48,30 @@ function DocumentSpecimen() {
         style={reduce ? { rotate: 5 } : undefined}
         className="paper-sheet absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
       >
-        <p className="font-paper text-center text-[2.4cqw] font-bold tracking-[0.2em] text-[oklch(0.42_0.17_268)]">
+        <p className="font-paper text-nova-600 dark:text-nova-300 text-center text-[2.4cqw] font-bold tracking-[0.2em]">
           MUNDARIJA
         </p>
         <ul className="mt-[4cqw] space-y-[1.9cqw]">
           {contents.map(([title, page]) => (
             <li
               key={title}
-              className="font-paper flex items-baseline gap-[1cqw] text-[1.9cqw] text-[oklch(0.3_0.025_270)]"
+              className="font-paper text-foreground flex items-baseline gap-[1cqw] text-[1.9cqw]"
             >
               <span
                 className={
                   title.startsWith("1.")
-                    ? "pl-[2.5cqw] text-[oklch(0.45_0.025_270)]"
+                    ? "text-foreground-muted pl-[2.5cqw]"
                     : /bob/.test(title)
-                      ? "font-bold text-[oklch(0.42_0.17_268)]"
+                      ? "text-nova-600 dark:text-nova-300 font-bold"
                       : "font-semibold"
                 }
               >
                 {title}
               </span>
-              <span className="mb-[0.4cqw] flex-1 border-b border-dotted border-[oklch(0.6_0.03_270/0.6)]" />
-              <span className="font-bold text-[oklch(0.55_0.13_62)] tabular-nums">{page}</span>
+              <span className="border-foreground-muted/40 mb-[0.4cqw] flex-1 border-b border-dotted" />
+              <span className="text-gilt-700 dark:text-gilt-300 font-bold tabular-nums">
+                {page}
+              </span>
             </li>
           ))}
         </ul>
@@ -97,33 +99,33 @@ function DocumentSpecimen() {
         style={reduce ? { rotate: -3 } : undefined}
         className="paper-sheet absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center"
       >
-        <p className="font-paper text-[1.55cqw] leading-snug font-bold tracking-[0.06em] text-[oklch(0.3_0.03_270)] uppercase">
+        <p className="font-paper text-foreground-secondary text-[1.55cqw] leading-snug font-bold tracking-[0.06em] uppercase">
           O‘zbekiston Respublikasi
           <br />
           Oliy ta’lim, fan va innovatsiyalar vazirligi
         </p>
-        <p className="font-paper mt-[2.2cqw] text-[1.5cqw] tracking-[0.04em] text-[oklch(0.45_0.17_268)] uppercase">
+        <p className="font-paper text-nova-600 dark:text-nova-300 mt-[2.2cqw] text-[1.5cqw] tracking-[0.04em] uppercase">
           Iqtisodiyot fakulteti
         </p>
 
         <div className="my-auto">
-          <p className="font-paper bg-[linear-gradient(100deg,oklch(0.42_0.2_268),oklch(0.45_0.2_305))] bg-clip-text text-[4.6cqw] font-bold tracking-[0.14em] text-transparent">
+          <p className="font-paper bg-[linear-gradient(100deg,oklch(0.5_0.22_295),oklch(0.55_0.17_235))] bg-clip-text text-[4.6cqw] font-bold tracking-[0.14em] text-transparent dark:bg-[linear-gradient(100deg,oklch(0.82_0.13_300),oklch(0.85_0.12_215))]">
             KURS ISHI
           </p>
-          <div className="mx-auto mt-[2cqw] h-[0.35cqw] w-[12cqw] rounded-full bg-[linear-gradient(90deg,oklch(0.7_0.14_70),oklch(0.62_0.18_40))]" />
-          <p className="font-paper mt-[2.4cqw] text-[1.85cqw] leading-snug text-[oklch(0.4_0.025_270)]">
+          <div className="mx-auto mt-[2cqw] h-[0.35cqw] w-[12cqw] rounded-full bg-[linear-gradient(90deg,oklch(0.68_0.2_300),oklch(0.78_0.14_215))]" />
+          <p className="font-paper text-foreground-secondary mt-[2.4cqw] text-[1.85cqw] leading-snug">
             Mavzu:{" "}
-            <span className="font-semibold text-[oklch(0.22_0.025_270)] italic">
+            <span className="text-foreground font-semibold italic">
               Raqamli iqtisodiyot sharoitida
             </span>
             <br />
-            <span className="font-semibold text-[oklch(0.22_0.025_270)] italic">
+            <span className="text-foreground font-semibold italic">
               kichik biznesni rivojlantirish
             </span>
           </p>
         </div>
 
-        <div className="font-paper space-y-[0.8cqw] text-left text-[1.5cqw] text-[oklch(0.42_0.025_270)]">
+        <div className="font-paper text-foreground-muted space-y-[0.8cqw] text-left text-[1.5cqw]">
           <p>
             Bajardi:{" "}
             <span className="bg-border-strong/30 inline-block h-[0.9cqw] w-[13cqw] align-middle" />
@@ -133,7 +135,7 @@ function DocumentSpecimen() {
             <span className="bg-border-strong/30 inline-block h-[0.9cqw] w-[10cqw] align-middle" />
           </p>
         </div>
-        <p className="font-paper mt-[3cqw] text-[1.5cqw] font-semibold text-[oklch(0.42_0.025_270)]">
+        <p className="font-paper text-foreground-muted mt-[3cqw] text-[1.5cqw] font-semibold">
           Toshkent — 2026
         </p>
       </motion.div>
@@ -147,7 +149,7 @@ function DocumentSpecimen() {
               animate: { opacity: 1, y: 0 },
               transition: { duration: 0.9, delay: 0.7, ease: EASE },
             })}
-        className="bg-surface/95 ring-hairline absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw] shadow-lg ring-1 backdrop-blur-md"
+        className="paper-sheet absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw]"
       >
         <div className="flex items-center justify-between">
           <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[1.75cqw] tracking-[0.14em] uppercase">
@@ -209,7 +211,7 @@ export function HeroSection() {
             style={delay(0.08)}
             className="animate-rise font-display text-display-xl text-foreground mt-7 text-balance"
           >
-            Kurs ishidan diplomgacha —{" "}
+            Kurs ishidan diplomgacha{"\u00a0"}—{" "}
             <span className="text-nova relative inline-block italic">
               daqiqalarda.
               <svg

@@ -85,9 +85,7 @@ export function Logo({
             )}
           >
             Doc
-            <span className="font-display text-[1.5rem] font-normal tracking-[-0.01em] italic">
-              Nova
-            </span>
+            <span className="font-brand-serif text-[1.5rem] italic">Nova</span>
           </span>
           {props["aria-label"] === "DocNova Home" && (
             <span className="text-foreground-muted mt-1 hidden font-mono text-[0.5625rem] tracking-[0.2em] uppercase sm:block">

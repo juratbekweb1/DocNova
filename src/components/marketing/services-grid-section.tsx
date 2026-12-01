@@ -59,7 +59,7 @@ const studentModules: StudentModule[] = [
     title: "Kurs ishi",
     description:
       "Titul varag‘i, avtomatik mundarija, kirish, uch bob, xulosa va OTM talablariga mos adabiyotlar ro‘yxati bilan to‘liq akademik ish.",
-    meta: "15 · 19 · 25 · 30 bet — Word va PDF",
+    meta: "15 · 19 · 25 · 30 bet — Word va PDF",
     badge: "Eng ko‘p tanlanadi",
     href: "/academic/coursework",
     hue: 268,
@@ -74,7 +74,7 @@ const studentModules: StudentModule[] = [
     title: "Diplom ishi va BMI",
     description:
       "Dolzarblik, obyekt va predmet, metodologiya hamda amaliy tahlil bilan to‘liq ilmiy apparat.",
-    meta: "40–80 bet — ilmiy yangilik va reja",
+    meta: "40–80 bet — ilmiy yangilik va reja",
     badge: "Ilmiy daraja",
     href: "/academic/diplom-bmi",
     hue: 72,
@@ -86,8 +86,8 @@ const studentModules: StudentModule[] = [
     id: "referat",
     title: "Mustaqil ish va referat",
     description:
-      "Fan bo‘yicha mustaqil topshiriq, referat va ilmiy tezislar — taxminan ikki daqiqada.",
-    meta: "3–15 bet — Word (.doc)",
+      "Fan bo‘yicha mustaqil topshiriq, referat va ilmiy tezislar — taxminan ikki daqiqada.",
+    meta: "3–15 bet — Word (.doc)",
     href: "/academic/referat",
     hue: 160,
     cta: "Referat tayyorlash",
@@ -99,7 +99,7 @@ const studentModules: StudentModule[] = [
     title: "Amaliy ish va masalalar",
     description:
       "Statistika, ekonometrika va aniq fanlardan bosqichma-bosqich yechim, jadval, diagramma va Excel formulalari.",
-    meta: "1–4 masala — jadval, grafik, Excel",
+    meta: "1–4 masala — jadval, grafik, Excel",
     href: "/academic/amaliy-ish",
     hue: 225,
     cta: "Amaliy ish tayyorlash",
@@ -111,7 +111,7 @@ const studentModules: StudentModule[] = [
     title: "Prezentatsiya",
     description:
       "Himoya uchun slaydlar: har bir slaydga tezislar va komissiya oldida so‘zlash uchun ma’ruzachi matni.",
-    meta: "8–100 slayd — PPTX va PDF",
+    meta: "8–100 slayd — PPTX va PDF",
     href: "/academic/presentation",
     hue: 32,
     cta: "Slaydlar yaratish",
@@ -335,10 +335,10 @@ function TokenCard() {
         </span>
       </div>
       <h3 className="font-display mt-6 text-[1.75rem] leading-[1.1]">
-        3 ta token — <span className="text-gilt-300 italic">bepul.</span>
+        3 ta token — <span className="text-gilt-300 italic">bepul.</span>
       </h3>
       <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/70">
-        Bitta kurs ishi, referat, BMI yoki amaliy ish — bitta token. Kerakli miqdorni 1 tadan 500
+        Bitta kurs ishi, referat, BMI yoki amaliy ish — bitta token. Kerakli miqdorni 1 tadan 500
         tagacha xarid qiling.
       </p>
       <Link
@@ -392,12 +392,12 @@ export function ServicesGridSection() {
             <span>Imkoniyatlar</span>
           </p>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Bir platformada — <span className="text-nova italic">butun</span> o‘quv yili.
+            Bir platformada — <span className="text-nova italic">butun</span> o‘quv yili.
           </h2>
         </div>
         <div className="lg:col-span-5">
           <p className="text-foreground-secondary text-base leading-relaxed lg:text-[1.0625rem]">
-            Kurs ishidan himoya slaydlarigacha — har bir bo‘lim OTM talablari asosida qurilgan.
+            Kurs ishidan himoya slaydlarigacha — har bir bo‘lim OTM talablari asosida qurilgan.
             Bo‘limni tanlang yoki mavzular yozilgan rasmni yuklang.
           </p>
           <Link

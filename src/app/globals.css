@@ -741,9 +741,21 @@ body::before {
 
 /* Display typography helpers */
 .font-display {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-feature-settings: "liga", "kern", "ss01";
+}
+.font-display .italic,
+.font-display em,
+.font-display.italic {
+  font-style: normal;
+}
+/* Serif kept only for the wordmark */
+.font-brand-serif {
+  font-family: var(--font-instrument-serif), Georgia, serif;
   font-weight: 400;
-  font-feature-settings: "liga", "kern";
+  letter-spacing: -0.01em;
 }
 
 .eyebrow {
@@ -760,42 +772,51 @@ body::before {
 
 /* Vivid accents: nova -> plum -> gilt, used on emphasised words and figures */
 .text-nova {
-  background: linear-gradient(
-    100deg,
-    oklch(0.5 0.2 268) 0%,
-    oklch(0.52 0.19 305) 55%,
-    oklch(0.62 0.15 55) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  padding-right: 0.06em;
+  color: var(--gilt-600);
+  font-style: normal;
 }
 .dark .text-nova {
-  background-image: linear-gradient(
-    100deg,
-    oklch(0.78 0.13 268) 0%,
-    oklch(0.78 0.14 315) 50%,
-    oklch(0.86 0.13 80) 100%
-  );
+  color: var(--gilt-400);
 }
 
-/* A real sheet of paper: stays ivory in both themes so documents read like documents */
+/* Glass sheet: frosted, translucent, with a neon violet-to-cyan edge */
 .paper-sheet {
-  background: linear-gradient(180deg, oklch(0.995 0.006 85), oklch(0.975 0.012 82));
-  color: oklch(0.22 0.025 270);
+  isolation: isolate;
+  color: var(--foreground);
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.72), oklch(0.97 0.02 280 / 0.55));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   box-shadow:
-    0 1px 0 oklch(1 0 0 / 0.8) inset,
-    0 0 0 1px oklch(0.22 0.025 270 / 0.06),
-    0 18px 40px -16px oklch(0.15 0.05 268 / 0.45),
-    0 50px 90px -40px oklch(0.25 0.12 268 / 0.55);
+    0 1px 0 oklch(1 0 0 / 0.7) inset,
+    0 20px 50px -20px oklch(0.4 0.15 285 / 0.45),
+    0 0 40px -8px oklch(0.7 0.16 285 / 0.35);
+}
+.paper-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    140deg,
+    oklch(0.72 0.19 300),
+    oklch(0.7 0.17 268) 45%,
+    oklch(0.8 0.13 215)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 .dark .paper-sheet {
+  background: linear-gradient(160deg, oklch(0.36 0.07 280 / 0.55), oklch(0.22 0.05 270 / 0.5));
   box-shadow:
-    0 1px 0 oklch(1 0 0 / 0.8) inset,
+    0 1px 0 oklch(1 0 0 / 0.12) inset,
     0 24px 60px -18px oklch(0 0 0 / 0.7),
-    0 0 80px -10px oklch(0.6 0.18 268 / 0.35);
+    0 0 50px -6px oklch(0.6 0.2 290 / 0.45);
 }
 
 /* Hairline rule with a centred star, used between editorial blocks */
