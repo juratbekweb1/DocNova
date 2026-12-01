@@ -7,7 +7,7 @@ import EssayBuilderRedirect from "@/app/essay-builder/page";
 
 // Mock next-auth and auth-options
 vi.mock("next-auth", () => ({
-  getServerSession: vi.fn().mockResolvedValue(null),
+  getServerSession: vi.fn().mockResolvedValue({ user: { id: "test-user" } }),
 }));
 vi.mock("@/lib/auth-options", () => ({
   authOptions: {},
@@ -24,9 +24,13 @@ vi.mock("@/lib/gemini", () => ({
       summaryUz: "Matn to'liq insoniy uslubda yozilgan.",
       suggestionsUz: ["Yaxshi darajada saqlang"],
       sentenceAnalysis: [
-        { text: "O'zbekiston Respublikasida raqamli texnologiyalar rivojlanmoqda.", type: "human", confidence: 95 }
-      ]
-    })
+        {
+          text: "O'zbekiston Respublikasida raqamli texnologiyalar rivojlanmoqda.",
+          type: "human",
+          confidence: 95,
+        },
+      ],
+    }),
   }),
 }));
 
@@ -45,6 +49,21 @@ vi.mock("next/navigation", () => ({
 
 describe("Quick Create 6 Modules Verification", () => {
   describe("1. AI Plagiarism & Detector Endpoint (/api/ai/detector)", () => {
+    it("rejects anonymous callers with 401", async () => {
+      const { getServerSession } = await import("next-auth");
+      vi.mocked(getServerSession).mockResolvedValueOnce(null);
+
+      const req = new NextRequest("http://localhost:3000/api/ai/detector", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "Bu matn yetarlicha uzun bo'lgan sinov matni hisoblanadi." }),
+      });
+
+      const res = await detectorPost(req);
+      expect(res.status).toBe(401);
+      expect((await res.json()).requireLogin).toBe(true);
+    });
+
     it("rejects text that is too short (< 20 chars) with 400", async () => {
       const req = new NextRequest("http://localhost:3000/api/ai/detector", {
         method: "POST",

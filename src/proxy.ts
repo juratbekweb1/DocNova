@@ -29,12 +29,21 @@ interface RateLimitInfo {
 }
 const memoryStore = new Map<string, RateLimitInfo>();
 
-function getClientRateLimitKey(request: NextRequest, ip: string): string {
-  const cookieHeader = request.headers.get("cookie") || "";
-  const sessionMatch = cookieHeader.match(/(?:__Secure-)?next-auth\.session-token=([^;\s]+)/);
-  if (sessionMatch && sessionMatch[1]) {
-    // Isolate rate limit per logged-in user session so 100+ users on shared mobile CGNAT / Wi-Fi never block each other
-    return `usr_${sessionMatch[1].slice(-24)}`;
+async function getClientRateLimitKey(request: NextRequest, ip: string): Promise<string> {
+  // Isolate rate limit per logged-in user so users on shared mobile CGNAT / Wi-Fi never block
+  // each other. The session JWT is verified first: an unverified cookie value would let anyone
+  // bypass the limit by sending a fresh fake cookie on every request.
+  if (
+    request.cookies.has("next-auth.session-token") ||
+    request.cookies.has("__Secure-next-auth.session-token")
+  ) {
+    const token = await getToken({
+      req: request,
+      secureCookie: process.env.NODE_ENV === "production",
+    }).catch(() => null);
+    if (token?.sub) {
+      return `usr_${token.sub}`;
+    }
   }
   return `ip_${ip}`;
 }
@@ -69,7 +78,7 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
   if (path.startsWith("/api/")) {
     const rawIp = request.headers.get("x-forwarded-for") ?? "127.0.0.1";
     const ip = rawIp.split(",")[0].trim() || "127.0.0.1";
-    const clientKey = getClientRateLimitKey(request, ip);
+    const clientKey = await getClientRateLimitKey(request, ip);
     let success = true;
 
     try {

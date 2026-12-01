@@ -1,10 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth-options";
 import { generateGeminiContent } from "@/lib/gemini";
 
 export const maxDuration = 45;
 
 export async function POST(req: NextRequest) {
   try {
+    // Each check calls the paid Gemini API, so anonymous callers are rejected.
+    const session = await getServerSession(authOptions).catch(() => null);
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        {
+          error: "AI detektordan foydalanish uchun profilingizga kiring yoki ro'yxatdan o'ting.",
+          requireLogin: true,
+        },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const { text } = body;
 

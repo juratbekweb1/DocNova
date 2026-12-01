@@ -1,14 +1,15 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-export type SecurityEventType = "RATE_LIMIT" | "BRUTE_FORCE" | "MALICIOUS_PAYLOAD" | "UNAUTHORIZED_ACCESS";
+export type SecurityEventType =
+  "RATE_LIMIT" | "BRUTE_FORCE" | "MALICIOUS_PAYLOAD" | "UNAUTHORIZED_ACCESS";
 
 interface SecurityLogParams {
   eventType: SecurityEventType;
   ipAddress?: string;
   userAgent?: string;
   path?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
 }
 
 export async function logSecurityEvent({
@@ -25,8 +26,7 @@ export async function logSecurityEvent({
         ipAddress: ipAddress || "Unknown",
         userAgent: userAgent || "Unknown",
         path: path || "Unknown",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        details: details ? (details as any) : null,
+        details: details ? (details as Prisma.InputJsonValue) : Prisma.JsonNull,
       },
     });
   } catch (error) {

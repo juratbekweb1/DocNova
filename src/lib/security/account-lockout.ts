@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -68,7 +69,7 @@ export async function recordFailedLoginAttempt(email: string): Promise<void> {
   if (newAttempts >= MAX_FAILED_ATTEMPTS) {
     // Lock the account
     const lockoutExpires = new Date(Date.now() + LOCKOUT_DURATION_MS);
-    
+
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -118,14 +119,17 @@ export async function recordSuccessfulLogin(email: string): Promise<void> {
   });
 }
 
-async function logSecurityEvent(userId: string, type: string, metadata: Record<string, unknown>): Promise<void> {
+async function logSecurityEvent(
+  userId: string,
+  type: string,
+  metadata: Record<string, unknown>
+): Promise<void> {
   try {
     await prisma.securityEvent.create({
       data: {
         userId,
         type,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        metadata: metadata as any,
+        metadata: metadata as Prisma.InputJsonValue,
       },
     });
   } catch (error) {
