@@ -65,7 +65,7 @@ export function FiguresStrip() {
             className={cn("flex flex-col gap-2 py-6 sm:py-8", i % 2 === 1 && "pl-4 sm:pl-0")}
           >
             <dt className="text-foreground-muted order-2 text-[13px] leading-snug">{f.label}</dt>
-            <dd className="font-display text-foreground order-1 text-[2.25rem] leading-none tracking-[-0.02em] sm:text-5xl">
+            <dd className="font-display text-nova order-1 text-[2.25rem] leading-none tracking-[-0.02em] sm:text-5xl">
               {f.value}
             </dd>
           </div>
@@ -107,8 +107,7 @@ export function ProcessSection() {
         <Reveal className="lg:col-span-5">
           <SectionLabel index="02">Jarayon</SectionLabel>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Uch qadam.{" "}
-            <span className="text-foreground-secondary italic">Ortiqcha hech narsa.</span>
+            Uch qadam. <span className="text-nova italic">Ortiqcha hech narsa.</span>
           </h2>
           <p className="text-foreground-secondary mt-6 max-w-md text-base leading-relaxed">
             Shablon to‘ldirish, formatlash va manbalarni tartiblash bilan vaqt yo‘qotmang — bularni
@@ -119,14 +118,17 @@ export function ProcessSection() {
         <ol className="relative lg:col-span-7 lg:pl-8">
           <span
             aria-hidden="true"
-            className="from-border via-border absolute top-3 bottom-3 left-[15px] w-px bg-gradient-to-b to-transparent lg:left-[47px]"
+            className="absolute top-3 bottom-3 left-[15px] w-[2px] rounded-full bg-[linear-gradient(180deg,oklch(0.6_0.2_268),oklch(0.62_0.19_310),oklch(0.8_0.14_75))] opacity-70 lg:left-[47px]"
           />
           {steps.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.08}>
               <li className="relative grid grid-cols-[32px_1fr] gap-x-6 pb-12 last:pb-0">
-                <span className="bg-surface ring-hairline text-foreground relative z-10 flex h-8 w-8 items-center justify-center rounded-full font-mono text-[11px] shadow-sm ring-1">
+                <span
+                  style={{ ["--card-h" as string]: [268, 310, 72][i] }}
+                  className="nova-card-icon relative z-10 flex h-8 w-8 items-center justify-center rounded-full font-mono text-[11px] font-semibold text-white"
+                >
                   {i === steps.length - 1 ? (
-                    <NovaStar className="text-gilt h-3.5 w-3.5" />
+                    <NovaStar className="h-3.5 w-3.5 text-white" />
                   ) : (
                     String(i + 1).padStart(2, "0")
                   )}
@@ -194,7 +196,7 @@ export function StandardsSection() {
         <Reveal className="lg:col-span-5">
           <SectionLabel index="03">Sifat</SectionLabel>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Akademik talablar — <span className="italic">standart sifatida.</span>
+            Akademik talablar — <span className="text-nova italic">standart sifatida.</span>
           </h2>
           <p className="text-foreground-secondary mt-6 max-w-md leading-relaxed">
             Har bir hujjat O‘zbekiston OTMlarining amaldagi rasmiylashtirish qoidalari asosida
@@ -202,10 +204,15 @@ export function StandardsSection() {
           </p>
 
           <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {assurances.map(({ icon: Icon, title, body }) => (
+            {assurances.map(({ icon: Icon, title, body }, i) => (
               <li key={title}>
-                <Icon className="text-foreground h-5 w-5" strokeWidth={1.5} />
-                <h3 className="text-foreground mt-3 text-[0.9375rem] font-medium">{title}</h3>
+                <span
+                  style={{ ["--card-h" as string]: [268, 160, 72, 220][i] }}
+                  className="nova-card-icon flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                >
+                  <Icon className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.8} />
+                </span>
+                <h3 className="text-foreground mt-4 text-[0.9375rem] font-semibold">{title}</h3>
                 <p className="text-foreground-secondary mt-1.5 text-sm leading-relaxed">{body}</p>
               </li>
             ))}
@@ -214,27 +221,31 @@ export function StandardsSection() {
 
         <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
           {/* Specification sheet */}
-          <figure className="bg-surface ring-hairline relative rounded-2xl p-7 shadow-[var(--shadow-paper)] ring-1 sm:p-10">
+          <figure className="paper-sheet relative rounded-2xl p-7 sm:p-10 lg:rotate-[1.2deg]">
             <div className="flex items-center justify-between">
-              <span className="text-foreground-muted font-mono text-[11px] tracking-[0.16em] uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[oklch(0.45_0.17_268)] uppercase">
                 Rasmiylashtirish varaqasi
               </span>
-              <NovaStar className="text-gilt h-3.5 w-3.5" />
+              <NovaStar className="h-3.5 w-3.5 text-[oklch(0.68_0.14_70)]" />
             </div>
             <dl className="mt-8">
               {spec.map(([k, v]) => (
                 <div
                   key={k}
-                  className="border-hairline grid grid-cols-[minmax(0,9rem)_1fr] gap-4 border-t py-4 text-sm sm:grid-cols-[11rem_1fr]"
+                  className="grid grid-cols-[minmax(0,9rem)_1fr] gap-4 border-t border-[oklch(0.22_0.025_270/0.1)] py-4 text-sm sm:grid-cols-[11rem_1fr]"
                 >
-                  <dt className="text-foreground-muted">{k}</dt>
-                  <dd className="text-foreground font-paper text-[0.9875rem]">{v}</dd>
+                  <dt className="text-[oklch(0.48_0.025_270)]">{k}</dt>
+                  <dd className="font-paper text-[0.9875rem] font-semibold text-[oklch(0.22_0.025_270)]">
+                    {v}
+                  </dd>
                 </div>
               ))}
             </dl>
-            <figcaption className="border-hairline text-foreground-muted flex items-center justify-between border-t pt-5 text-xs">
+            <figcaption className="flex items-center justify-between border-t border-[oklch(0.22_0.025_270/0.1)] pt-5 text-xs text-[oklch(0.48_0.025_270)]">
               <span>OTM talablariga muvofiq</span>
-              <span className="font-mono tabular-nums">A4 · 210 × 297</span>
+              <span className="font-mono font-semibold text-[oklch(0.55_0.13_62)] tabular-nums">
+                A4 · 210 × 297
+              </span>
             </figcaption>
 
             {/* Margin guides, like a typesetter's proof */}
@@ -284,13 +295,13 @@ function FaqItem({ faq, index }: { faq: (typeof faqs)[number]; index: number }) 
         aria-controls={id}
         className="group flex w-full items-start justify-between gap-6 py-6 text-left sm:py-7"
       >
-        <span className="font-display text-foreground text-[1.375rem] leading-snug sm:text-[1.625rem]">
+        <span className="font-display text-foreground group-hover:text-primary text-[1.375rem] leading-snug transition-colors sm:text-[1.625rem]">
           {faq.question}
         </span>
         <span
           className={cn(
             "bg-surface-elevated text-foreground-secondary group-hover:text-foreground mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[transform,color] duration-300",
-            open && "rotate-45"
+            open && "nova-card-icon rotate-45 text-white"
           )}
         >
           <Plus className="h-4 w-4" strokeWidth={1.6} />

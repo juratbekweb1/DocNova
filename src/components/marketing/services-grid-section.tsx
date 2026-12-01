@@ -392,8 +392,7 @@ export function ServicesGridSection() {
             <span>Imkoniyatlar</span>
           </p>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Bir platformada — <span className="text-foreground-secondary italic">butun</span> o‘quv
-            yili.
+            Bir platformada — <span className="text-nova italic">butun</span> o‘quv yili.
           </h2>
         </div>
         <div className="lg:col-span-5">

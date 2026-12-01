@@ -46,20 +46,30 @@ function DocumentSpecimen() {
       <motion.div
         {...rise(0.25, 5)}
         style={reduce ? { rotate: 5 } : undefined}
-        className="bg-surface ring-hairline absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw] shadow-[var(--shadow-paper)] ring-1"
+        className="paper-sheet absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
       >
-        <p className="text-foreground font-paper text-center text-[2.4cqw] font-bold tracking-[0.2em]">
+        <p className="font-paper text-center text-[2.4cqw] font-bold tracking-[0.2em] text-[oklch(0.42_0.17_268)]">
           MUNDARIJA
         </p>
         <ul className="mt-[4cqw] space-y-[1.9cqw]">
           {contents.map(([title, page]) => (
             <li
               key={title}
-              className="text-foreground-secondary font-paper flex items-baseline gap-[1cqw] text-[1.9cqw]"
+              className="font-paper flex items-baseline gap-[1cqw] text-[1.9cqw] text-[oklch(0.3_0.025_270)]"
             >
-              <span className={title.startsWith("1.") ? "pl-[2.5cqw]" : ""}>{title}</span>
-              <span className="border-border-strong/60 mb-[0.4cqw] flex-1 border-b border-dotted" />
-              <span className="text-foreground tabular-nums">{page}</span>
+              <span
+                className={
+                  title.startsWith("1.")
+                    ? "pl-[2.5cqw] text-[oklch(0.45_0.025_270)]"
+                    : /bob/.test(title)
+                      ? "font-bold text-[oklch(0.42_0.17_268)]"
+                      : "font-semibold"
+                }
+              >
+                {title}
+              </span>
+              <span className="mb-[0.4cqw] flex-1 border-b border-dotted border-[oklch(0.6_0.03_270/0.6)]" />
+              <span className="font-bold text-[oklch(0.55_0.13_62)] tabular-nums">{page}</span>
             </li>
           ))}
         </ul>
@@ -85,30 +95,35 @@ function DocumentSpecimen() {
       <motion.div
         {...rise(0.1, -3)}
         style={reduce ? { rotate: -3 } : undefined}
-        className="bg-surface ring-hairline absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center shadow-[var(--shadow-paper)] ring-1"
+        className="paper-sheet absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center"
       >
-        <p className="text-foreground-secondary font-paper text-[1.55cqw] leading-snug font-bold tracking-[0.06em] uppercase">
+        <p className="font-paper text-[1.55cqw] leading-snug font-bold tracking-[0.06em] text-[oklch(0.3_0.03_270)] uppercase">
           O‘zbekiston Respublikasi
           <br />
           Oliy ta’lim, fan va innovatsiyalar vazirligi
         </p>
-        <p className="text-foreground-muted font-paper mt-[2.2cqw] text-[1.5cqw] tracking-[0.04em] uppercase">
+        <p className="font-paper mt-[2.2cqw] text-[1.5cqw] tracking-[0.04em] text-[oklch(0.45_0.17_268)] uppercase">
           Iqtisodiyot fakulteti
         </p>
 
         <div className="my-auto">
-          <p className="text-foreground font-paper text-[4.6cqw] font-bold tracking-[0.14em]">
+          <p className="font-paper bg-[linear-gradient(100deg,oklch(0.42_0.2_268),oklch(0.45_0.2_305))] bg-clip-text text-[4.6cqw] font-bold tracking-[0.14em] text-transparent">
             KURS ISHI
           </p>
-          <div className="bg-gilt mx-auto mt-[2cqw] h-px w-[10cqw]" />
-          <p className="text-foreground-secondary font-paper mt-[2.4cqw] text-[1.85cqw] leading-snug">
-            Mavzu: <span className="text-foreground italic">Raqamli iqtisodiyot sharoitida</span>
+          <div className="mx-auto mt-[2cqw] h-[0.35cqw] w-[12cqw] rounded-full bg-[linear-gradient(90deg,oklch(0.7_0.14_70),oklch(0.62_0.18_40))]" />
+          <p className="font-paper mt-[2.4cqw] text-[1.85cqw] leading-snug text-[oklch(0.4_0.025_270)]">
+            Mavzu:{" "}
+            <span className="font-semibold text-[oklch(0.22_0.025_270)] italic">
+              Raqamli iqtisodiyot sharoitida
+            </span>
             <br />
-            <span className="text-foreground italic">kichik biznesni rivojlantirish</span>
+            <span className="font-semibold text-[oklch(0.22_0.025_270)] italic">
+              kichik biznesni rivojlantirish
+            </span>
           </p>
         </div>
 
-        <div className="text-foreground-muted font-paper space-y-[0.8cqw] text-left text-[1.5cqw]">
+        <div className="font-paper space-y-[0.8cqw] text-left text-[1.5cqw] text-[oklch(0.42_0.025_270)]">
           <p>
             Bajardi:{" "}
             <span className="bg-border-strong/30 inline-block h-[0.9cqw] w-[13cqw] align-middle" />
@@ -118,7 +133,9 @@ function DocumentSpecimen() {
             <span className="bg-border-strong/30 inline-block h-[0.9cqw] w-[10cqw] align-middle" />
           </p>
         </div>
-        <p className="text-foreground-muted font-paper mt-[3cqw] text-[1.5cqw]">Toshkent — 2026</p>
+        <p className="font-paper mt-[3cqw] text-[1.5cqw] font-semibold text-[oklch(0.42_0.025_270)]">
+          Toshkent — 2026
+        </p>
       </motion.div>
 
       {/* Live generation status */}
@@ -133,14 +150,14 @@ function DocumentSpecimen() {
         className="bg-surface/95 ring-hairline absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw] shadow-lg ring-1 backdrop-blur-md"
       >
         <div className="flex items-center justify-between">
-          <span className="text-foreground-muted font-mono text-[1.75cqw] tracking-[0.14em] uppercase">
+          <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[1.75cqw] tracking-[0.14em] uppercase">
             Yozilmoqda
           </span>
-          <span className="text-foreground font-mono text-[1.75cqw] tabular-nums">72%</span>
+          <span className="text-nova font-mono text-[1.9cqw] font-semibold tabular-nums">72%</span>
         </div>
         <div className="bg-surface-sunken mt-[1.8cqw] h-[0.7cqw] overflow-hidden rounded-full">
           <motion.div
-            className="bg-foreground h-full rounded-full"
+            className="h-full rounded-full bg-[linear-gradient(90deg,oklch(0.58_0.2_268),oklch(0.6_0.2_310),oklch(0.8_0.14_75))] shadow-[0_0_12px_oklch(0.6_0.2_290/0.6)]"
             initial={reduce ? false : { width: "8%" }}
             animate={{ width: "72%" }}
             transition={{ duration: 2.4, delay: 0.9, ease: EASE }}
@@ -154,7 +171,12 @@ function DocumentSpecimen() {
             >
               <span className={step.done ? "" : "text-foreground font-medium"}>{step.label}</span>
               {step.done ? (
-                <Check className="text-success h-[2.4cqw] w-[2.4cqw]" strokeWidth={2.2} />
+                <span className="flex h-[3cqw] w-[3cqw] items-center justify-center rounded-full bg-[oklch(0.64_0.13_160/0.18)]">
+                  <Check
+                    className="h-[2cqw] w-[2cqw] text-[oklch(0.6_0.14_160)]"
+                    strokeWidth={2.6}
+                  />
+                </span>
               ) : (
                 <span className="relative flex h-[1.4cqw] w-[1.4cqw]">
                   <span className="bg-gilt absolute inset-0 animate-ping rounded-full opacity-60" />
@@ -188,7 +210,7 @@ export function HeroSection() {
             className="animate-rise font-display text-display-xl text-foreground mt-7 text-balance"
           >
             Kurs ishidan diplomgacha —{" "}
-            <span className="relative inline-block italic">
+            <span className="text-nova relative inline-block italic">
               daqiqalarda.
               <svg
                 aria-hidden="true"

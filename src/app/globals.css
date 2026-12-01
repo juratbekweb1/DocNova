@@ -86,8 +86,8 @@
   --border-hover: oklch(0.84 0.012 270);
   --border-strong: var(--ink-400);
   --foreground: var(--ink-900);
-  --foreground-secondary: var(--ink-600);
-  --foreground-muted: var(--ink-500);
+  --foreground-secondary: oklch(0.41 0.026 270);
+  --foreground-muted: oklch(0.5 0.024 270);
 
   --primary: var(--nova-600);
   --primary-foreground: oklch(0.99 0.004 85);
@@ -150,8 +150,8 @@
   --border-hover: oklch(0.36 0.028 270);
   --border-strong: oklch(0.45 0.03 270);
   --foreground: oklch(0.955 0.007 85);
-  --foreground-secondary: oklch(0.775 0.016 270);
-  --foreground-muted: oklch(0.625 0.02 270);
+  --foreground-secondary: oklch(0.845 0.014 270);
+  --foreground-muted: oklch(0.71 0.02 270);
 
   --primary: oklch(0.66 0.16 268);
   --primary-foreground: oklch(0.99 0.004 85);
@@ -601,14 +601,14 @@
 .nova-card-icon {
   background: linear-gradient(
     145deg,
-    oklch(0.76 0.14 var(--card-h)) 0%,
-    oklch(0.56 0.19 calc(var(--card-h) + 22)) 55%,
-    oklch(0.42 0.16 calc(var(--card-h) + 40)) 100%
+    oklch(0.76 0.14 var(--card-h, 268)) 0%,
+    oklch(0.56 0.19 calc(var(--card-h, 268) + 22)) 55%,
+    oklch(0.42 0.16 calc(var(--card-h, 268) + 40)) 100%
   );
   box-shadow:
     inset 0 1px 0 oklch(1 0 0 / 0.35),
     inset 0 -6px 12px oklch(0 0 0 / 0.18),
-    0 10px 24px -8px oklch(0.55 0.18 var(--card-h) / 0.65);
+    0 10px 24px -8px oklch(0.55 0.18 var(--card-h, 268) / 0.65);
   transition: transform var(--duration-slow) var(--ease-out-expo);
 }
 
@@ -752,7 +752,50 @@ body::before {
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--foreground-muted);
+  color: var(--gilt-700);
+}
+.dark .eyebrow {
+  color: var(--gilt-300);
+}
+
+/* Vivid accents: nova -> plum -> gilt, used on emphasised words and figures */
+.text-nova {
+  background: linear-gradient(
+    100deg,
+    oklch(0.5 0.2 268) 0%,
+    oklch(0.52 0.19 305) 55%,
+    oklch(0.62 0.15 55) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  padding-right: 0.06em;
+}
+.dark .text-nova {
+  background-image: linear-gradient(
+    100deg,
+    oklch(0.78 0.13 268) 0%,
+    oklch(0.78 0.14 315) 50%,
+    oklch(0.86 0.13 80) 100%
+  );
+}
+
+/* A real sheet of paper: stays ivory in both themes so documents read like documents */
+.paper-sheet {
+  background: linear-gradient(180deg, oklch(0.995 0.006 85), oklch(0.975 0.012 82));
+  color: oklch(0.22 0.025 270);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.8) inset,
+    0 0 0 1px oklch(0.22 0.025 270 / 0.06),
+    0 18px 40px -16px oklch(0.15 0.05 268 / 0.45),
+    0 50px 90px -40px oklch(0.25 0.12 268 / 0.55);
+}
+.dark .paper-sheet {
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.8) inset,
+    0 24px 60px -18px oklch(0 0 0 / 0.7),
+    0 0 80px -10px oklch(0.6 0.18 268 / 0.35);
 }
 
 /* Hairline rule with a centred star, used between editorial blocks */
