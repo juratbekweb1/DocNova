@@ -175,11 +175,11 @@ export default function ScientificArticlePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:bg-[#020817] dark:text-white">
+    <div className="dark:bg-background min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:text-white">
       <StudentSubNav />
 
       {/* Top Banner */}
-      <div className="border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#070e24]/70">
+      <div className="dark:bg-surface/70 border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-purple-500/35 bg-purple-500/10 px-3.5 py-1 text-xs font-bold text-purple-600 dark:text-purple-400">
@@ -204,7 +204,7 @@ export default function ScientificArticlePage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left Form */}
-          <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-purple-500/20 dark:bg-[#070e24]/85">
+          <div className="dark:bg-surface/85 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-purple-500/20">
             <h2 className="mb-4 flex items-center gap-2 text-base font-bold sm:text-lg">
               <Sparkles className="h-5 w-5 text-purple-400" />
               <span>Maqola Parametrlari</span>
@@ -323,7 +323,7 @@ export default function ScientificArticlePage() {
             {result ? (
               <div className="space-y-4">
                 {/* Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-500/30 bg-white/80 p-4 shadow-lg backdrop-blur-xl dark:border-purple-500/20 dark:bg-[#070e24]/85">
+                <div className="dark:bg-surface/85 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-500/30 bg-white/80 p-4 shadow-lg backdrop-blur-xl dark:border-purple-500/20">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -378,7 +378,7 @@ export default function ScientificArticlePage() {
 
                 {/* A4 Sheet Render */}
                 <div
-                  className="rounded-2xl border border-slate-300 bg-white p-8 text-slate-900 shadow-2xl sm:p-12 dark:border-slate-800 dark:bg-[#0a1024] dark:text-slate-100"
+                  className="dark:bg-surface rounded-2xl border border-slate-300 bg-white p-8 text-slate-900 shadow-2xl sm:p-12 dark:border-slate-800 dark:text-slate-100"
                   style={{
                     fontFamily: "'Times New Roman', Georgia, serif",
                     lineHeight: 1.6,

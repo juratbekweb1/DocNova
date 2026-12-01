@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useSubscription } from "@/components/providers/subscription-provider";
@@ -34,12 +35,9 @@ export function Sidebar() {
   const { features } = useSubscription();
 
   const userRole = (session?.user as Record<string, unknown> | undefined)?.role as
-    | string
-    | undefined;
+    string | undefined;
   const isSuperOrAdmin =
-    userRole === "SUPER_ADMIN" ||
-    userRole === "ADMIN" ||
-    Boolean(features?.unlimited);
+    userRole === "SUPER_ADMIN" || userRole === "ADMIN" || Boolean(features?.unlimited);
 
   const userNavigation = [
     { name: t.sidebarDashboard || "Boshqaruv paneli", href: "/dashboard", icon: LayoutDashboard },
@@ -106,20 +104,23 @@ export function Sidebar() {
     : [{ name: t.adminExitDashboard || "Exit to Dashboard", href: "/dashboard", icon: LogOut }];
 
   return (
-    <div className="border-border bg-background text-foreground-secondary flex h-full w-64 flex-col border-r">
+    <div className="bg-surface-sunken/60 text-foreground-secondary flex h-full w-64 flex-col shadow-[inset_-1px_0_0_var(--hairline)]">
       <div className="mt-2 flex h-14 items-center px-6">
-        <Link href="/" className="text-foreground flex items-center gap-2.5 text-lg font-bold">
-          <div className="from-primary to-accent text-primary-foreground shadow-primary/20 flex h-7 w-7 items-center justify-center rounded bg-gradient-to-br text-[10px] shadow-lg">
-            DN
+        <Link
+          href="/"
+          className="text-foreground flex items-center gap-2.5 text-[1.0625rem] font-semibold"
+        >
+          <div className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background flex h-8 w-8 items-center justify-center rounded-[0.65rem] shadow-sm">
+            <LogoMark className="h-6 w-6" />
           </div>
-          <span className="tracking-tight">{title}</span>
+          <span className="tracking-[-0.02em]">{title}</span>
         </Link>
       </div>
 
       {isDashboardRoute && (
         <div className="mt-8 px-4">
           <Link href="/dashboard/documents/new">
-            <button className="bg-primary text-primary-foreground flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm transition-all hover:scale-[1.02] hover:shadow-[0_0_15px_-3px_rgba(56,189,248,0.4)] active:scale-[0.98]">
+            <button className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background flex h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium shadow-sm transition-shadow hover:shadow-md active:translate-y-px">
               <PlusCircle className="h-4 w-4" />
               {t.topbarNewDoc || "Yangi hujjat"}
             </button>
@@ -141,14 +142,16 @@ export function Sidebar() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "group hover:text-foreground relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  isActive ? "text-foreground" : "text-foreground-secondary hover:bg-border/50"
+                  "group hover:text-foreground relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] transition-colors",
+                  isActive
+                    ? "text-foreground font-medium"
+                    : "text-foreground-secondary hover:bg-surface-elevated/70"
                 )}
               >
                 {isActive && (
                   <motion.div
                     layoutId="sidebar-active"
-                    className="bg-border/40 absolute inset-0 rounded-md"
+                    className="bg-surface ring-hairline absolute inset-0 rounded-xl shadow-sm ring-1"
                     initial={false}
                     transition={{
                       type: "spring",
@@ -161,7 +164,7 @@ export function Sidebar() {
                   className={cn(
                     "relative z-10 h-4 w-4",
                     isActive
-                      ? "text-primary"
+                      ? "text-gilt"
                       : "text-foreground-muted group-hover:text-foreground-secondary"
                   )}
                 />
@@ -181,14 +184,16 @@ export function Sidebar() {
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "group hover:text-foreground relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  isActive ? "text-foreground" : "text-foreground-secondary hover:bg-border/50"
+                  "group hover:text-foreground relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] transition-colors",
+                  isActive
+                    ? "text-foreground font-medium"
+                    : "text-foreground-secondary hover:bg-surface-elevated/70"
                 )}
               >
                 {isActive && (
                   <motion.div
                     layoutId="sidebar-active"
-                    className="bg-border/40 absolute inset-0 rounded-md"
+                    className="bg-surface ring-hairline absolute inset-0 rounded-xl shadow-sm ring-1"
                     initial={false}
                     transition={{
                       type: "spring",
@@ -201,7 +206,7 @@ export function Sidebar() {
                   className={cn(
                     "relative z-10 h-4 w-4",
                     isActive
-                      ? "text-primary"
+                      ? "text-gilt"
                       : "text-foreground-muted group-hover:text-foreground-secondary"
                   )}
                 />
@@ -211,13 +216,13 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="border-border mt-4 flex items-center gap-3 border-t px-3 pt-4">
-          <Avatar className="border-border h-8 w-8 rounded-md border shadow-sm">
+        <div className="mt-4 flex items-center gap-3 px-3 pt-4 shadow-[inset_0_1px_0_var(--hairline)]">
+          <Avatar className="h-8 w-8 rounded-full shadow-sm">
             <AvatarImage
               src={session?.user?.avatar || session?.user?.image || ""}
               alt={session?.user?.name || ""}
             />
-            <AvatarFallback className="bg-surface-elevated text-foreground-secondary rounded-md text-xs">
+            <AvatarFallback className="bg-gilt text-ink rounded-full text-xs font-semibold">
               {session?.user?.name?.charAt(0)?.toUpperCase() || "U"}
             </AvatarFallback>
           </Avatar>

@@ -48,12 +48,7 @@ export function NavLinks({ className, itemClassName, onLinkClick }: NavLinksProp
   };
 
   return (
-    <nav
-      className={cn(
-        "flex items-center gap-1 rounded-full border border-slate-200/90 bg-white p-1.5 shadow-sm transition-colors duration-300 dark:border-slate-700/50 dark:bg-[#0a1024]/95 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]",
-        className
-      )}
-    >
+    <nav className={cn("flex items-center gap-0.5", className)}>
       {mainNavConfig.map((item) => {
         const isActive =
           item.href === "/"
@@ -67,24 +62,26 @@ export function NavLinks({ className, itemClassName, onLinkClick }: NavLinksProp
             href={item.href}
             onClick={onLinkClick}
             className={cn(
-              "group relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 xl:text-[13px]",
-              isActive
-                ? "border border-sky-400/40 bg-sky-50 text-sky-800 shadow-[0_0_15px_rgba(14,165,233,0.25)] dark:border-cyan-500/30 dark:bg-slate-800/90 dark:text-white"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white",
+              "group relative flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200",
+              isActive ? "text-foreground" : "text-foreground-secondary hover:text-foreground",
               itemClassName
             )}
           >
             {IconComponent && (
               <IconComponent
                 className={cn(
-                  "h-3.5 w-3.5 shrink-0 transition-colors",
-                  isActive
-                    ? "text-cyan-500"
-                    : "text-slate-500 group-hover:text-cyan-500 dark:text-slate-400"
+                  "h-4 w-4 shrink-0 transition-colors xl:hidden",
+                  isActive ? "text-gilt" : "text-foreground-muted group-hover:text-foreground"
                 )}
               />
             )}
             <span>{getNavTitle(item.href, item.title)}</span>
+            {isActive && (
+              <span
+                aria-hidden="true"
+                className="bg-gilt absolute bottom-0 left-1/2 hidden h-1 w-1 -translate-x-1/2 rounded-full xl:block"
+              />
+            )}
           </Link>
         );
       })}

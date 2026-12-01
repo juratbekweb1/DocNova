@@ -227,7 +227,7 @@ export function ActiveSectionEditor({ section, onChange }: ActiveSectionEditorPr
                     newItems.splice(idx, 1);
                     handleFieldChange("items", newItems);
                   }}
-                  className="absolute -top-3 -right-3 rounded-full border border-white/10 bg-[#0a0f1c] p-2 text-slate-500 opacity-100 shadow-sm transition-opacity hover:text-red-400 md:opacity-0 md:group-hover:opacity-100"
+                  className="bg-surface absolute -top-3 -right-3 rounded-full border border-white/10 p-2 text-slate-500 opacity-100 shadow-sm transition-opacity hover:text-red-400 md:opacity-0 md:group-hover:opacity-100"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

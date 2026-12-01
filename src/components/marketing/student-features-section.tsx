@@ -17,9 +17,9 @@ export function StudentFeaturesSection() {
       theme: {
         border: "border-sky-500/35 hover:border-cyan-400/80",
         bgHover: "dark:hover:bg-[#071c33] hover:bg-sky-50/80",
-        glow: "hover:shadow-[0_20px_50px_rgba(14,165,233,0.35),0_0_25px_rgba(6,182,212,0.2)]",
+        glow: "hover:shadow-xl",
         titleHover: "group-hover:text-cyan-300",
-        btnGrad: "from-sky-500 to-blue-600 shadow-[0_0_20px_rgba(14,165,233,0.5)]",
+        btnGrad: "from-sky-500 to-blue-600",
       },
     },
     {
@@ -31,10 +31,9 @@ export function StudentFeaturesSection() {
       theme: {
         border: "border-purple-500/35 hover:border-fuchsia-400/80",
         bgHover: "dark:hover:bg-[#1f0e38] hover:bg-purple-50/80",
-        glow: "hover:shadow-[0_20px_50px_rgba(192,38,211,0.35),0_0_25px_rgba(168,85,247,0.2)]",
+        glow: "hover:shadow-xl",
         titleHover: "group-hover:text-fuchsia-300",
-        btnGrad:
-          "from-purple-500 via-fuchsia-500 to-pink-600 shadow-[0_0_20px_rgba(192,38,211,0.5)]",
+        btnGrad: "from-purple-500 via-fuchsia-500 to-pink-600",
       },
     },
     {
@@ -46,9 +45,9 @@ export function StudentFeaturesSection() {
       theme: {
         border: "border-emerald-500/35 hover:border-emerald-400/80",
         bgHover: "dark:hover:bg-[#072418] hover:bg-emerald-50/80",
-        glow: "hover:shadow-[0_20px_50px_rgba(16,185,129,0.35),0_0_25px_rgba(16,185,129,0.2)]",
+        glow: "hover:shadow-xl",
         titleHover: "group-hover:text-emerald-300",
-        btnGrad: "from-emerald-500 to-teal-600 shadow-[0_0_20px_rgba(16,185,129,0.5)]",
+        btnGrad: "from-emerald-500 to-teal-600",
       },
     },
     {
@@ -60,9 +59,9 @@ export function StudentFeaturesSection() {
       theme: {
         border: "border-amber-500/35 hover:border-amber-400/80",
         bgHover: "dark:hover:bg-[#261505] hover:bg-amber-50/80",
-        glow: "hover:shadow-[0_20px_50px_rgba(245,158,11,0.35),0_0_25px_rgba(245,158,11,0.2)]",
+        glow: "hover:shadow-xl",
         titleHover: "group-hover:text-amber-300",
-        btnGrad: "from-amber-500 to-orange-600 shadow-[0_0_20px_rgba(245,158,11,0.5)]",
+        btnGrad: "from-amber-500 to-orange-600",
       },
     },
     {
@@ -74,9 +73,9 @@ export function StudentFeaturesSection() {
       theme: {
         border: "border-indigo-500/35 hover:border-indigo-400/80",
         bgHover: "dark:hover:bg-[#0b1335] hover:bg-indigo-50/80",
-        glow: "hover:shadow-[0_20px_50px_rgba(99,102,241,0.35),0_0_25px_rgba(99,102,241,0.2)]",
+        glow: "hover:shadow-xl",
         titleHover: "group-hover:text-indigo-300",
-        btnGrad: "from-indigo-500 to-blue-600 shadow-[0_0_20px_rgba(99,102,241,0.5)]",
+        btnGrad: "from-indigo-500 to-blue-600",
       },
     },
   ];
@@ -114,7 +113,7 @@ export function StudentFeaturesSection() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/academic"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-sky-500 via-sky-400 to-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(14,165,233,0.45)] transition-all hover:scale-105 hover:shadow-[0_0_35px_rgba(14,165,233,0.7)] active:scale-95"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-sky-500 via-sky-400 to-blue-600 px-7 py-3.5 text-sm font-semibold text-white transition-all hover:scale-105 active:scale-95"
             >
               <span>Barcha imkoniyatlar</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -153,7 +152,7 @@ export function StudentFeaturesSection() {
                 viewBox="0 0 64 64"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="drop-shadow-[0_10px_25px_rgba(56,189,248,0.7)] sm:h-16 sm:w-16"
+                className="drop-shadow-lg sm:h-16 sm:w-16"
               >
                 <path
                   d="M10 32 L54 12 L38 52 L28 38 L10 32 Z"
@@ -219,7 +218,7 @@ export function StudentFeaturesSection() {
               >
                 <Link
                   href={card.href}
-                  className={`flex h-full w-full flex-col justify-between rounded-[24px] border ${card.theme.border} bg-white/95 p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 sm:p-5 dark:bg-[#070e24]/95 dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${card.theme.bgHover} ${card.theme.glow}`}
+                  className={`flex h-full w-full flex-col justify-between rounded-[24px] border ${card.theme.border} dark:bg-surface/95 bg-white/95 p-4 shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 sm:p-5 dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${card.theme.bgHover} ${card.theme.glow}`}
                 >
                   {/* Top: Individual Multicolored 3D Render Image */}
                   <div className="flex h-24 items-center justify-center">
@@ -267,7 +266,7 @@ export function StudentFeaturesSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.55, delay: 0.15 }}
-        className="mt-12 overflow-hidden rounded-[32px] border border-amber-500/35 bg-gradient-to-r from-amber-500/15 via-[#0b1329]/90 to-slate-950 p-6 shadow-[0_20px_50px_rgba(245,158,11,0.12)] backdrop-blur-xl sm:p-8"
+        className="mt-12 overflow-hidden rounded-[32px] border border-amber-500/35 bg-gradient-to-r from-amber-500/15 via-[#0b1329]/90 to-slate-950 p-6 shadow-lg backdrop-blur-xl sm:p-8"
       >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           {/* Left: info */}

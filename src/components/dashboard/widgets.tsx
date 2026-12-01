@@ -33,11 +33,13 @@ export function WelcomeWidget({
   const { t } = useLanguage();
 
   return (
-    <div className="col-span-full mb-4">
-      <h2 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl">
-        {t.welcomeGreeting || "Xush kelibsiz"}, {user?.name?.split(" ")[0] || "User"} 👋
+    <div className="col-span-full mb-2 pt-2">
+      <p className="eyebrow">Ish stoli</p>
+      <h2 className="font-display text-display-md text-foreground mt-3">
+        {t.welcomeGreeting || "Xush kelibsiz"},{" "}
+        <span className="italic">{user?.name?.split(" ")[0] || "User"}</span>
       </h2>
-      <p className="text-foreground-secondary mt-2 text-lg font-light">
+      <p className="text-foreground-secondary mt-3 max-w-2xl text-[0.9375rem] leading-relaxed">
         {t.welcomeSubtitle ||
           "Bugun qanday hujjat yaratasiz? AI yordamida professional hujjatlarni bir necha daqiqada tayyorlang."}
       </p>
@@ -86,7 +88,7 @@ export function StatCardsWidget() {
       {stats.map((stat, i) => (
         <Card
           key={i}
-          className={`flex flex-col justify-between rounded-[20px] border bg-[#0a0f1c] p-6 ${stat.border} shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl`}
+          className={`bg-surface flex flex-col justify-between rounded-[20px] border p-6 ${stat.border} shadow-lg transition-all hover:-translate-y-1 hover:shadow-xl`}
         >
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-slate-400">{stat.label}</p>
@@ -163,7 +165,7 @@ export function QuickCreateWidget() {
 
   return (
     <div className="col-span-full">
-      <h3 className="text-foreground mb-4 text-lg font-semibold tracking-tight">
+      <h3 className="font-display text-foreground mb-5 text-[1.625rem] leading-tight">
         {t.quickCreateTitle || "Tezkor yaratish"}
       </h3>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -171,15 +173,13 @@ export function QuickCreateWidget() {
           <Link key={i} href={item.href}>
             <motion.div
               whileHover={{ y: -2 }}
-              className="group border-border bg-surface hover:border-primary/50 hover:bg-surface-elevated flex h-full cursor-pointer flex-col rounded-[20px] border p-5 transition-all hover:shadow-lg"
+              className="group bg-surface ring-hairline flex h-full cursor-pointer flex-col rounded-2xl p-5 shadow-sm ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground mb-4 flex h-10 w-10 items-center justify-center rounded-xl transition-colors">
-                <item.icon className="h-5 w-5" />
+              <div className="bg-surface-elevated text-foreground group-hover:bg-ink group-hover:text-ink-foreground dark:group-hover:bg-foreground dark:group-hover:text-background mb-5 flex h-10 w-10 items-center justify-center rounded-xl transition-colors">
+                <item.icon className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.6} />
               </div>
-              <h4 className="text-foreground mb-1 font-semibold">{item.title}</h4>
-              <p className="text-foreground-secondary text-xs leading-relaxed font-light">
-                {item.desc}
-              </p>
+              <h4 className="text-foreground mb-1.5 text-[0.9375rem] font-medium">{item.title}</h4>
+              <p className="text-foreground-secondary text-[13px] leading-relaxed">{item.desc}</p>
             </motion.div>
           </Link>
         ))}
@@ -193,20 +193,20 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
 
   if (documents.length === 0) {
     return (
-      <Card className="border-border bg-surface col-span-full flex flex-col items-center justify-center rounded-[24px] border p-12 text-center shadow-xl">
-        <div className="bg-primary/10 mb-6 flex h-24 w-24 items-center justify-center rounded-full">
-          <FileText className="text-primary h-10 w-10" />
+      <Card className="bg-surface ring-hairline col-span-full flex flex-col items-center justify-center rounded-2xl border-0 p-12 text-center shadow-sm ring-1">
+        <div className="bg-surface-elevated mb-6 flex h-20 w-20 items-center justify-center rounded-full">
+          <FileText className="text-foreground-secondary h-8 w-8" strokeWidth={1.4} />
         </div>
-        <h3 className="text-foreground mb-2 text-xl font-bold">
+        <h3 className="font-display text-foreground mb-2 text-[1.75rem]">
           {t.noDocsTitle || "Hali hujjatlaringiz yo'q"}
         </h3>
-        <p className="text-foreground-secondary mb-8 max-w-sm font-light">
+        <p className="text-foreground-secondary mb-8 max-w-sm">
           {t.noDocsDesc ||
             "AI yordamida birinchi professional hujjatingizni bir necha daqiqada yarating."}
         </p>
         <Link href="/dashboard/documents/new">
-          <Button className="bg-primary hover:bg-primary/90 text-primary-foreground h-auto rounded-full px-8 py-4 shadow-lg transition-all hover:scale-105">
-            <PlusCircle className="mr-2 h-5 w-5" /> {t.createNewDoc || "Yangi hujjat yaratish"}
+          <Button variant="premium" size="lg">
+            <PlusCircle className="h-4 w-4" /> {t.createNewDoc || "Yangi hujjat yaratish"}
           </Button>
         </Link>
       </Card>
@@ -214,14 +214,14 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
   }
 
   return (
-    <Card className="border-border bg-surface col-span-full rounded-[24px] border p-6 shadow-xl lg:p-8">
+    <Card className="bg-surface ring-hairline col-span-full rounded-2xl border-0 p-6 shadow-sm ring-1 lg:p-8">
       <div className="mb-8 flex items-center justify-between">
-        <h3 className="text-foreground text-lg font-semibold tracking-tight">
+        <h3 className="font-display text-foreground text-[1.625rem] leading-tight">
           {t.recentDocsTitle || "So'nggi hujjatlar"}
         </h3>
         <Link
           href="/dashboard/documents"
-          className="text-primary flex items-center gap-1 text-sm font-medium transition-colors hover:underline"
+          className="text-foreground-secondary hover:text-foreground flex items-center gap-1 text-sm transition-colors"
         >
           {t.viewAll || "Barchasini ko'rish"} <span aria-hidden="true">&rarr;</span>
         </Link>
@@ -259,23 +259,23 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
           return (
             <div
               key={document.id}
-              className="group flex flex-col justify-between rounded-xl border border-white/5 bg-slate-900/40 p-4 transition-all hover:border-white/10 hover:bg-slate-800/60 sm:flex-row sm:items-center"
+              className="group hover:bg-surface-elevated flex flex-col justify-between rounded-xl p-4 shadow-[inset_0_-1px_0_var(--hairline)] transition-colors sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
-                <div className="relative hidden h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-white/10 bg-slate-800 shadow-sm sm:flex">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent" />
-                  <FileText className="relative z-10 h-4 w-4 text-cyan-400/50" />
+                <div className="bg-surface ring-hairline relative hidden h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[3px] shadow-sm ring-1 sm:flex">
+                  <FileText
+                    className="text-foreground-muted relative z-10 h-4 w-4"
+                    strokeWidth={1.5}
+                  />
                 </div>
                 <div className="flex-1 space-y-1">
                   <Link
                     href={`/dashboard/editor/${document.id}`}
-                    className="decoration-cyan-400/50 hover:underline"
+                    className="decoration-border-strong underline-offset-4 hover:underline"
                   >
-                    <p className="font-medium text-slate-200 transition-colors group-hover:text-white">
-                      {document.title}
-                    </p>
+                    <p className="text-foreground font-medium">{document.title}</p>
                   </Link>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                  <div className="text-foreground-muted flex flex-wrap items-center gap-3 text-xs">
                     <span className="flex items-center gap-1">
                       <FileText className="h-3 w-3" /> {document.type.replace("_", " ")}
                     </span>
@@ -297,14 +297,14 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-slate-500 hover:bg-white/5 hover:text-white"
+                    className="text-foreground-muted hover:bg-surface hover:text-foreground h-8 w-8"
                   >
                     <Star className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-slate-500 hover:bg-white/5 hover:text-white"
+                    className="text-foreground-muted hover:bg-surface hover:text-foreground h-8 w-8"
                   >
                     <MoreVertical className="h-4 w-4" />
                   </Button>

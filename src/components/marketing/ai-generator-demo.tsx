@@ -20,9 +20,12 @@ interface AiGeneratorDemoProps {
 // ---------------------------------------------------------------------------
 function mapErrorToMessage(status?: number, code?: string): string {
   if (!status) return "AI xizmatiga ulanishda xatolik yuz berdi. Internet aloqasini tekshiring.";
-  if (status === 429 || code === "AI_RATE_LIMIT") return "So\u2019rovlar cheklovi oshib ketdi. Biroz kutib, qayta urinib ko\u2019ring.";
-  if (status === 400) return "Ma\u2019lumot kiriting yoki kiritilgan ma\u2019lumotni to\u2019g\u2019rilang.";
-  if (status === 502 || status === 504 || code === "AI_TIMEOUT") return "AI xizmatida vaqtinchalik muammo yuz berdi. Qayta urinib ko\u2019ring.";
+  if (status === 429 || code === "AI_RATE_LIMIT")
+    return "So\u2019rovlar cheklovi oshib ketdi. Biroz kutib, qayta urinib ko\u2019ring.";
+  if (status === 400)
+    return "Ma\u2019lumot kiriting yoki kiritilgan ma\u2019lumotni to\u2019g\u2019rilang.";
+  if (status === 502 || status === 504 || code === "AI_TIMEOUT")
+    return "AI xizmatida vaqtinchalik muammo yuz berdi. Qayta urinib ko\u2019ring.";
   if (status === 503) return "AI xizmati hozirda mavjud emas. Keyinroq urinib ko\u2019ring.";
   return "Kutilmagan xatolik yuz berdi. Qayta urinib ko\u2019ring.";
 }
@@ -63,7 +66,11 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
         body: JSON.stringify({ rawInput: trimmed }),
       });
 
-      let json: { success?: boolean; data?: GeneratedResumeResponse; error?: { code?: string; message?: string } };
+      let json: {
+        success?: boolean;
+        data?: GeneratedResumeResponse;
+        error?: { code?: string; message?: string };
+      };
       try {
         json = await response.json();
       } catch {
@@ -111,7 +118,7 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
       <div className="relative">
         <label
           htmlFor="ai-generator-input"
-          className="text-xs text-slate-400 mb-1.5 block font-medium"
+          className="mb-1.5 block text-xs font-medium text-slate-400"
         >
           Kasbiy tajribangizni tasvirlab bering
         </label>
@@ -123,17 +130,17 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
           rows={4}
           aria-label="Career information input"
           aria-describedby="ai-generator-hint"
-          className="w-full rounded-xl bg-slate-800/50 p-4 pr-[110px] border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/20 resize-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed placeholder:text-slate-500"
+          className="w-full resize-none rounded-xl border border-white/10 bg-slate-800/50 p-4 pr-[110px] text-sm text-slate-200 transition-colors placeholder:text-slate-500 focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           placeholder="Masalan: 3 yil davomida frontend dasturchisi sifatida ishladim. React ilovalarini yaratdim..."
           maxLength={1000}
         />
-        <div className="absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+        <div className="absolute right-3 bottom-3 flex flex-col items-end gap-1.5">
           <button
             onClick={handleGenerate}
             disabled={isLoading || input.trim().length < 10}
             aria-busy={isLoading}
             aria-label={isLoading ? "Generating resume content" : "Generate resume with AI"}
-            className="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all active:scale-95 flex items-center gap-1.5"
+            className="flex items-center gap-1.5 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-white transition-all hover:bg-cyan-400 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -160,7 +167,8 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
           </span>
         </div>
         <p id="ai-generator-hint" className="sr-only">
-          Enter at least 10 characters describing your career. Click Yaratish to generate structured resume content using AI.
+          Enter at least 10 characters describing your career. Click Yaratish to generate structured
+          resume content using AI.
         </p>
       </div>
 
@@ -173,16 +181,23 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="flex items-center gap-3 py-2" aria-live="polite" aria-label="AI is processing">
-              <Brain className="h-5 w-5 text-cyan-400 animate-pulse flex-shrink-0" aria-hidden="true" />
+            <div
+              className="flex items-center gap-3 py-2"
+              aria-live="polite"
+              aria-label="AI is processing"
+            >
+              <Brain
+                className="h-5 w-5 flex-shrink-0 animate-pulse text-cyan-400"
+                aria-hidden="true"
+              />
               <div className="flex-1">
-                <div className="text-xs text-cyan-200 mb-1.5">DocNova AI ishlayapti...</div>
-                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div className="mb-1.5 text-xs text-cyan-200">DocNova AI ishlayapti...</div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
                   <motion.div
                     initial={{ width: "0%" }}
                     animate={{ width: "100%" }}
                     transition={{ duration: 8, ease: "linear" }}
-                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full"
+                    className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500"
                   />
                 </div>
               </div>
@@ -199,9 +214,9 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             role="alert"
-            className="flex items-start gap-3 rounded-xl bg-red-500/10 border border-red-500/20 p-4 text-sm text-red-300"
+            className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300"
           >
-            <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </motion.div>
         )}
@@ -231,7 +246,7 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
               </span>
               <button
                 onClick={handleReset}
-                className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+                className="text-xs text-slate-500 transition-colors hover:text-slate-300"
                 aria-label="Clear generated result"
               >
                 Tozalash
@@ -239,26 +254,24 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
             </div>
 
             {/* Summary */}
-            <div className="rounded-xl bg-cyan-400/10 p-4 border border-cyan-400/20">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 mb-2">
+            <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-4">
+              <div className="mb-2 text-[10px] font-bold tracking-widest text-cyan-400 uppercase">
                 Kasbiy qisqacha ma&apos;lumot
               </div>
-              <p className="text-sm text-cyan-100 leading-relaxed">{result.summary}</p>
+              <p className="text-sm leading-relaxed text-cyan-100">{result.summary}</p>
             </div>
 
             {/* Experience */}
             {result.experience.length > 0 && (
-              <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <div className="mb-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
                   Tajriba
                 </div>
                 {result.experience.map((exp, i) => (
                   <div key={i} className="mb-3 last:mb-0">
                     <div className="text-sm font-semibold text-white">{exp.jobTitle}</div>
-                    {exp.company && (
-                      <div className="text-xs text-cyan-400">{exp.company}</div>
-                    )}
-                    <ul className="mt-1.5 space-y-1 list-disc pl-4">
+                    {exp.company && <div className="text-xs text-cyan-400">{exp.company}</div>}
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4">
                       {exp.bullets.map((b, j) => (
                         <li key={j} className="text-xs text-slate-300">
                           {b}
@@ -272,15 +285,15 @@ export function AiGeneratorDemo({ onGenerated }: AiGeneratorDemoProps) {
 
             {/* Skills */}
             {result.skills.length > 0 && (
-              <div className="rounded-xl bg-white/5 p-4 border border-white/10">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <div className="mb-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
                   Ko&apos;nikmalar
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {result.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full px-2.5 py-1 text-xs font-medium bg-cyan-400/10 text-cyan-200 border border-cyan-400/20"
+                      className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-xs font-medium text-cyan-200"
                     >
                       {skill}
                     </span>

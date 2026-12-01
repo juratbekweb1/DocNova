@@ -22,12 +22,11 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   return (
     <div className="bg-background relative flex h-dvh w-full flex-col overflow-hidden">
-      {/* Premium Animated Background */}
-      <div className="dashboard-animated-bg">
-        <div className="dashboard-orb dashboard-orb-1" />
-        <div className="dashboard-orb dashboard-orb-2" />
-        <div className="dashboard-orb dashboard-orb-3" />
-      </div>
+      {/* Single nova light behind the workspace */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_55%_60%_at_60%_-20%,oklch(0.585_0.18_268/0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_60%_at_60%_-20%,oklch(0.585_0.18_268/0.16),transparent_70%)]"
+      />
 
       {/* Content layer */}
       <div className="relative z-10 flex min-h-0 w-full flex-1">
@@ -40,7 +39,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         {isMobileMenuOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+              className="bg-ink/50 fixed inset-0 backdrop-blur-sm transition-opacity"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <div className="animate-in slide-in-from-left relative z-50 flex h-full w-64 flex-col overflow-hidden shadow-2xl duration-300">

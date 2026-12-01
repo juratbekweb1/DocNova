@@ -96,13 +96,13 @@ export default function TitulGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:bg-[#020817] dark:text-white print:bg-white print:p-0 print:pb-0">
+    <div className="dark:bg-background min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:text-white print:bg-white print:p-0 print:pb-0">
       <div className="print:hidden">
         <StudentSubNav activeTab="titul-generator" />
       </div>
 
       {/* Top Banner */}
-      <div className="border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#070e24]/70 print:hidden">
+      <div className="dark:bg-surface/70 border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 print:hidden">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-sky-500/35 bg-sky-500/10 px-3.5 py-1 text-xs font-bold text-sky-600 dark:text-sky-400">
@@ -147,7 +147,7 @@ export default function TitulGeneratorPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 print:m-0 print:max-w-none print:p-0">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 print:block">
           {/* Left: Input Form Controls */}
-          <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-sky-500/20 dark:bg-[#070e24]/85 print:hidden">
+          <div className="dark:bg-surface/85 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl lg:col-span-5 dark:border-sky-500/20 print:hidden">
             <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
               <h2 className="flex items-center gap-2 text-base font-bold sm:text-lg">
                 <Building2 className="h-5 w-5 text-sky-500" />

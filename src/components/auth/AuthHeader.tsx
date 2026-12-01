@@ -3,7 +3,7 @@
 import * as React from "react";
 import { motion } from "motion/react";
 
-import { FileText } from "lucide-react";
+import { LogoMark } from "@/components/layout/logo";
 
 type AuthHeaderProps = {
   title: string;
@@ -13,20 +13,20 @@ type AuthHeaderProps = {
 export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="text-center mb-8"
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="mb-8 text-center"
     >
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.1, duration: 0.5, ease: "backOut" }}
-        className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/20"
-      >
-        <FileText className="h-8 w-8 text-primary-foreground" />
-      </motion.div>
-      <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{title}</h1>
-      {subtitle ? <p className="mt-3 text-sm text-foreground-secondary">{subtitle}</p> : null}
+      <div className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-[0.9rem] shadow-md">
+        <LogoMark className="h-8 w-8" />
+      </div>
+      <h1 className="font-display text-foreground text-[2.25rem] leading-tight tracking-[-0.015em]">
+        {title}
+      </h1>
+      {subtitle ? (
+        <p className="text-foreground-secondary mt-2.5 text-sm leading-relaxed">{subtitle}</p>
+      ) : null}
     </motion.div>
   );
 }

@@ -108,7 +108,7 @@ export default function CvAnalyzerPage() {
               <Button
                 onClick={handleAnalyze}
                 disabled={!cvText.trim() || isAnalyzing}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold shadow-[0_0_20px_-5px_rgba(56,189,248,0.4)] disabled:opacity-50"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold disabled:opacity-50"
               >
                 {isAnalyzing ? (
                   <>

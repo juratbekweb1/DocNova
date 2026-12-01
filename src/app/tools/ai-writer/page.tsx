@@ -137,7 +137,7 @@ export default function AiWriterPage() {
             <Button
               onClick={handleGenerate}
               disabled={!prompt.trim() || isGenerating}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground flex w-full items-center justify-center gap-2 rounded-xl py-6 text-base font-bold shadow-[0_0_20px_-5px_rgba(56,189,248,0.4)] disabled:opacity-50"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground flex w-full items-center justify-center gap-2 rounded-xl py-6 text-base font-bold disabled:opacity-50"
             >
               {isGenerating ? (
                 <>

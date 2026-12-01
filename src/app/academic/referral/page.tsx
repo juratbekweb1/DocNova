@@ -55,11 +55,11 @@ export default function AcademicReferralPage() {
   const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(referralUrl)}&text=${shareText}`;
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:bg-[#020817] dark:text-white">
+    <div className="dark:bg-background min-h-screen bg-[#f8fafc] pb-20 text-slate-900 dark:text-white">
       <StudentSubNav />
 
       {/* Top Banner */}
-      <div className="border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-[#070e24]/70">
+      <div className="dark:bg-surface/70 border-b border-slate-200/80 bg-white/60 px-4 py-8 backdrop-blur-md sm:px-6 lg:px-8 dark:border-slate-800">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">

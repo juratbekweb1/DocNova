@@ -1,45 +1,44 @@
 "use client";
 
 import React from "react";
+import { ShieldCheck } from "lucide-react";
 import { PricingSection } from "@/components/marketing/pricing-section";
+import { SiteFooter } from "@/components/marketing/site-footer";
+
+const providers = ["Payme", "Click", "Uzum Bank"];
 
 export default function PricingPage() {
   return (
-    <div className="bg-background min-h-screen overflow-hidden px-4 pt-10 pb-20 sm:px-6 lg:px-8">
+    <div className="bg-background min-h-screen">
       <PricingSection />
 
-      {/* Payment Systems Placeholder */}
-      <div className="border-border/50 relative z-10 mx-auto mt-20 max-w-7xl border-t px-6 pt-10">
-        <p className="text-foreground-secondary mb-6 text-center text-sm font-medium">
-          Quyidagi to&apos;lov tizimlari orqali ishonchli va xavfsiz to&apos;lang
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-8 opacity-60 grayscale transition-all duration-500 hover:grayscale-0 md:gap-16">
-          <div className="text-foreground flex items-center gap-2 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-blue-500 text-white">
-              C
+      <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-10">
+        <div className="bg-surface-sunken/70 flex flex-col items-start justify-between gap-6 rounded-[1.5rem] px-7 py-8 sm:flex-row sm:items-center sm:px-10">
+          <div className="flex items-start gap-4">
+            <ShieldCheck className="text-foreground mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} />
+            <div>
+              <p className="text-foreground text-[0.9375rem] font-medium">
+                Ishonchli va xavfsiz to&apos;lov
+              </p>
+              <p className="text-foreground-secondary mt-1 text-sm">
+                To&apos;lovlar mahalliy to&apos;lov tizimlari orqali amalga oshiriladi.
+              </p>
             </div>
-            Click
           </div>
-          <div className="text-foreground flex items-center gap-2 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-teal-500 text-white">
-              P
-            </div>
-            Payme
-          </div>
-          <div className="text-foreground flex items-center gap-2 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-purple-600 text-white">
-              U
-            </div>
-            Uzum Bank
-          </div>
-          <div className="text-foreground flex items-center gap-2 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-indigo-500 text-white">
-              S
-            </div>
-            Stripe
-          </div>
+          <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            {providers.map((name) => (
+              <li
+                key={name}
+                className="text-foreground-secondary font-display text-[1.375rem] leading-none"
+              >
+                {name}
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

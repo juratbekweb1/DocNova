@@ -72,14 +72,14 @@ export function OverviewCards({
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* 1. Active Plan */}
-        <Card className="bg-surface border-border relative overflow-hidden rounded-2xl shadow-sm">
-          <div className="from-primary/10 pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent" />
+        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+          <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,oklch(0.81_0.125_77/0.18),transparent_65%)]" />
           <CardContent className="relative z-10 flex h-full flex-col items-center justify-center p-5 text-center sm:p-6">
-            <Shield className="text-primary mb-2 h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
+            <Shield className="text-gilt mb-3 h-6 w-6 shrink-0" strokeWidth={1.5} />
             <p className="text-foreground-secondary mb-1 text-xs font-medium sm:text-sm">
               {t.activePlanLabel || "Joriy Tarif"}
             </p>
-            <h3 className="text-foreground text-lg font-bold whitespace-nowrap capitalize sm:text-xl 2xl:text-2xl">
+            <h3 className="font-display text-foreground text-[1.75rem] leading-none whitespace-nowrap capitalize">
               {subscription.planSlug === "premium"
                 ? t.planPremium || "Premium"
                 : subscription.planSlug === "pro"
@@ -103,51 +103,51 @@ export function OverviewCards({
         </Card>
 
         {/* 2. AI Generations */}
-        <Card className="bg-surface border-border relative overflow-hidden rounded-2xl shadow-sm">
+        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
                 {t.aiGenerationsLabel || "AI Yaratishlar"}
               </p>
-              <div className="shrink-0 rounded-lg bg-blue-500/10 p-2 text-blue-400">
+              <div className="bg-surface-elevated text-foreground-secondary shrink-0 rounded-lg p-2">
                 <Sparkles className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl 2xl:text-2xl">
+            <h3 className="font-display text-foreground text-[2rem] leading-none whitespace-nowrap tabular-nums">
               {formatRemaining(limitsCount, maxAi)}
             </h3>
           </CardContent>
         </Card>
 
         {/* 3. CV Analyzer */}
-        <Card className="bg-surface border-border relative overflow-hidden rounded-2xl shadow-sm">
+        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
                 {t.cvAnalyzerLabel || "CV Tahlili"}
               </p>
-              <div className="shrink-0 rounded-lg bg-emerald-500/10 p-2 text-emerald-400">
+              <div className="bg-surface-elevated text-foreground-secondary shrink-0 rounded-lg p-2">
                 <FileText className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl 2xl:text-2xl">
+            <h3 className="font-display text-foreground text-[2rem] leading-none whitespace-nowrap tabular-nums">
               {formatRemaining(cvCount, maxCv)}
             </h3>
           </CardContent>
         </Card>
 
         {/* 4. IELTS Mocks */}
-        <Card className="bg-surface border-border relative overflow-hidden rounded-2xl shadow-sm">
+        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
                 {t.ieltsMocksLabel || "IELTS / Mock Test"}
               </p>
-              <div className="shrink-0 rounded-lg bg-violet-500/10 p-2 text-violet-400">
+              <div className="bg-surface-elevated text-foreground-secondary shrink-0 rounded-lg p-2">
                 <GraduationCap className="h-4 w-4" />
               </div>
             </div>
-            <h3 className="text-foreground text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl 2xl:text-2xl">
+            <h3 className="font-display text-foreground text-[2rem] leading-none whitespace-nowrap tabular-nums">
               {formatRemaining(ieltsCount, maxIelts)}
             </h3>
           </CardContent>
@@ -156,11 +156,11 @@ export function OverviewCards({
 
       {/* Section-by-Section Limit Breakdown */}
       {sectionLimits.length > 0 && (
-        <Card className="bg-surface border-border overflow-hidden rounded-2xl shadow-sm">
+        <Card className="bg-surface ring-hairline overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
           <CardContent className="p-5 sm:p-6">
             <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0">
-                <h3 className="text-foreground text-base font-bold sm:text-lg">
+                <h3 className="font-display text-foreground text-[1.5rem] leading-tight">
                   Bo&apos;limlar bo&apos;yicha limitlar statistikasi
                 </h3>
                 <p className="text-foreground-secondary text-xs sm:text-sm">
@@ -169,7 +169,7 @@ export function OverviewCards({
               </div>
               <Link
                 href="/checkout"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap shadow-sm transition-all"
+                className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-medium whitespace-nowrap shadow-sm transition-shadow hover:shadow-md"
               >
                 <Crown className="h-3.5 w-3.5 shrink-0" />
                 <span>Obuna bo&apos;lish / Tarifni oshirish</span>
@@ -189,10 +189,10 @@ export function OverviewCards({
                 return (
                   <div
                     key={item.id}
-                    className={`flex flex-col justify-between rounded-xl border p-4 transition-all ${
+                    className={`flex flex-col justify-between rounded-xl p-4 transition-all ${
                       isExhausted
-                        ? "border-red-500/40 bg-red-500/5"
-                        : "border-border bg-surface-elevated/40 hover:border-primary/30"
+                        ? "bg-error/5 ring-error/30 ring-1"
+                        : "bg-surface-elevated/60 hover:bg-surface-elevated"
                     }`}
                   >
                     <div>
@@ -200,15 +200,15 @@ export function OverviewCards({
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                             isExhausted
-                              ? "bg-red-500/15 text-red-400"
-                              : "bg-primary/10 text-primary"
+                              ? "bg-error/10 text-error"
+                              : "bg-surface text-foreground-secondary shadow-xs"
                           }`}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
                         </div>
 
                         <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap ${
+                          className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] tracking-[0.02em] whitespace-nowrap ${
                             item.unlimited
                               ? "bg-emerald-500/15 text-emerald-400"
                               : isExhausted
@@ -227,7 +227,7 @@ export function OverviewCards({
                       <div className="mb-3 min-w-0">
                         <Link
                           href={item.href}
-                          className="text-foreground hover:text-primary inline-flex max-w-full items-center gap-1.5 text-sm leading-snug font-bold transition-colors"
+                          className="text-foreground inline-flex max-w-full items-center gap-1.5 text-sm leading-snug font-medium underline-offset-4 transition-colors hover:underline"
                         >
                           <span className="break-words">{item.title}</span>
                           <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-60" />

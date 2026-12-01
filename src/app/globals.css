@@ -1,65 +1,205 @@
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark, .dark *));
 
+/* =============================================================================
+   DocNova Design System
+   "Doc"  - the printed page: paper, ink, typographic order.
+   "Nova" - a new star: one precise point of light (gilt) against deep ink.
+   -----------------------------------------------------------------------------
+   1. Primitive scales (OKLCH)  - nova (ink-ultramarine), gilt, ink, sage, plum
+   2. Semantic tokens           - light (paper) + dark (night ink)
+   3. Tailwind theme bridge     - semantic colors, legacy palette remap,
+                                  type, radii, shadows, easing
+   ============================================================================= */
+
 :root {
-  --primary: #0ea5e9;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --accent: #38bdf8;
-  --accent-foreground: #0f172a;
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --surface-elevated: #f1f5f9;
-  --border: #e2e8f0;
-  --border-hover: #cbd5e1;
-  --border-strong: #94a3b8;
-  --foreground: #0f172a;
-  --foreground-secondary: #475569;
-  --foreground-muted: #64748b;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --error: #ef4444;
+  /* ---- Nova: ink-ultramarine, the brand hue ---------------------------- */
+  --nova-50: oklch(0.975 0.012 268);
+  --nova-100: oklch(0.945 0.027 268);
+  --nova-200: oklch(0.885 0.055 268);
+  --nova-300: oklch(0.8 0.095 268);
+  --nova-400: oklch(0.7 0.14 268);
+  --nova-500: oklch(0.585 0.18 268);
+  --nova-600: oklch(0.505 0.185 268);
+  --nova-700: oklch(0.435 0.165 268);
+  --nova-800: oklch(0.36 0.125 268);
+  --nova-900: oklch(0.3 0.09 268);
+  --nova-950: oklch(0.215 0.06 268);
+
+  /* ---- Gilt: the star's light. Used sparingly, never as a flood ------- */
+  --gilt-50: oklch(0.985 0.017 85);
+  --gilt-100: oklch(0.955 0.042 85);
+  --gilt-200: oklch(0.91 0.075 83);
+  --gilt-300: oklch(0.86 0.105 80);
+  --gilt-400: oklch(0.81 0.125 77);
+  --gilt-500: oklch(0.75 0.135 72);
+  --gilt-600: oklch(0.655 0.125 66);
+  --gilt-700: oklch(0.545 0.105 62);
+  --gilt-800: oklch(0.45 0.085 60);
+  --gilt-900: oklch(0.375 0.068 58);
+  --gilt-950: oklch(0.265 0.048 58);
+
+  /* ---- Ink neutrals: warm paper at the top, cool ink at the bottom ---- */
+  --ink-50: oklch(0.984 0.004 85);
+  --ink-100: oklch(0.963 0.006 85);
+  --ink-200: oklch(0.922 0.007 80);
+  --ink-300: oklch(0.862 0.01 270);
+  --ink-400: oklch(0.712 0.018 270);
+  --ink-500: oklch(0.565 0.022 270);
+  --ink-600: oklch(0.455 0.025 270);
+  --ink-700: oklch(0.372 0.027 270);
+  --ink-800: oklch(0.282 0.027 270);
+  --ink-900: oklch(0.222 0.025 270);
+  --ink-950: oklch(0.162 0.021 270);
+
+  /* ---- Muted companions (status & categorisation, never decoration) -- */
+  --sage-50: oklch(0.975 0.014 165);
+  --sage-100: oklch(0.945 0.03 165);
+  --sage-200: oklch(0.89 0.055 165);
+  --sage-300: oklch(0.82 0.08 165);
+  --sage-400: oklch(0.74 0.1 165);
+  --sage-500: oklch(0.64 0.11 165);
+  --sage-600: oklch(0.54 0.1 165);
+  --sage-700: oklch(0.46 0.085 165);
+  --sage-800: oklch(0.38 0.065 165);
+  --sage-900: oklch(0.32 0.05 165);
+  --sage-950: oklch(0.22 0.035 165);
+
+  --plum-50: oklch(0.975 0.012 318);
+  --plum-100: oklch(0.945 0.026 318);
+  --plum-200: oklch(0.89 0.05 318);
+  --plum-300: oklch(0.81 0.08 315);
+  --plum-400: oklch(0.72 0.105 312);
+  --plum-500: oklch(0.62 0.125 310);
+  --plum-600: oklch(0.53 0.125 310);
+  --plum-700: oklch(0.45 0.11 310);
+  --plum-800: oklch(0.37 0.085 310);
+  --plum-900: oklch(0.31 0.065 310);
+  --plum-950: oklch(0.22 0.045 310);
+
+  /* ---- Semantic: LIGHT (paper) ---------------------------------------- */
+  --background: var(--ink-50);
+  --surface: oklch(0.997 0.002 85);
+  --surface-elevated: var(--ink-100);
+  --surface-sunken: oklch(0.945 0.007 82);
+  --border: oklch(0.9 0.008 80);
+  --border-hover: oklch(0.84 0.012 270);
+  --border-strong: var(--ink-400);
+  --foreground: var(--ink-900);
+  --foreground-secondary: var(--ink-600);
+  --foreground-muted: var(--ink-500);
+
+  --primary: var(--nova-600);
+  --primary-foreground: oklch(0.99 0.004 85);
+  --secondary: var(--ink-100);
+  --secondary-foreground: var(--ink-900);
+  --accent: var(--gilt-600);
+  --accent-foreground: var(--ink-950);
+  --gilt: var(--gilt-600);
+  --gilt-soft: oklch(0.75 0.135 72 / 0.14);
+  --ink: var(--ink-950);
+  --ink-foreground: var(--ink-50);
+
+  --success: oklch(0.56 0.11 160);
+  --warning: oklch(0.72 0.14 70);
+  --error: oklch(0.57 0.19 25);
+
+  --ring: oklch(0.505 0.185 268 / 0.45);
+  --hairline: oklch(0.22 0.025 270 / 0.08);
+
+  /* Elevation: ink-tinted and layered, never grey smudges */
+  --shadow-xs: 0 1px 0 0 oklch(0.22 0.025 270 / 0.04);
+  --shadow-sm:
+    0 1px 2px -1px oklch(0.22 0.025 270 / 0.08), 0 2px 6px -2px oklch(0.22 0.025 270 / 0.06);
+  --shadow-md:
+    0 2px 4px -2px oklch(0.22 0.025 270 / 0.06), 0 10px 24px -8px oklch(0.22 0.025 270 / 0.12);
+  --shadow-lg:
+    0 4px 8px -4px oklch(0.22 0.025 270 / 0.06), 0 24px 48px -16px oklch(0.22 0.04 270 / 0.18);
+  --shadow-xl:
+    0 8px 16px -8px oklch(0.22 0.025 270 / 0.08), 0 40px 80px -24px oklch(0.25 0.06 268 / 0.24);
+  --shadow-paper:
+    0 1px 1px oklch(0.22 0.025 270 / 0.05), 0 12px 32px -12px oklch(0.22 0.04 270 / 0.22),
+    0 40px 80px -40px oklch(0.25 0.06 268 / 0.25);
+
+  /* Radii */
+  --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
   --radius-full: 9999px;
+
+  /* Motion */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 520ms;
 }
 
+/* ---- Semantic: DARK (night ink) ---------------------------------------- */
 :root.dark,
 .dark {
-  --primary: #0ea5e9;
-  --primary-foreground: #f8fafc;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --accent: #38bdf8;
-  --accent-foreground: #0f172a;
-  --background: #020817;
-  --surface: #0b1220;
-  --surface-elevated: #0f172a;
-  --border: #1e293b;
-  --border-hover: #334155;
-  --border-strong: #475569;
-  --foreground: #f8fafc;
-  --foreground-secondary: #94a3b8;
-  --foreground-muted: #64748b;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --error: #ef4444;
+  --background: var(--ink-950);
+  --surface: oklch(0.19 0.022 270);
+  --surface-elevated: oklch(0.225 0.024 270);
+  --surface-sunken: oklch(0.14 0.019 270);
+  --border: oklch(0.29 0.024 270);
+  --border-hover: oklch(0.36 0.028 270);
+  --border-strong: oklch(0.45 0.03 270);
+  --foreground: oklch(0.955 0.007 85);
+  --foreground-secondary: oklch(0.775 0.016 270);
+  --foreground-muted: oklch(0.625 0.02 270);
+
+  --primary: oklch(0.66 0.16 268);
+  --primary-foreground: oklch(0.99 0.004 85);
+  --secondary: oklch(0.24 0.025 270);
+  --secondary-foreground: oklch(0.955 0.007 85);
+  --accent: var(--gilt-400);
+  --accent-foreground: var(--ink-950);
+  --gilt: var(--gilt-400);
+  --gilt-soft: oklch(0.81 0.125 77 / 0.12);
+  --ink: oklch(0.12 0.02 270);
+  --ink-foreground: oklch(0.955 0.007 85);
+
+  --success: oklch(0.72 0.11 160);
+  --warning: oklch(0.8 0.13 75);
+  --error: oklch(0.68 0.17 25);
+
+  --ring: oklch(0.7 0.14 268 / 0.5);
+  --hairline: oklch(0.955 0.007 85 / 0.07);
+
+  --shadow-xs: 0 1px 0 0 oklch(0 0 0 / 0.2);
+  --shadow-sm: 0 1px 2px -1px oklch(0 0 0 / 0.4), 0 2px 6px -2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 2px 4px -2px oklch(0 0 0 / 0.35), 0 12px 28px -10px oklch(0 0 0 / 0.5);
+  --shadow-lg: 0 4px 8px -4px oklch(0 0 0 / 0.4), 0 28px 56px -18px oklch(0 0 0 / 0.6);
+  --shadow-xl: 0 8px 16px -8px oklch(0 0 0 / 0.45), 0 48px 96px -28px oklch(0.1 0.04 268 / 0.75);
+  --shadow-paper:
+    0 1px 1px oklch(0 0 0 / 0.3), 0 16px 40px -14px oklch(0 0 0 / 0.6),
+    0 48px 96px -40px oklch(0.15 0.08 268 / 0.7);
 }
 
 @theme inline {
+  /* Semantic colors */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-gilt: var(--gilt);
+  --color-gilt-soft: var(--gilt-soft);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ring: var(--ring);
+  --color-hairline: var(--hairline);
 
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
+  --color-surface-sunken: var(--surface-sunken);
 
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
@@ -73,14 +213,286 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
 
+  /* Brand scales, addressable directly (bg-nova-600, text-gilt-500 ...) */
+  --color-nova-50: var(--nova-50);
+  --color-nova-100: var(--nova-100);
+  --color-nova-200: var(--nova-200);
+  --color-nova-300: var(--nova-300);
+  --color-nova-400: var(--nova-400);
+  --color-nova-500: var(--nova-500);
+  --color-nova-600: var(--nova-600);
+  --color-nova-700: var(--nova-700);
+  --color-nova-800: var(--nova-800);
+  --color-nova-900: var(--nova-900);
+  --color-nova-950: var(--nova-950);
+  --color-gilt-50: var(--gilt-50);
+  --color-gilt-100: var(--gilt-100);
+  --color-gilt-200: var(--gilt-200);
+  --color-gilt-300: var(--gilt-300);
+  --color-gilt-400: var(--gilt-400);
+  --color-gilt-500: var(--gilt-500);
+  --color-gilt-600: var(--gilt-600);
+  --color-gilt-700: var(--gilt-700);
+  --color-gilt-800: var(--gilt-800);
+  --color-gilt-900: var(--gilt-900);
+  --color-gilt-950: var(--gilt-950);
+
+  /* Legacy palette remap. Older screens reach for Tailwind hues directly;
+     folding them onto the brand scales keeps every page on-system:
+     one ink-ultramarine family, gilt for warmth, muted sage and plum. */
+  --color-sky-50: var(--nova-50);
+  --color-sky-100: var(--nova-100);
+  --color-sky-200: var(--nova-200);
+  --color-sky-300: var(--nova-300);
+  --color-sky-400: var(--nova-400);
+  --color-sky-500: var(--nova-500);
+  --color-sky-600: var(--nova-600);
+  --color-sky-700: var(--nova-700);
+  --color-sky-800: var(--nova-800);
+  --color-sky-900: var(--nova-900);
+  --color-sky-950: var(--nova-950);
+  --color-cyan-50: var(--nova-50);
+  --color-cyan-100: var(--nova-100);
+  --color-cyan-200: var(--nova-200);
+  --color-cyan-300: var(--nova-300);
+  --color-cyan-400: var(--nova-400);
+  --color-cyan-500: var(--nova-500);
+  --color-cyan-600: var(--nova-600);
+  --color-cyan-700: var(--nova-700);
+  --color-cyan-800: var(--nova-800);
+  --color-cyan-900: var(--nova-900);
+  --color-cyan-950: var(--nova-950);
+  --color-blue-50: var(--nova-50);
+  --color-blue-100: var(--nova-100);
+  --color-blue-200: var(--nova-200);
+  --color-blue-300: var(--nova-300);
+  --color-blue-400: var(--nova-400);
+  --color-blue-500: var(--nova-500);
+  --color-blue-600: var(--nova-600);
+  --color-blue-700: var(--nova-700);
+  --color-blue-800: var(--nova-800);
+  --color-blue-900: var(--nova-900);
+  --color-blue-950: var(--nova-950);
+  --color-indigo-50: var(--nova-50);
+  --color-indigo-100: var(--nova-100);
+  --color-indigo-200: var(--nova-200);
+  --color-indigo-300: var(--nova-300);
+  --color-indigo-400: var(--nova-400);
+  --color-indigo-500: var(--nova-500);
+  --color-indigo-600: var(--nova-600);
+  --color-indigo-700: var(--nova-700);
+  --color-indigo-800: var(--nova-800);
+  --color-indigo-900: var(--nova-900);
+  --color-indigo-950: var(--nova-950);
+  --color-teal-50: var(--sage-50);
+  --color-teal-100: var(--sage-100);
+  --color-teal-200: var(--sage-200);
+  --color-teal-300: var(--sage-300);
+  --color-teal-400: var(--sage-400);
+  --color-teal-500: var(--sage-500);
+  --color-teal-600: var(--sage-600);
+  --color-teal-700: var(--sage-700);
+  --color-teal-800: var(--sage-800);
+  --color-teal-900: var(--sage-900);
+  --color-teal-950: var(--sage-950);
+  --color-emerald-50: var(--sage-50);
+  --color-emerald-100: var(--sage-100);
+  --color-emerald-200: var(--sage-200);
+  --color-emerald-300: var(--sage-300);
+  --color-emerald-400: var(--sage-400);
+  --color-emerald-500: var(--sage-500);
+  --color-emerald-600: var(--sage-600);
+  --color-emerald-700: var(--sage-700);
+  --color-emerald-800: var(--sage-800);
+  --color-emerald-900: var(--sage-900);
+  --color-emerald-950: var(--sage-950);
+  --color-green-50: var(--sage-50);
+  --color-green-100: var(--sage-100);
+  --color-green-200: var(--sage-200);
+  --color-green-300: var(--sage-300);
+  --color-green-400: var(--sage-400);
+  --color-green-500: var(--sage-500);
+  --color-green-600: var(--sage-600);
+  --color-green-700: var(--sage-700);
+  --color-green-800: var(--sage-800);
+  --color-green-900: var(--sage-900);
+  --color-green-950: var(--sage-950);
+  --color-purple-50: var(--plum-50);
+  --color-purple-100: var(--plum-100);
+  --color-purple-200: var(--plum-200);
+  --color-purple-300: var(--plum-300);
+  --color-purple-400: var(--plum-400);
+  --color-purple-500: var(--plum-500);
+  --color-purple-600: var(--plum-600);
+  --color-purple-700: var(--plum-700);
+  --color-purple-800: var(--plum-800);
+  --color-purple-900: var(--plum-900);
+  --color-purple-950: var(--plum-950);
+  --color-violet-50: var(--plum-50);
+  --color-violet-100: var(--plum-100);
+  --color-violet-200: var(--plum-200);
+  --color-violet-300: var(--plum-300);
+  --color-violet-400: var(--plum-400);
+  --color-violet-500: var(--plum-500);
+  --color-violet-600: var(--plum-600);
+  --color-violet-700: var(--plum-700);
+  --color-violet-800: var(--plum-800);
+  --color-violet-900: var(--plum-900);
+  --color-violet-950: var(--plum-950);
+  --color-fuchsia-50: var(--plum-50);
+  --color-fuchsia-100: var(--plum-100);
+  --color-fuchsia-200: var(--plum-200);
+  --color-fuchsia-300: var(--plum-300);
+  --color-fuchsia-400: var(--plum-400);
+  --color-fuchsia-500: var(--plum-500);
+  --color-fuchsia-600: var(--plum-600);
+  --color-fuchsia-700: var(--plum-700);
+  --color-fuchsia-800: var(--plum-800);
+  --color-fuchsia-900: var(--plum-900);
+  --color-fuchsia-950: var(--plum-950);
+  --color-pink-50: var(--plum-50);
+  --color-pink-100: var(--plum-100);
+  --color-pink-200: var(--plum-200);
+  --color-pink-300: var(--plum-300);
+  --color-pink-400: var(--plum-400);
+  --color-pink-500: var(--plum-500);
+  --color-pink-600: var(--plum-600);
+  --color-pink-700: var(--plum-700);
+  --color-pink-800: var(--plum-800);
+  --color-pink-900: var(--plum-900);
+  --color-pink-950: var(--plum-950);
+  --color-amber-50: var(--gilt-50);
+  --color-amber-100: var(--gilt-100);
+  --color-amber-200: var(--gilt-200);
+  --color-amber-300: var(--gilt-300);
+  --color-amber-400: var(--gilt-400);
+  --color-amber-500: var(--gilt-500);
+  --color-amber-600: var(--gilt-600);
+  --color-amber-700: var(--gilt-700);
+  --color-amber-800: var(--gilt-800);
+  --color-amber-900: var(--gilt-900);
+  --color-amber-950: var(--gilt-950);
+  --color-orange-50: var(--gilt-50);
+  --color-orange-100: var(--gilt-100);
+  --color-orange-200: var(--gilt-200);
+  --color-orange-300: var(--gilt-300);
+  --color-orange-400: var(--gilt-400);
+  --color-orange-500: var(--gilt-500);
+  --color-orange-600: var(--gilt-600);
+  --color-orange-700: var(--gilt-700);
+  --color-orange-800: var(--gilt-800);
+  --color-orange-900: var(--gilt-900);
+  --color-orange-950: var(--gilt-950);
+  --color-yellow-50: var(--gilt-50);
+  --color-yellow-100: var(--gilt-100);
+  --color-yellow-200: var(--gilt-200);
+  --color-yellow-300: var(--gilt-300);
+  --color-yellow-400: var(--gilt-400);
+  --color-yellow-500: var(--gilt-500);
+  --color-yellow-600: var(--gilt-600);
+  --color-yellow-700: var(--gilt-700);
+  --color-yellow-800: var(--gilt-800);
+  --color-yellow-900: var(--gilt-900);
+  --color-yellow-950: var(--gilt-950);
+  --color-slate-50: var(--ink-50);
+  --color-slate-100: var(--ink-100);
+  --color-slate-200: var(--ink-200);
+  --color-slate-300: var(--ink-300);
+  --color-slate-400: var(--ink-400);
+  --color-slate-500: var(--ink-500);
+  --color-slate-600: var(--ink-600);
+  --color-slate-700: var(--ink-700);
+  --color-slate-800: var(--ink-800);
+  --color-slate-900: var(--ink-900);
+  --color-slate-950: var(--ink-950);
+  --color-gray-50: var(--ink-50);
+  --color-gray-100: var(--ink-100);
+  --color-gray-200: var(--ink-200);
+  --color-gray-300: var(--ink-300);
+  --color-gray-400: var(--ink-400);
+  --color-gray-500: var(--ink-500);
+  --color-gray-600: var(--ink-600);
+  --color-gray-700: var(--ink-700);
+  --color-gray-800: var(--ink-800);
+  --color-gray-900: var(--ink-900);
+  --color-gray-950: var(--ink-950);
+
+  /* Radii */
+  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
   --radius-full: var(--radius-full);
 
+  /* Elevation */
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-paper: var(--shadow-paper);
+
+  /* Motion */
+  --ease-out-quart: var(--ease-out-quart);
+  --ease-out-expo: var(--ease-out-expo);
+  --ease-in-out-soft: var(--ease-in-out-soft);
+
+  /* Type: Geist for interface, Instrument Serif for display, Geist Mono for specs */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-instrument-serif), "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  /* The academic page itself: what OTM documents are typeset in */
+  --font-paper: "Times New Roman", Times, "Liberation Serif", serif;
+
+  --text-display-xl: clamp(2.75rem, 1.55rem + 5vw, 5.5rem);
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.022em;
+  --text-display-lg: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.018em;
+  --text-display-md: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: -0.012em;
+
+  --animate-nova-spin: nova-spin 90s linear infinite;
+  --animate-nova-breathe: nova-breathe 7s var(--ease-in-out-soft) infinite;
+}
+
+@keyframes nova-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nova-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* Entrance: CSS-only so server-rendered text is never held hostage by hydration */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.9s var(--ease-out-expo) both;
 }
 
 /* Base resets & typography scale */
@@ -89,6 +501,8 @@ html {
   -webkit-text-size-adjust: 100%;
   border: none !important;
   outline: none !important;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
 }
 
 body {
@@ -107,7 +521,7 @@ body {
   outline: none !important;
 }
 
-/* Subtle, modest ambient top light across all pages */
+/* One quiet source of light at the top of every page: the nova */
 body::before {
   content: "";
   position: fixed;
@@ -116,19 +530,87 @@ body::before {
   height: 100vh;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(14, 165, 233, 0.08) 0%, transparent 75%),
-    radial-gradient(circle at 18% 25%, rgba(59, 130, 246, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 82% 25%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
+  background-image: radial-gradient(
+    ellipse 70% 40% at 50% -8%,
+    oklch(0.585 0.18 268 / 0.07) 0%,
+    transparent 70%
+  );
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
 .dark body::before {
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(56, 189, 248, 0.13) 0%, transparent 75%),
-    radial-gradient(circle at 18% 25%, rgba(37, 99, 235, 0.06) 0%, transparent 50%),
-    radial-gradient(circle at 82% 25%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
+    radial-gradient(ellipse 70% 40% at 50% -8%, oklch(0.585 0.18 268 / 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 30% 18% at 50% -4%, oklch(0.81 0.125 77 / 0.06) 0%, transparent 70%);
+}
+
+/* Display typography helpers */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-feature-settings: "liga", "kern";
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--foreground-muted);
+}
+
+/* Hairline rule with a centred star, used between editorial blocks */
+.rule-hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border) 15%,
+    var(--border) 85%,
+    transparent
+  );
+}
+
+/* Subtle paper grain for large surfaces (desktop only, see mobile rules) */
+.paper-grain {
+  position: relative;
+  isolation: isolate;
+}
+.paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.dark .paper-grain::after {
+  mix-blend-mode: screen;
+  opacity: 0.035;
+}
+
+/* Auth screens: a single nova light over paper / ink, nothing else */
+.auth-bg {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, oklch(0.585 0.18 268 / 0.08), transparent 70%),
+    radial-gradient(ellipse 25% 18% at 50% 0%, oklch(0.81 0.125 77 / 0.1), transparent 70%),
+    var(--background);
+}
+.dark .auth-bg {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, oklch(0.585 0.18 268 / 0.18), transparent 70%),
+    radial-gradient(ellipse 25% 18% at 50% 0%, oklch(0.81 0.125 77 / 0.08), transparent 70%),
+    var(--background);
+}
+.auth-orb,
+.auth-particle {
+  display: none;
 }
 
 /* Limit maximum backdrop blur intensity globally to prevent GPU shader memory stalls */
@@ -158,41 +640,50 @@ section {
   border-color: var(--border);
 }
 
-/* Premium Animations */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Gentle float, used only by legacy illustrations */
 @keyframes float {
   0%,
   100% {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 
 .animate-float {
-  animation: float 4s ease-in-out infinite;
+  animation: float 5s var(--ease-in-out-soft) infinite;
 }
 
-/* Premium Glass Effect */
+/* Frosted surface, tinted from the active theme */
 .glass {
-  background: rgba(11, 18, 32, 0.6);
+  background: color-mix(in oklch, var(--surface) 78%, transparent);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   border: 1px solid var(--border);
 }
 
-/* Premium Card Hover Effects */
+/* Paper card: quiet surface, hairline edge, lifts on hover */
 .premium-card {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition:
+    transform var(--duration-base) var(--ease-out-quart),
+    box-shadow var(--duration-base) var(--ease-out-quart),
+    border-color var(--duration-base) var(--ease-out-quart);
   background-color: var(--surface);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .premium-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-lg);
   border-color: var(--border-hover);
 }
 
@@ -205,11 +696,11 @@ section {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.18);
+  background: color-mix(in oklch, var(--foreground) 16%, transparent);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.38);
+  background: color-mix(in oklch, var(--foreground) 30%, transparent);
 }
 
 /* Hide scrollbars but keep touch/wheel scrolling */
@@ -219,6 +710,17 @@ section {
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Mobile Performance & Sharpness Optimization (Zero Blur & Zero Lag) */
@@ -252,7 +754,8 @@ section {
   }
 
   /* Completely disable fixed body background pseudo-element on mobile (eliminates full-screen repaint) */
-  body::before {
+  body::before,
+  .paper-grain::after {
     display: none !important;
   }
 
@@ -298,7 +801,9 @@ section {
   /* Disable continuous GPU-draining infinite CSS animations on mobile */
   .animate-pulse,
   .animate-ping,
-  .animate-float {
+  .animate-float,
+  .animate-nova-spin,
+  .animate-nova-breathe {
     animation: none !important;
   }
 }
@@ -329,16 +834,15 @@ section {
   padding-left: 25mm !important;
 }
 
-/* Selection */
+/* Selection: a touch of gilt, like a highlighter on paper */
 ::selection {
-  background: rgba(245, 158, 11, 0.2);
+  background: oklch(0.81 0.125 77 / 0.32);
   color: inherit;
 }
 
-/* Gradient Text */
+/* Gradient Text: restrained, ink-to-nova, no rainbow */
 .gradient-text {
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  background-size: 200% 200%;
+  background: linear-gradient(120deg, var(--foreground) 10%, var(--primary) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

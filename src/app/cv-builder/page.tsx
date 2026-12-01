@@ -1205,7 +1205,7 @@ function CvBuilderContent() {
                             : activeTemplate === "terminal"
                               ? "bg-[#0b1410]"
                               : activeTemplate === "cloud"
-                                ? "bg-[#0f172a]"
+                                ? "bg-surface"
                                 : "bg-slate-900"
                         }`}
                       >
@@ -1367,8 +1367,8 @@ function CvBuilderContent() {
                               : activeTemplate === "luxe"
                                 ? "bg-[#1c1917]"
                                 : activeTemplate === "consultant"
-                                  ? "bg-[#0f172a]"
-                                  : "bg-[#0f172a]"
+                                  ? "bg-surface"
+                                  : "bg-surface"
                         }`}
                       >
                         <h1 className="text-3xl font-extrabold tracking-tight text-white uppercase">

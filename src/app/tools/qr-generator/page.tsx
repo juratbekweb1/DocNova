@@ -260,7 +260,7 @@ export default function QrGeneratorPage() {
             <Button
               onClick={downloadQR}
               disabled={!text || isTooLong}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground w-full cursor-pointer rounded-xl py-5 font-bold shadow-[0_0_20px_-5px_rgba(56,189,248,0.4)] disabled:opacity-50"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground w-full cursor-pointer rounded-xl py-5 font-bold disabled:opacity-50"
             >
               <Download className="mr-2 h-4 w-4" /> PNG yuklab olish
             </Button>

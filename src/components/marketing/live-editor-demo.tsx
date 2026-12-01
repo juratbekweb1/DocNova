@@ -50,43 +50,41 @@ const SAMPLE_SKILLS_STATIC = ["Figma", "Sketch", "Prototyping", "Design Systems"
 export function ResumePreview({ name, role, summary, generatedData }: ResumePreviewProps) {
   const displayName = name.trim() || "Your Name";
   const displayRole = role.trim() || "Your Professional Title";
-  const displaySummary =
-    summary.trim() || "Your professional summary will appear here.";
+  const displaySummary = summary.trim() || "Your professional summary will appear here.";
 
-  const experience = generatedData?.experience ?? SAMPLE_EXPERIENCE.map((e) => ({
-    jobTitle: e.title,
-    company: e.company,
-    period: e.period,
-    bullets: e.bullets,
-  }));
+  const experience =
+    generatedData?.experience ??
+    SAMPLE_EXPERIENCE.map((e) => ({
+      jobTitle: e.title,
+      company: e.company,
+      period: e.period,
+      bullets: e.bullets,
+    }));
   const skills = generatedData?.skills ?? SAMPLE_SKILLS_STATIC;
 
   return (
     <div
-      className="rounded-xl bg-white text-slate-900 shadow-2xl relative overflow-hidden"
+      className="relative overflow-hidden rounded-xl bg-white text-slate-900 shadow-2xl"
       aria-label="Resume preview"
       aria-live="polite"
       aria-atomic="true"
     >
       {/* Accent bar */}
-      <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-500 to-blue-600" />
+      <div className="absolute top-0 left-0 h-1.5 w-full bg-gradient-to-r from-cyan-500 to-blue-600" />
 
-      <div className="p-6 md:p-7 pt-7">
+      <div className="p-6 pt-7 md:p-7">
         {/* Header */}
-        <div className="border-b border-slate-200 pb-4 mb-4">
+        <div className="mb-4 border-b border-slate-200 pb-4">
           <h2
-            className="text-xl font-bold text-slate-900 leading-tight tracking-tight"
+            className="text-xl leading-tight font-bold tracking-tight text-slate-900"
             data-testid="preview-name"
           >
             {displayName.toUpperCase()}
           </h2>
-          <p
-            className="text-sm font-semibold text-cyan-700 mt-0.5"
-            data-testid="preview-role"
-          >
+          <p className="mt-0.5 text-sm font-semibold text-cyan-700" data-testid="preview-role">
             {displayRole}
           </p>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500 font-medium">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-medium text-slate-500">
             <span className="flex items-center gap-1">
               <Mail className="h-2.5 w-2.5" />
               alex@example.com
@@ -104,34 +102,29 @@ export function ResumePreview({ name, role, summary, generatedData }: ResumePrev
 
         {/* Summary */}
         <div className="mb-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+          <h3 className="mb-1.5 text-[9px] font-bold tracking-widest text-slate-400 uppercase">
             Summary
           </h3>
-          <p
-            className="text-[11px] text-slate-700 leading-relaxed"
-            data-testid="preview-summary"
-          >
+          <p className="text-[11px] leading-relaxed text-slate-700" data-testid="preview-summary">
             {displaySummary}
           </p>
         </div>
 
         {/* Experience */}
         <div className="mb-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+          <h3 className="mb-1.5 text-[9px] font-bold tracking-widest text-slate-400 uppercase">
             Experience
           </h3>
           {experience.map((exp, i) => (
             <div key={i} className="mb-2.5">
-              <div className="flex justify-between items-baseline">
+              <div className="flex items-baseline justify-between">
                 <h4 className="text-[11px] font-semibold text-slate-900">{exp.jobTitle}</h4>
-                {exp.period && (
-                  <span className="text-[9px] text-slate-500">{exp.period}</span>
-                )}
+                {exp.period && <span className="text-[9px] text-slate-500">{exp.period}</span>}
               </div>
               {exp.company && (
-                <div className="text-[9px] text-cyan-700 font-medium mb-1">{exp.company}</div>
+                <div className="mb-1 text-[9px] font-medium text-cyan-700">{exp.company}</div>
               )}
-              <ul className="list-disc pl-3 text-[10px] text-slate-600 space-y-0.5">
+              <ul className="list-disc space-y-0.5 pl-3 text-[10px] text-slate-600">
                 {exp.bullets.map((b, j) => (
                   <li key={j}>{b}</li>
                 ))}
@@ -142,10 +135,10 @@ export function ResumePreview({ name, role, summary, generatedData }: ResumePrev
 
         {/* Education */}
         <div className="mb-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+          <h3 className="mb-1.5 text-[9px] font-bold tracking-widest text-slate-400 uppercase">
             Education
           </h3>
-          <div className="flex justify-between items-baseline">
+          <div className="flex items-baseline justify-between">
             <h4 className="text-[11px] font-semibold text-slate-900">{SAMPLE_EDUCATION.degree}</h4>
             <span className="text-[9px] text-slate-500">{SAMPLE_EDUCATION.year}</span>
           </div>
@@ -154,14 +147,14 @@ export function ResumePreview({ name, role, summary, generatedData }: ResumePrev
 
         {/* Skills */}
         <div>
-          <h3 className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
+          <h3 className="mb-1.5 text-[9px] font-bold tracking-widest text-slate-400 uppercase">
             Skills
           </h3>
           <div className="flex flex-wrap gap-1">
             {skills.map((skill) => (
               <span
                 key={skill}
-                className="rounded px-1.5 py-0.5 text-[9px] font-medium bg-slate-100 text-slate-700 border border-slate-200"
+                className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[9px] font-medium text-slate-700"
               >
                 {skill}
               </span>
@@ -209,11 +202,11 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
     <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
       {/* ── LEFT: Editor form ── */}
       <div
-        className="space-y-4 rounded-xl bg-surface-elevated p-5 border border-white/5"
+        className="bg-surface-elevated space-y-4 rounded-xl border border-white/5 p-5"
         role="form"
         aria-label="Live resume editor"
       >
-        <div className="flex items-center gap-2 mb-1">
+        <div className="mb-1 flex items-center gap-2">
           <Zap className="h-4 w-4 text-cyan-400" aria-hidden="true" />
           <span className="text-sm font-semibold text-white">Live Editor</span>
         </div>
@@ -223,7 +216,7 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
           <div>
             <label
               htmlFor="demo-full-name"
-              className="text-xs text-slate-400 mb-1 block font-medium"
+              className="mb-1 block text-xs font-medium text-slate-400"
             >
               Full Name
             </label>
@@ -233,17 +226,14 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
               value={name}
               onChange={handleNameChange}
               aria-label="Full name"
-              className="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-sm text-white focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30 transition-colors"
+              className="bg-surface w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-white transition-colors focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/30 focus:outline-none"
               placeholder="Enter your full name"
             />
           </div>
 
           {/* Professional Role */}
           <div>
-            <label
-              htmlFor="demo-role"
-              className="text-xs text-slate-400 mb-1 block font-medium"
-            >
+            <label htmlFor="demo-role" className="mb-1 block text-xs font-medium text-slate-400">
               Professional Role
             </label>
             <input
@@ -252,17 +242,14 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
               value={role}
               onChange={handleRoleChange}
               aria-label="Professional role"
-              className="w-full rounded-lg border border-white/10 bg-surface px-3 py-2 text-sm text-white focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30 transition-colors"
+              className="bg-surface w-full rounded-lg border border-white/10 px-3 py-2 text-sm text-white transition-colors focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/30 focus:outline-none"
               placeholder="e.g. Senior Product Designer"
             />
           </div>
 
           {/* Professional Summary */}
           <div>
-            <label
-              htmlFor="demo-summary"
-              className="text-xs text-slate-400 mb-1 block font-medium"
-            >
+            <label htmlFor="demo-summary" className="mb-1 block text-xs font-medium text-slate-400">
               Professional Summary
             </label>
             <textarea
@@ -271,7 +258,7 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
               onChange={handleSummaryChange}
               rows={3}
               aria-label="Professional summary"
-              className="w-full resize-none rounded-lg border border-white/10 bg-surface px-3 py-2 text-sm text-white focus:border-cyan-400/50 focus:outline-none focus:ring-1 focus:ring-cyan-400/30 transition-colors"
+              className="bg-surface w-full resize-none rounded-lg border border-white/10 px-3 py-2 text-sm text-white transition-colors focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/30 focus:outline-none"
               placeholder="Describe your professional background..."
             />
           </div>
@@ -281,7 +268,7 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-200"
+          className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs text-cyan-200"
           aria-live="polite"
         >
           ✨ Type in the fields above — the resume preview updates instantly!
@@ -289,12 +276,7 @@ export function LiveEditorDemo({ generatedData, onFieldChange }: LiveEditorDemoP
       </div>
 
       {/* ── RIGHT: Live Preview ── */}
-      <ResumePreview
-        name={name}
-        role={role}
-        summary={summary}
-        generatedData={generatedData}
-      />
+      <ResumePreview name={name} role={role} summary={summary} generatedData={generatedData} />
     </div>
   );
 }

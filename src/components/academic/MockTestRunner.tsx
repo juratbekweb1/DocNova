@@ -99,7 +99,7 @@ export function MockTestRunner({ mockData, accentColor = "blue" }: MockTestRunne
     blue: {
       primary: "from-blue-600 to-sky-500",
       borderGlow: "border-blue-500/40 shadow-blue-500/10",
-      activeTab: "border-sky-500 bg-sky-500/15 text-sky-300 shadow-[0_0_15px_rgba(14,165,233,0.3)]",
+      activeTab: "border-sky-500 bg-sky-500/15 text-sky-300",
       badge: "border-blue-500/30 bg-blue-500/10 text-blue-400",
       button: "bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/25",
       ring: "focus:border-sky-500 focus:ring-sky-500",
@@ -109,8 +109,7 @@ export function MockTestRunner({ mockData, accentColor = "blue" }: MockTestRunne
     purple: {
       primary: "from-purple-600 to-pink-500",
       borderGlow: "border-purple-500/40 shadow-purple-500/10",
-      activeTab:
-        "border-purple-500 bg-purple-500/15 text-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.3)]",
+      activeTab: "border-purple-500 bg-purple-500/15 text-purple-300",
       badge: "border-purple-500/30 bg-purple-500/10 text-purple-400",
       button: "bg-purple-600 hover:bg-purple-500 text-white shadow-purple-500/25",
       ring: "focus:border-purple-500 focus:ring-purple-500",
@@ -120,8 +119,7 @@ export function MockTestRunner({ mockData, accentColor = "blue" }: MockTestRunne
     emerald: {
       primary: "from-emerald-600 to-teal-500",
       borderGlow: "border-emerald-500/40 shadow-emerald-500/10",
-      activeTab:
-        "border-emerald-500 bg-emerald-500/15 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.3)]",
+      activeTab: "border-emerald-500 bg-emerald-500/15 text-emerald-300",
       badge: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
       button: "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-500/25",
       ring: "focus:border-emerald-500 focus:ring-emerald-500",

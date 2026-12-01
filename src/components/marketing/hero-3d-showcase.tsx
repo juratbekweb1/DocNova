@@ -50,7 +50,7 @@ const SHOWCASE_DOCS: ShowcaseDoc[] = [
     btnLabel: "Kurs ishini yaratish",
     accentColor: "from-sky-400 via-cyan-400 to-blue-500",
     accentBg: "bg-sky-500/10 text-sky-400 border-sky-500/30",
-    badgeBorder: "border-sky-400/40 shadow-[0_0_20px_rgba(56,189,248,0.3)]",
+    badgeBorder: "border-sky-400/40",
     ministry: "O'ZBEKISTON RESPUBLIKASI OLIY TA'LIM, FAN VA INNOVATSIYALAR VAZIRLIGI",
     subject: "Moliya va Bank ishi kafedrasi",
     title:
@@ -87,7 +87,7 @@ const SHOWCASE_DOCS: ShowcaseDoc[] = [
     btnLabel: "Slaydlar yaratish",
     accentColor: "from-orange-400 via-amber-400 to-red-500",
     accentBg: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-    badgeBorder: "border-orange-400/40 shadow-[0_0_20px_rgba(249,115,22,0.3)]",
+    badgeBorder: "border-orange-400/40",
     ministry: "POWERPOINT (.PPTX) • SLAYDLAR VA MA'RUZACHI NUTQI",
     subject: "Biznes tahlil va Marketing strategiyasi",
     title: "Yangi startap loyihalarini moliyalashtirish va bozorga olib chiqish strategiyasi",
@@ -123,7 +123,7 @@ const SHOWCASE_DOCS: ShowcaseDoc[] = [
     btnLabel: "BMI tuzishni boshlash",
     accentColor: "from-amber-400 via-yellow-400 to-orange-500",
     accentBg: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-    badgeBorder: "border-amber-400/40 shadow-[0_0_20px_rgba(245,158,11,0.3)]",
+    badgeBorder: "border-amber-400/40",
     ministry: "BITIRUV MALAKAVIY ISHI (BMI) • ILMIY DIPLOM",
     subject: "Axborot xavfsizligi va Sun'iy intellekt yo'nalishi",
     title:
@@ -160,7 +160,7 @@ const SHOWCASE_DOCS: ShowcaseDoc[] = [
     btnLabel: "Referat tayyorlash",
     accentColor: "from-emerald-400 via-teal-400 to-cyan-500",
     accentBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-    badgeBorder: "border-emerald-400/40 shadow-[0_0_20px_rgba(16,185,129,0.3)]",
+    badgeBorder: "border-emerald-400/40",
     ministry: "MUSTAQIL TA'LIM TOPSHIRIG'I VA ILMIY REFERAT",
     subject: "Zamonaviy Falsafa va Madaniyatshunoslik",
     title: "Raqamli jamiyatda inson tafakkuri va ma'naviy qadriyatlar transformasiyasi",
@@ -196,7 +196,7 @@ const SHOWCASE_DOCS: ShowcaseDoc[] = [
     btnLabel: "Rezyume yaratish",
     accentColor: "from-purple-400 via-fuchsia-400 to-pink-500",
     accentBg: "bg-purple-500/10 text-purple-400 border-purple-500/30",
-    badgeBorder: "border-purple-400/40 shadow-[0_0_20px_rgba(168,85,247,0.3)]",
+    badgeBorder: "border-purple-400/40",
     ministry: "XALQARO FORMATDAGI PROFESSIONAL REZYUME (CV)",
     subject: "Karyera va Ishga joylashish",
     title: "Senior Full Stack Software Engineer & AI System Architect",
@@ -239,7 +239,7 @@ export function Hero3DShowcase() {
               onClick={() => setActiveTab(doc.id)}
               className={`group relative flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-2.5 sm:text-sm ${
                 isActive
-                  ? "bg-slate-900/90 text-white shadow-[0_10px_25px_rgba(14,165,233,0.35)] ring-1 ring-sky-400/50 dark:bg-slate-800/90 dark:text-cyan-300 dark:ring-cyan-400/60"
+                  ? "bg-slate-900/90 text-white shadow-lg ring-1 ring-sky-400/50 dark:bg-slate-800/90 dark:text-cyan-300 dark:ring-cyan-400/60"
                   : "bg-white/80 text-slate-700 hover:bg-white hover:text-slate-900 dark:bg-[#071026]/75 dark:text-slate-300 dark:hover:bg-[#0c1a3b] dark:hover:text-white"
               } border border-slate-200/80 backdrop-blur-md dark:border-slate-800/80`}
             >
@@ -291,13 +291,13 @@ export function Hero3DShowcase() {
             scale: 1.015,
             transition: { duration: 0.35, ease: "easeOut" },
           }}
-          className="group relative transform-gpu cursor-default rounded-3xl border-0 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 hover:shadow-[0_30px_90px_rgba(6,182,212,0.4),0_0_55px_rgba(14,165,233,0.3)] sm:p-7 dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#0c193e_0%,#07102a_50%,#030716_100%)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_45px_rgba(14,165,233,0.2)] dark:hover:shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(6,182,212,0.4)]"
+          className="group relative transform-gpu cursor-default rounded-3xl border-0 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 hover:shadow-xl sm:p-7 dark:bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#0c193e_0%,#07102a_50%,#030716_100%)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.9),0_0_45px_rgba(14,165,233,0.2)] dark:hover:shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(6,182,212,0.4)]"
         >
           {/* Top Holographic Specular Light Line */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80 transition-all duration-300 group-hover:h-[3px] group-hover:opacity-100 group-hover:shadow-[0_0_20px_rgba(6,182,212,0.9)]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80 transition-all duration-300 group-hover:h-[3px] group-hover:opacity-100" />
 
           {/* Laser AI Scanner Sweep Bar (Simulating live generation) */}
-          <div className="pointer-events-none absolute inset-x-4 top-0 z-20 h-[3px] animate-[pulse_3s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-70 shadow-[0_0_15px_rgba(56,189,248,0.9)] group-hover:opacity-100 group-hover:shadow-[0_0_25px_rgba(6,182,212,1)]" />
+          <div className="pointer-events-none absolute inset-x-4 top-0 z-20 h-[3px] animate-[pulse_3s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-70 group-hover:opacity-100" />
 
           {/* Floating 3D Depth Badges (Top Row) */}
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800/80">
@@ -336,7 +336,7 @@ export function Hero3DShowcase() {
           {/* Live Document Preview Canvas with 3D Cyber-Academic Hologram Background */}
           <div className="relative overflow-hidden rounded-2xl border-0 bg-gradient-to-b from-white via-slate-50/90 to-slate-100/95 p-5 shadow-2xl backdrop-blur-xl sm:p-8 dark:bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,rgba(14,165,233,0.18)_0%,rgba(59,130,246,0.08)_42%,rgba(2,6,23,0.95)_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.85)]">
             {/* Top specular accent line */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent opacity-90 shadow-[0_0_15px_rgba(56,189,248,0.8)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent opacity-90" />
 
             {/* Ambient Holographic Radial Orbs in Canvas Corners */}
             <div className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-cyan-500/25 blur-3xl transition-all duration-700 group-hover:scale-125 group-hover:opacity-100 dark:bg-cyan-400/20" />
@@ -439,7 +439,7 @@ export function Hero3DShowcase() {
               <div className="flex w-full items-center gap-2.5 sm:w-auto">
                 <Link
                   href={currentDoc.targetHref}
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 px-6 py-3 text-xs font-bold text-white shadow-[0_0_25px_rgba(14,165,233,0.45)] transition-all hover:scale-105 hover:shadow-[0_0_35px_rgba(14,165,233,0.7)] sm:w-auto sm:text-sm"
+                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 via-cyan-500 to-blue-600 px-6 py-3 text-xs font-bold text-white transition-all hover:scale-105 sm:w-auto sm:text-sm"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>{currentDoc.btnLabel}</span>

@@ -33,7 +33,7 @@ export function MobileTocDrawer({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 rounded-full border border-sky-400/50 bg-[#070e24]/90 px-4 py-2.5 text-xs font-bold text-white shadow-2xl backdrop-blur-xl transition hover:scale-105 active:scale-95 dark:bg-slate-900/95"
+          className="bg-surface/90 flex items-center gap-2 rounded-full border border-sky-400/50 px-4 py-2.5 text-xs font-bold text-white shadow-2xl backdrop-blur-xl transition hover:scale-105 active:scale-95 dark:bg-slate-900/95"
           style={{
             boxShadow: "0 10px 30px rgba(14,165,233,0.35), 0 0 15px rgba(56,189,248,0.2)",
           }}
@@ -63,7 +63,7 @@ export function MobileTocDrawer({
           />
 
           {/* Drawer Sheet */}
-          <div className="animate-in slide-in-from-bottom relative z-10 flex max-h-[80vh] w-full flex-col rounded-t-3xl border-t border-sky-500/30 bg-[#0a1226] text-white shadow-2xl duration-300">
+          <div className="animate-in slide-in-from-bottom bg-surface relative z-10 flex max-h-[80vh] w-full flex-col rounded-t-3xl border-t border-sky-500/30 text-white shadow-2xl duration-300">
             {/* Grab Bar */}
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-slate-700" />
 

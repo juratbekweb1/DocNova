@@ -150,7 +150,7 @@ export default function AcademicTokensPage() {
   const breakInfo = mode === "custom" ? getPriceBreakLabel(customCount) : null;
 
   return (
-    <div className="min-h-screen bg-[#020817] pb-24 text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
+    <div className="bg-background min-h-screen pb-24 text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
       <StudentSubNav activeTab="tokens" />
 
       {/* Background 3D Ambient Mesh Glows */}
@@ -164,13 +164,13 @@ export default function AcademicTokensPage() {
         {/* =========================================================================
             1. 3D HERO HEADER & BALANCE CARD
            ========================================================================= */}
-        <div className="relative mb-10 overflow-hidden rounded-[32px] border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-[#0b1329]/95 to-[#040816] p-6 shadow-[0_20px_60px_rgba(245,158,11,0.12)] backdrop-blur-xl sm:p-10">
+        <div className="relative mb-10 overflow-hidden rounded-[32px] border border-amber-500/30 bg-gradient-to-br from-amber-500/15 via-[#0b1329]/95 to-[#040816] p-6 shadow-lg backdrop-blur-xl sm:p-10">
           {/* Subtle 3D Grid Overlay */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:24px_24px] opacity-10" />
 
           <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1.5 text-xs font-bold text-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.25)]">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1.5 text-xs font-bold text-amber-300">
                 <Sparkles className="h-4 w-4 animate-spin text-amber-400" />
                 <span>Akademik Tokenlar &middot; 100% Rasmiy To&apos;lov</span>
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
@@ -211,7 +211,7 @@ export default function AcademicTokensPage() {
             </div>
 
             {/* 3D Glass Balance Badge */}
-            <div className="relative shrink-0 overflow-hidden rounded-3xl border border-amber-400/40 bg-gradient-to-b from-slate-900/90 via-[#0a1226]/95 to-slate-950/95 p-6 text-center shadow-[0_15px_40px_rgba(0,0,0,0.6)] sm:min-w-[240px]">
+            <div className="via-surface/95 relative shrink-0 overflow-hidden rounded-3xl border border-amber-400/40 bg-gradient-to-b from-slate-900/90 to-slate-950/95 p-6 text-center shadow-[0_15px_40px_rgba(0,0,0,0.6)] sm:min-w-[240px]">
               {/* Gold light reflection */}
               <div className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-amber-400/20 blur-2xl" />
 
@@ -221,7 +221,7 @@ export default function AcademicTokensPage() {
 
               {/* 3D Coin Icon + Count */}
               <div className="mt-3 flex items-center justify-center gap-3">
-                <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 text-slate-950 shadow-[0_8px_20px_rgba(245,158,11,0.4)]">
+                <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600 text-slate-950 shadow-lg">
                   <Coins className="h-7 w-7 drop-shadow" />
                 </div>
                 <div className="text-3xl font-black text-amber-300 sm:text-4xl">
@@ -319,7 +319,7 @@ export default function AcademicTokensPage() {
                   onClick={() => setSelectedPreset(pack)}
                   className={`group relative flex flex-col justify-between rounded-[28px] border p-5 text-left transition-all duration-300 hover:-translate-y-2 ${
                     isSelected
-                      ? "border-amber-400 bg-gradient-to-b from-amber-500/20 via-slate-900/95 to-[#050c1e] shadow-[0_20px_45px_rgba(245,158,11,0.25)] ring-2 ring-amber-400/50"
+                      ? "border-amber-400 bg-gradient-to-b from-amber-500/20 via-slate-900/95 to-[#050c1e] shadow-lg ring-2 ring-amber-400/50"
                       : "border-slate-800/90 bg-gradient-to-b from-slate-900/60 to-slate-950/80 hover:border-slate-700 hover:bg-slate-900/90 hover:shadow-[0_15px_35px_rgba(0,0,0,0.5)]"
                   }`}
                 >
@@ -378,7 +378,7 @@ export default function AcademicTokensPage() {
             4. CUSTOM COUNT PICKER (SLIDER + STEPPER)
            ========================================================================= */}
         {mode === "custom" && (
-          <div className="mb-12 rounded-[32px] border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-[#0a1226]/95 to-slate-950 p-6 shadow-2xl sm:p-10">
+          <div className="via-surface/95 mb-12 rounded-[32px] border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-slate-950 p-6 shadow-2xl sm:p-10">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-2xl font-black text-white">
@@ -389,7 +389,7 @@ export default function AcademicTokensPage() {
                 </p>
               </div>
               {breakInfo?.discount && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-4 py-1.5 text-xs font-extrabold text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-4 py-1.5 text-xs font-extrabold text-emerald-300">
                   <Sparkles className="h-4 w-4 text-emerald-400" />
                   <span>{breakInfo.discount}</span>
                 </div>
@@ -521,7 +521,7 @@ export default function AcademicTokensPage() {
                 onClick={() => setProvider("payx")}
                 className={`relative flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
                   provider === "payx"
-                    ? "border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900 shadow-[0_0_30px_rgba(245,158,11,0.25)] ring-2 ring-amber-400/40"
+                    ? "border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900 ring-2 ring-amber-400/40"
                     : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
                 }`}
               >
@@ -539,7 +539,7 @@ export default function AcademicTokensPage() {
                 onClick={() => setProvider("click")}
                 className={`flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
                   provider === "click"
-                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.2)] ring-2 ring-cyan-400/40"
+                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 ring-2 ring-cyan-400/40"
                     : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
                 }`}
               >
@@ -554,7 +554,7 @@ export default function AcademicTokensPage() {
                 onClick={() => setProvider("payme")}
                 className={`flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
                   provider === "payme"
-                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.2)] ring-2 ring-cyan-400/40"
+                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 ring-2 ring-cyan-400/40"
                     : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
                 }`}
               >
@@ -578,7 +578,7 @@ export default function AcademicTokensPage() {
               </div>
 
               {/* 3D Bank Card Preview */}
-              <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-tr from-[#0a1226] via-[#111d40] to-[#1c2e63] p-6 text-white shadow-[0_25px_50px_rgba(0,0,0,0.7)]">
+              <div className="from-surface relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-tr via-[#111d40] to-[#1c2e63] p-6 text-white shadow-[0_25px_50px_rgba(0,0,0,0.7)]">
                 {/* Holographic light sweep */}
                 <div className="pointer-events-none absolute -top-24 -left-24 h-48 w-48 rounded-full bg-cyan-400/20 blur-3xl" />
                 <div className="pointer-events-none absolute -right-24 -bottom-24 h-48 w-48 rounded-full bg-amber-400/20 blur-3xl" />
@@ -671,7 +671,7 @@ export default function AcademicTokensPage() {
               type="button"
               onClick={handleBuyTokens}
               disabled={isProcessing}
-              className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 px-6 py-4 text-base font-black text-slate-950 shadow-[0_10px_35px_rgba(245,158,11,0.35)] transition-all hover:scale-[1.01] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 px-6 py-4 text-base font-black text-slate-950 shadow-lg transition-all hover:scale-[1.01] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {isProcessing ? (
                 <>
@@ -742,7 +742,7 @@ export default function AcademicTokensPage() {
 
             <Link
               href="/pricing"
-              className="mt-8 flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-bold text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.15)] transition hover:bg-cyan-500/25 hover:text-white"
+              className="mt-8 flex items-center justify-center gap-2 rounded-2xl border border-cyan-500/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-bold text-cyan-300 transition hover:bg-cyan-500/25 hover:text-white"
             >
               Obuna tariflarini ko&apos;rish
               <ArrowRight className="h-4 w-4" />

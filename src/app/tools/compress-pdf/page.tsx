@@ -179,7 +179,7 @@ export default function CompressPdfPage() {
       <UpgradeModal isOpen={showUpgrade} onClose={() => setShowUpgrade(false)} />
 
       <div className="mx-auto mt-12 flex max-w-4xl flex-col items-center justify-center">
-        <div className="bg-primary/10 border-primary/20 mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border shadow-[0_0_25px_rgba(14,165,233,0.25)]">
+        <div className="bg-primary/10 border-primary/20 mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border">
           <Minimize2 className="text-primary h-10 w-10" />
         </div>
         <h1 className="text-foreground mb-4 text-center text-4xl font-extrabold">
@@ -251,7 +251,7 @@ export default function CompressPdfPage() {
           <Button
             onClick={handleCompress}
             disabled={!file || isProcessing}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold shadow-[0_0_20px_-5px_rgba(56,189,248,0.4)] disabled:opacity-50"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold disabled:opacity-50"
           >
             {isProcessing ? (
               <>

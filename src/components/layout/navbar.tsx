@@ -67,7 +67,7 @@ export function Navbar() {
   const isDark = mounted ? resolvedTheme === "dark" || theme === "dark" : true;
 
   return (
-    <ScrollHeader className="border-b border-slate-200/90 bg-white/98 transition-colors duration-300 dark:border-slate-800/70 dark:bg-[#020817]/98">
+    <ScrollHeader>
       <Container
         size="full"
         className="flex h-16 max-w-[1536px] items-center justify-between gap-2 px-3 sm:px-6 md:h-20 lg:px-8 xl:gap-4"
@@ -88,14 +88,14 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 shadow-sm transition-all hover:scale-105 hover:text-black sm:h-9 sm:w-9 dark:border-slate-700/60 dark:bg-[#0a1024]/80 dark:text-slate-300 dark:hover:text-white"
+            className="text-foreground-secondary hover:text-foreground hover:bg-surface-elevated flex h-9 w-9 items-center justify-center rounded-full transition-colors"
             aria-label="Mavzuni almashtirish (Kun / Tun)"
             title={isDark ? "Yorug' (Light) rejimga o'tish" : "Qorong'i (Dark) rejimga o'tish"}
           >
             {isDark ? (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.6} />
             ) : (
-              <Moon className="h-4 w-4 text-sky-600" />
+              <Moon className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.6} />
             )}
           </button>
 
@@ -104,11 +104,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-              className="flex h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-sky-500/40 dark:border-slate-700/50 dark:bg-[#0a1024]/80 dark:text-slate-300"
+              className="text-foreground-secondary hover:text-foreground hover:bg-surface-elevated flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors"
               aria-label="Tilni tanlash"
             >
-              <Globe className="h-3.5 w-3.5 shrink-0 text-sky-500" />
-              <span className="font-bold tracking-wider uppercase">{currentLang.code}</span>
+              <Globe className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+              <span className="font-mono tracking-[0.12em] uppercase">{currentLang.code}</span>
               <ChevronDown
                 className={`h-3 w-3 shrink-0 text-slate-400 transition-transform duration-200 ${
                   langDropdownOpen ? "rotate-180" : ""
@@ -122,7 +122,7 @@ export function Navbar() {
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1.5 shadow-2xl dark:border-slate-700/60 dark:bg-[#0a1024]"
+                  className="border-border bg-surface absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
                 >
                   {languages.map((l) => (
                     <button
@@ -132,19 +132,19 @@ export function Navbar() {
                         setLang(l.code);
                         setLangDropdownOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between px-3.5 py-2 text-xs font-medium transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
                         lang === l.code
-                          ? "bg-sky-500/15 font-bold text-sky-500"
-                          : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60"
+                          ? "bg-surface-elevated text-foreground font-medium"
+                          : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase dark:border-slate-700/80 dark:bg-slate-900/80">
+                        <span className="text-foreground-muted w-5 font-mono text-[10px] tracking-wider uppercase">
                           {l.code}
                         </span>
                         <span>{l.label}</span>
                       </div>
-                      {lang === l.code && <Check className="h-3.5 w-3.5 text-sky-500" />}
+                      {lang === l.code && <Check className="text-gilt h-3.5 w-3.5" />}
                     </button>
                   ))}
                 </motion.div>
@@ -162,9 +162,9 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="group relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(14,165,233,0.4)] transition-all hover:scale-[1.02] hover:shadow-[0_0_25px_rgba(14,165,233,0.6)] xl:text-sm"
+                  className="group bg-ink text-ink-foreground dark:bg-foreground dark:text-background relative flex h-10 items-center gap-2.5 rounded-full pr-4 pl-1.5 text-[13px] font-medium shadow-sm transition-[box-shadow,background-color] hover:shadow-md"
                 >
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white">
+                  <div className="bg-gilt text-ink flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase">
                     {session.user?.name?.[0] || "U"}
                   </div>
                   <span className="max-w-[85px] truncate font-medium xl:max-w-[110px]">
@@ -179,13 +179,15 @@ export function Navbar() {
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
-                      className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/60 dark:bg-[#0a1024]"
+                      className="border-border bg-surface absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border shadow-lg"
                     >
-                      <div className="border-b border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/50">
-                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                      <div className="border-border border-b px-4 py-3.5">
+                        <p className="text-foreground truncate text-sm font-medium">
                           {session.user?.name}
                         </p>
-                        <p className="truncate text-xs text-slate-400">{session.user?.email}</p>
+                        <p className="text-foreground-muted truncate text-xs">
+                          {session.user?.email}
+                        </p>
                       </div>
                       <div className="py-2">
                         {((session.user as Record<string, unknown>)?.role === "SUPER_ADMIN" ||
@@ -196,7 +198,7 @@ export function Navbar() {
                                 ? "/super-admin"
                                 : "/admin"
                             }
-                            className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-sky-500 transition-colors hover:bg-sky-500/10"
+                            className="text-foreground hover:bg-surface-elevated mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors"
                             onClick={() => setUserDropdownOpen(false)}
                           >
                             <Shield className="h-4 w-4 shrink-0" />
@@ -209,15 +211,15 @@ export function Navbar() {
                         )}
                         <Link
                           href="/dashboard"
-                          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60"
+                          className="text-foreground-secondary hover:bg-surface-elevated hover:text-foreground mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
                           onClick={() => setUserDropdownOpen(false)}
                         >
-                          <User className="h-4 w-4 shrink-0 text-sky-500" />
+                          <User className="h-4 w-4 shrink-0" strokeWidth={1.6} />
                           <span>Dashboard</span>
                         </Link>
                         <button
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium text-rose-500 transition-colors hover:bg-rose-500/10"
+                          className="text-error hover:bg-error/10 mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
                         >
                           <LogOut className="h-4 w-4" />
                           <span>{t.logout}</span>
@@ -232,7 +234,7 @@ export function Navbar() {
             <div className="hidden items-center gap-3 lg:flex">
               <Link
                 href="/login"
-                className="group relative flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(14,165,233,0.45)] transition-all hover:scale-105 hover:shadow-[0_0_25px_rgba(14,165,233,0.7)] active:scale-95 xl:text-sm"
+                className="group bg-ink text-ink-foreground dark:bg-foreground dark:text-background relative flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium shadow-sm transition-[box-shadow,background-color] hover:shadow-md"
               >
                 <span>Kabinetim</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />

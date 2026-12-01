@@ -204,7 +204,7 @@ function CheckoutContent() {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="group bg-primary text-primary-foreground relative mt-8 w-full overflow-hidden rounded-xl p-px font-bold shadow-lg transition-all hover:shadow-[0_0_40px_-10px_rgba(245,158,11,0.5)] disabled:cursor-not-allowed disabled:opacity-70"
+                className="group bg-primary text-primary-foreground relative mt-8 w-full overflow-hidden rounded-xl p-px font-bold shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <div className="bg-primary relative flex items-center justify-center gap-2 rounded-xl px-6 py-4">
                   {isProcessing ? (

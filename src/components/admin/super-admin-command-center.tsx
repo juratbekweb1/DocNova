@@ -251,7 +251,7 @@ export function SuperAdminCommandCenter({
   ];
 
   return (
-    <div className="flex min-h-screen w-full bg-[#020817] font-sans text-slate-100 selection:bg-cyan-500/30 selection:text-white">
+    <div className="bg-background flex min-h-screen w-full font-sans text-slate-100 selection:bg-cyan-500/30 selection:text-white">
       {/* =========================================================================
           1. CHAP TOMONLAMA MENYU (SIDEBAR) - DocNova Super Admin Neon Theme
          ========================================================================= */}
@@ -259,7 +259,7 @@ export function SuperAdminCommandCenter({
         {/* Sidebar Brand Header */}
         <div className="border-b border-slate-800/80 p-5">
           <Link href="/" className="group flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)] transition-transform group-hover:scale-105">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white transition-transform group-hover:scale-105">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
@@ -276,7 +276,7 @@ export function SuperAdminCommandCenter({
           </Link>
 
           {/* System Online Status Indicator */}
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-800/90 bg-[#0a142f]/80 px-3 py-2 text-xs">
+          <div className="bg-surface/80 mt-4 flex items-center justify-between rounded-xl border border-slate-800/90 px-3 py-2 text-xs">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -306,7 +306,7 @@ export function SuperAdminCommandCenter({
                 }}
                 className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
                   active
-                    ? "border border-cyan-500/40 bg-gradient-to-r from-cyan-500/20 via-blue-600/15 to-transparent text-cyan-300 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+                    ? "border border-cyan-500/40 bg-gradient-to-r from-cyan-500/20 via-blue-600/15 to-transparent text-cyan-300"
                     : "border border-transparent text-slate-400 hover:bg-slate-800/40 hover:text-slate-200"
                 }`}
               >
@@ -348,7 +348,7 @@ export function SuperAdminCommandCenter({
          ========================================================================= */}
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         {/* Top Sticky Header */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 bg-[#020817]/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+        <header className="bg-background/90 sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           {/* Mobile Menu Button + Breadcrumb */}
           <div className="flex items-center gap-3">
             <button
@@ -385,7 +385,7 @@ export function SuperAdminCommandCenter({
               type="button"
               onClick={handleSendTelegramReport}
               disabled={isSendingTelegram}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(6,182,212,0.35)] transition-all hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-xs font-bold text-white transition-all hover:from-cyan-400 hover:to-blue-500 disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{isSendingTelegram ? "Yuborilmoqda..." : "Telegramga hisobot"}</span>
@@ -435,13 +435,13 @@ export function SuperAdminCommandCenter({
              ========================================================================= */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* KPI 1: Jami Foydalanuvchilar */}
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-[#0a142f]/80 via-[#070e24]/90 to-[#030816]/95 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-cyan-500/40">
+            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-cyan-500/40">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
                   Jami Foydalanuvchilar
                 </span>
-                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-2.5 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.25)]">
+                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-2.5 text-cyan-400">
                   <Users className="h-5 w-5" />
                 </div>
               </div>
@@ -459,13 +459,13 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 2: Yaratilgan Hujjatlar */}
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-[#0a142f]/80 via-[#070e24]/90 to-[#030816]/95 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-purple-500/40">
+            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-purple-500/40">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
                   Yaratilgan Hujjatlar
                 </span>
-                <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 p-2.5 text-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+                <div className="rounded-xl border border-purple-500/30 bg-purple-500/10 p-2.5 text-purple-400">
                   <FileText className="h-5 w-5" />
                 </div>
               </div>
@@ -483,13 +483,13 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 3: Faol Tariflar va Obunachilar */}
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-[#0a142f]/80 via-[#070e24]/90 to-[#030816]/95 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-amber-500/40">
+            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-amber-500/40">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
                   Faol Tariflar & Obunalar
                 </span>
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-amber-400">
                   <Crown className="h-5 w-5" />
                 </div>
               </div>
@@ -509,13 +509,13 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 4: Umumiy Tushum */}
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b from-[#0a142f]/80 via-[#070e24]/90 to-[#030816]/95 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-emerald-500/40">
+            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-emerald-500/40">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
                   Umumiy Tushum
                 </span>
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)]">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-emerald-400">
                   <DollarSign className="h-5 w-5" />
                 </div>
               </div>
@@ -537,7 +537,7 @@ export function SuperAdminCommandCenter({
           {/* =========================================================================
               4. TEZKOR AMALLAR (QUICK ACTIONS GRID) - Admin Uchun Eng Kerakli Tugmalar
              ========================================================================= */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl">
+          <div className="bg-surface/80 relative overflow-hidden rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-bold tracking-wider text-slate-300 uppercase">
                 <Zap className="h-4 w-4 text-cyan-400" />
@@ -632,7 +632,7 @@ export function SuperAdminCommandCenter({
           {activeTab === "dashboard" && (
             <div className="space-y-6">
               {/* ANALITIKA: HUJJATLAR TAQSIMOTI DIAGRAMMASI */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                 <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
@@ -666,7 +666,7 @@ export function SuperAdminCommandCenter({
                   {docBreakdown.map((item) => (
                     <div
                       key={item.label}
-                      className={`rounded-xl border ${item.border} flex flex-col justify-between bg-[#04091a]/80 p-3`}
+                      className={`rounded-xl border ${item.border} bg-background/80 flex flex-col justify-between p-3`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold text-slate-300">{item.label}</span>
@@ -682,7 +682,7 @@ export function SuperAdminCommandCenter({
 
               {/* 7-KUNLIK FAOLLIK VA AI XARAJATLAR DINAMIKASI */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
                   <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
@@ -714,7 +714,7 @@ export function SuperAdminCommandCenter({
                           </div>
                           <div className="flex h-32 w-full items-end overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90 p-1">
                             <div
-                              className="w-full rounded-lg bg-gradient-to-t from-cyan-600 to-sky-400 shadow-[0_0_12px_rgba(6,182,212,0.4)] transition-all duration-500"
+                              className="w-full rounded-lg bg-gradient-to-t from-cyan-600 to-sky-400 transition-all duration-500"
                               style={{ height: `${heightPercent}%` }}
                               title={`${day.dateStr}: ${day.requests} so'rov, ${day.tokens.toLocaleString()} token, $${day.costUsd.toFixed(3)}`}
                             />
@@ -733,7 +733,7 @@ export function SuperAdminCommandCenter({
                 </div>
 
                 {/* AI Byudjet & Unit Economics */}
-                <div className="flex flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="bg-surface/80 flex flex-col justify-between rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                   <div className="space-y-4">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
@@ -745,7 +745,7 @@ export function SuperAdminCommandCenter({
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-slate-800 bg-[#04091a]/80 p-4">
+                    <div className="bg-background/80 rounded-xl border border-slate-800 p-4">
                       <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
                         <span className="text-slate-300">Kunlik AI Byudjet</span>
                         <span className="text-emerald-400">
@@ -804,7 +804,7 @@ export function SuperAdminCommandCenter({
               {/* JADVALLAR: SO'NGGI FAOLLIK LOGLARI & MOLIYAVIY HOLATLAR */}
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {/* 1. SO'NGGI FAOLLIK LOGLARI (RECENT ACTIVITY / LIVE AI LOGS) */}
-                <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white">
@@ -874,7 +874,7 @@ export function SuperAdminCommandCenter({
                 </div>
 
                 {/* 2. MOLIYAVIY HOLATLAR VA TO'LOVLAR (RECENT TRANSACTIONS) */}
-                <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white">
@@ -941,7 +941,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 2: FOYDALANUVCHILAR (USERS CRM) */}
           {activeTab === "users" && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                 <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="flex items-center gap-2 text-xl font-bold text-white">
@@ -1080,7 +1080,7 @@ export function SuperAdminCommandCenter({
           {activeTab === "content" && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">Jami Hujjatlar</div>
                   <div className="mt-1 text-2xl font-black text-white">
                     {content.totalDocuments}
@@ -1089,7 +1089,7 @@ export function SuperAdminCommandCenter({
                     +{content.documentsToday} bugun
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">ATS / CV Tahlillar</div>
                   <div className="mt-1 text-2xl font-black text-cyan-400">
                     {content.totalAtsAnalyses}
@@ -1098,14 +1098,14 @@ export function SuperAdminCommandCenter({
                     O&apos;rtacha: {content.avgAtsScore}/100
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">Mock Testlar</div>
                   <div className="mt-1 text-2xl font-black text-purple-400">
                     {content.totalMockTests}
                   </div>
                   <div className="text-[11px] text-slate-400">IELTS / TRKI / RU</div>
                 </div>
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">AI Chat Xabarlari</div>
                   <div className="mt-1 text-2xl font-black text-blue-400">
                     {content.totalChatMessages}
@@ -1114,14 +1114,14 @@ export function SuperAdminCommandCenter({
                     {content.totalAiConversations} ta suhbat
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">Ish Arizalari</div>
                   <div className="mt-1 text-2xl font-black text-amber-400">
                     {content.totalJobApplications}
                   </div>
                   <div className="text-[11px] text-slate-400">Job tracker</div>
                 </div>
-                <div className="rounded-xl border border-slate-800/90 bg-[#070e24]/80 p-4">
+                <div className="bg-surface/80 rounded-xl border border-slate-800/90 p-4">
                   <div className="text-xs text-slate-400">Papkalar</div>
                   <div className="mt-1 text-2xl font-black text-white">{content.totalFolders}</div>
                   <div className="text-[11px] text-slate-400">To&apos;plamlar</div>
@@ -1129,7 +1129,7 @@ export function SuperAdminCommandCenter({
               </div>
 
               {/* So'nggi Yaratilgan Hujjatlar */}
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <FileText className="h-5 w-5 text-cyan-400" />
                   So&apos;nggi Yaratilgan Hujjatlar Ro&apos;yxati
@@ -1138,7 +1138,7 @@ export function SuperAdminCommandCenter({
                   {content.recentDocuments.map((doc) => (
                     <div
                       key={doc.id}
-                      className="flex flex-col justify-between gap-2 rounded-xl border border-slate-800/80 bg-[#04091a]/80 p-3.5 transition-colors hover:border-slate-700 sm:flex-row sm:items-center"
+                      className="bg-background/80 flex flex-col justify-between gap-2 rounded-xl border border-slate-800/80 p-3.5 transition-colors hover:border-slate-700 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-bold text-white">{doc.title}</div>
@@ -1167,7 +1167,7 @@ export function SuperAdminCommandCenter({
           {activeTab === "finance" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                   <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                     <DollarSign className="h-5 w-5 text-emerald-400" />
                     Moliyaviy Xulosa (MRR)
@@ -1203,7 +1203,7 @@ export function SuperAdminCommandCenter({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
                   <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                     <CreditCard className="h-5 w-5 text-emerald-400" />
                     Barcha To&apos;lov Kvitansiyalari
@@ -1251,7 +1251,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 5: STATISTIKA (AI TELEMETRIYA VA MODELLAR) */}
           {activeTab === "statistics" && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <TrendingUp className="h-5 w-5 text-cyan-400" />
                   Sun&apos;iy Intellekt Modellar Kesimida Ishlash Ko&apos;rsatkichlari
@@ -1261,7 +1261,7 @@ export function SuperAdminCommandCenter({
                   {aiCostsAndUsage.models.map((m) => (
                     <div
                       key={m.model}
-                      className="rounded-xl border border-slate-800 bg-[#04091a]/80 p-4"
+                      className="bg-background/80 rounded-xl border border-slate-800 p-4"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-bold text-white">{m.model}</span>
@@ -1299,7 +1299,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 6: SOZLAMALAR VA XAVFSIZLIK (SETTINGS & SECURITY) */}
           {activeTab === "settings" && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <Settings className="h-5 w-5 text-cyan-400" />
                   Tizim Integratsiyalari Holati
@@ -1331,7 +1331,7 @@ export function SuperAdminCommandCenter({
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-[#04091a]/80 p-3"
+                      className="bg-background/80 flex items-center justify-between rounded-xl border border-slate-800/80 p-3"
                     >
                       <span className="font-semibold text-slate-300">{item.label}</span>
                       {item.ok ? (
@@ -1348,7 +1348,7 @@ export function SuperAdminCommandCenter({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-800/90 bg-[#070e24]/80 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <ShieldAlert className="h-5 w-5 text-rose-400" />
                   Xavfsizlik va Rate-Limit Telemetriyasi (So&apos;nggi hodisalar)
@@ -1357,7 +1357,7 @@ export function SuperAdminCommandCenter({
                   {securityAndSystem.recentLogs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex flex-col justify-between gap-2 rounded-xl border border-slate-800/80 bg-[#04091a]/80 p-3 text-xs sm:flex-row sm:items-center"
+                      className="bg-background/80 flex flex-col justify-between gap-2 rounded-xl border border-slate-800/80 p-3 text-xs sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">

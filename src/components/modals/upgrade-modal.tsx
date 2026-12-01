@@ -71,7 +71,7 @@ export function UpgradeModal({ isOpen, onClose, customTitle, customMessage }: Up
               </div>
 
               <Link href="/pricing" className="block w-full" onClick={onClose}>
-                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold shadow-[0_0_20px_-5px_rgba(56,189,248,0.4)]">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground w-full rounded-xl py-6 text-base font-bold">
                   Pro va Premium Tariflarni Ko&apos;rish <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>

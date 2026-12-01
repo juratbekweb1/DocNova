@@ -4,11 +4,7 @@ import { authOptions } from "@/lib/auth-options";
 import { isSuperAdminRole } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 
-export default async function SuperAdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
@@ -29,7 +25,7 @@ export default async function SuperAdminLayout({
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#020817] text-white selection:bg-cyan-500/30 selection:text-white">
+    <div className="bg-background min-h-screen w-full text-white selection:bg-cyan-500/30 selection:text-white">
       {children}
     </div>
   );

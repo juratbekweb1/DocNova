@@ -110,7 +110,7 @@ export function DocumentHubClient({
       </Link>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#0a0f1c] p-8 sm:p-12">
+      <div className="bg-surface relative overflow-hidden rounded-[32px] border border-white/10 p-8 sm:p-12">
         <div className="pointer-events-none absolute top-0 right-0 -mt-16 -mr-16 h-64 w-64 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06),transparent_70%)]" />
 
         <div className="relative z-10 flex flex-col justify-between gap-8 md:flex-row md:items-center">
@@ -132,7 +132,7 @@ export function DocumentHubClient({
             <Button
               onClick={handleCreate}
               disabled={isCreating}
-              className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-6 text-white shadow-[0_0_20px_-5px_rgba(6,182,212,0.4)] transition-all hover:scale-105 hover:opacity-90"
+              className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-6 text-white transition-all hover:scale-105 hover:opacity-90"
             >
               <PlusCircle className="mr-2 h-5 w-5" />
               {isCreating ? "Creating..." : `New ${config.name}`}
@@ -154,7 +154,7 @@ export function DocumentHubClient({
         </div>
 
         {recentDocuments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[24px] border border-white/5 bg-[#0a0f1c] p-16 text-center shadow-xl">
+          <div className="bg-surface flex flex-col items-center justify-center rounded-[24px] border border-white/5 p-16 text-center shadow-xl">
             <div
               className={`mb-6 flex h-20 w-20 items-center justify-center rounded-full ${config.bg}`}
             >
@@ -169,7 +169,7 @@ export function DocumentHubClient({
             <Button
               onClick={handleCreate}
               disabled={isCreating}
-              className="rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-8 py-6 text-white shadow-[0_0_20px_-5px_rgba(6,182,212,0.4)] transition-all hover:scale-105"
+              className="rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-8 py-6 text-white transition-all hover:scale-105"
             >
               <PlusCircle className="mr-2 h-5 w-5" /> Create First {config.name}
             </Button>
@@ -180,7 +180,7 @@ export function DocumentHubClient({
               <motion.div
                 key={doc.id}
                 whileHover={{ y: -4 }}
-                className="group relative flex flex-col justify-between rounded-[20px] border border-white/5 bg-[#0a0f1c] p-6 shadow-sm transition-all hover:border-white/10 hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
+                className="group bg-surface relative flex flex-col justify-between rounded-[20px] border border-white/5 p-6 shadow-sm transition-all hover:border-white/10 hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
               >
                 <Link href={`/dashboard/editor/${doc.id}`} className="absolute inset-0 z-10" />
 

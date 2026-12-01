@@ -76,7 +76,7 @@ export function AdminDashboardClient({
 
       {/* Hero Stats */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-blue-500/50 hover:shadow-[0_8px_30px_-12px_rgba(59,130,246,0.3)]">
+        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-blue-500/50 hover:shadow-xl">
           <div className="pointer-events-none absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.2),transparent_70%)] transition-transform group-hover:scale-110"></div>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-foreground-secondary text-sm font-bold">
@@ -93,7 +93,7 @@ export function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-emerald-500/50 hover:shadow-[0_8px_30px_-12px_rgba(16,185,129,0.3)]">
+        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-emerald-500/50 hover:shadow-xl">
           <div className="pointer-events-none absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.2),transparent_70%)] transition-transform group-hover:scale-110"></div>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-foreground-secondary text-sm font-bold">
@@ -114,7 +114,7 @@ export function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-amber-500/50 hover:shadow-[0_8px_30px_-12px_rgba(245,158,11,0.3)]">
+        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-amber-500/50 hover:shadow-xl">
           <div className="pointer-events-none absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.2),transparent_70%)] transition-transform group-hover:scale-110"></div>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-foreground-secondary text-sm font-bold">
@@ -136,7 +136,7 @@ export function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-purple-500/50 hover:shadow-[0_8px_30px_-12px_rgba(139,92,246,0.3)]">
+        <div className="bg-surface border-border group relative overflow-hidden rounded-2xl border p-6 shadow-sm transition-all hover:border-purple-500/50 hover:shadow-xl">
           <div className="pointer-events-none absolute top-0 right-0 -mt-4 -mr-4 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.2),transparent_70%)] transition-transform group-hover:scale-110"></div>
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-foreground-secondary text-sm font-bold">

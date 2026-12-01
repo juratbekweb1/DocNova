@@ -91,7 +91,7 @@ export function AuthModal({
           <button
             type="button"
             onClick={() => window.open("https://t.me/docnova_official_bot?start=login", "_blank")}
-            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#2AABEE] px-4 py-3.5 text-xs font-bold text-white shadow-lg shadow-[#2AABEE]/25 transition-all hover:-translate-y-0.5 hover:bg-[#229ED9] sm:text-sm"
+            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#2AABEE] px-4 py-3.5 text-xs font-bold text-white shadow-lg/25 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#229ED9] sm:text-sm"
           >
             <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 0C5.372 0 0 5.373 0 12s5.372 12 12 12 12-5.373 12-12S18.628 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.411-.168.56-.505 1.24-.857 1.24-.341 0-.749-.311-1.229-.624l-3.32-2.19c-.439-.289-.92-.686-.06-1.52.215-.208 2.05-1.92 2.148-2.079.13-.217-.035-.195-.198-.088l-3.155 2.12c-.442.296-.856.44-1.296.43-.44-.01-1.045-.178-1.554-.343-.51-.166-1.125-.333-1.125-.76 0-.256.248-.567.564-.812 2.657-1.446 5.86-3.23 7.822-4.148 2.457-1.147 3.322-1.326 3.79-1.326.467 0 .848.165.98.508.131.341.05.908-.148 1.48z" />

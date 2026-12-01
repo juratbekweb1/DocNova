@@ -32,7 +32,7 @@ export function DocumentEditorClient({ initialDocument }: { initialDocument: Ful
       />
 
       {/* Mobile Tabs */}
-      <div className="flex gap-2 border-b border-white/5 bg-[#0a0f1c] p-2 lg:hidden">
+      <div className="bg-surface flex gap-2 border-b border-white/5 p-2 lg:hidden">
         <button
           onClick={() => setMobileTab("edit")}
           className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${mobileTab === "edit" ? "bg-cyan-600 text-white" : "text-slate-400 hover:bg-slate-800"}`}
@@ -64,12 +64,12 @@ export function DocumentEditorClient({ initialDocument }: { initialDocument: Ful
           className={`relative min-w-0 flex-1 flex-col overflow-y-auto bg-[#060b14] ${mobileTab === "edit" ? "flex" : "hidden lg:flex"}`}
         >
           <div className="pointer-events-none absolute inset-0 bg-[url(/grid.svg)] opacity-[0.02]" />
-          <div className="no-scrollbar sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-white/10 bg-[#0a0f1c]/95 p-4 whitespace-nowrap md:hidden">
+          <div className="no-scrollbar bg-surface/95 sticky top-0 z-20 flex gap-2 overflow-x-auto border-b border-white/10 p-4 whitespace-nowrap md:hidden">
             {document.sections.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setActiveSectionId(s.id)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeSectionId === s.id ? "border border-cyan-500/30 bg-cyan-500/20 text-cyan-400 shadow-[0_0_15px_-3px_rgba(6,182,212,0.3)]" : "border border-white/5 bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-white"}`}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${activeSectionId === s.id ? "border border-cyan-500/30 bg-cyan-500/20 text-cyan-400" : "border border-white/5 bg-slate-800/50 text-slate-400 hover:bg-slate-800 hover:text-white"}`}
               >
                 {s.title || s.type}
               </button>
@@ -78,7 +78,7 @@ export function DocumentEditorClient({ initialDocument }: { initialDocument: Ful
 
           <div className="relative z-10 mx-auto my-4 w-full max-w-[850px] p-4 text-slate-200 sm:p-6 md:my-8 md:p-12">
             {activeSection ? (
-              <div className="rounded-3xl border border-white/10 bg-[#0a0f1c] p-5 shadow-[0_0_40px_-10px_rgba(0,0,0,0.5)] sm:p-8">
+              <div className="bg-surface rounded-3xl border border-white/10 p-5 sm:p-8">
                 <ActiveSectionEditor
                   section={activeSection}
                   onChange={(content) => updateSectionContent(activeSection.id, content)}

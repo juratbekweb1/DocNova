@@ -1,16 +1,31 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, X, Sparkles, Zap } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
 import Link from "next/link";
+import { motion } from "motion/react";
+import { ArrowRight, Check, Minus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
+import { NovaStar } from "@/components/ui/nova-star";
 
 type DbPlan = {
   slug: string;
   priceYearly: number;
   priceMonthly: number;
+};
+
+type Plan = {
+  name: string;
+  title: string;
+  price: string;
+  period: string;
+  billingDetails: string;
+  description: string;
+  features: { name: string; included: boolean }[];
+  cta: string;
+  ctaHref: string;
+  tone: "paper" | "ink" | "gilt";
+  label?: string;
 };
 
 export function PricingSection() {
@@ -53,13 +68,13 @@ export function PricingSection() {
     return price.toLocaleString();
   };
 
-  const plans = [
+  const plans: Plan[] = [
     {
       name: "FREE",
       title: t.freePlan || "Bepul",
       price: "0",
       period: "",
-      billingDetails: t.freePlanDesc || "Umrbod bepul",
+      billingDetails: "Umrbod bepul",
       description: t.freePlanDesc || "Asosiy imkoniyatlar bilan tanishish uchun.",
       features: [
         { name: "1-2 ta standart resume shablonlari", included: true },
@@ -71,12 +86,13 @@ export function PricingSection() {
       ],
       cta: t.startBuildingFree || "Boshlash",
       ctaHref: "/register",
+      tone: "paper",
     },
     {
       name: "PRO",
       title: t.proPlan || "Pro",
       price: formatPrice(getDbPrice("pro", isYearly), isYearly ? "374,000" : "39,000"),
-      period: isYearly ? "/ Yil" : "/ Oy",
+      period: isYearly ? "/ yil" : "/ oy",
       billingDetails: isYearly ? "Oyiga 31,100 so'm dan aylanadi" : "Har oy to'lanadi",
       description: t.proPlanDesc || "Karyerangizni yangi bosqichga ko'taring.",
       features: [
@@ -91,12 +107,14 @@ export function PricingSection() {
       ],
       cta: t.viewPlans || "Pro'ga o'tish",
       ctaHref: "/checkout?plan=pro",
+      tone: "ink",
+      label: "Tavsiya etiladi",
     },
     {
       name: "PREMIUM",
       title: t.premiumPlan || "Premium",
       price: formatPrice(getDbPrice("premium", isYearly), isYearly ? "662,000" : "69,000"),
-      period: isYearly ? "/ Yil" : "/ Oy",
+      period: isYearly ? "/ yil" : "/ oy",
       billingDetails: isYearly ? "Oyiga 55,100 so'm dan aylanadi" : "Har oy to'lanadi",
       description: t.premiumPlanDesc || "Cheksiz imkoniyatlar, barcha cheklovlardan ozod bo'ling.",
       features: [
@@ -111,227 +129,199 @@ export function PricingSection() {
       ],
       cta: t.viewPlans || "Premium olish",
       ctaHref: "/checkout?plan=premium",
+      tone: "gilt",
+      label: "To‘liq imkoniyat",
     },
   ];
 
   return (
-    <section id="pricing" className="mx-auto w-full max-w-7xl px-6 py-24 sm:px-8 lg:px-12">
-      <div className="border-border bg-background/80 relative overflow-hidden rounded-[2.5rem] border p-8 lg:p-14">
-        {/* Background decoration - GPU-friendly radial gradient (Desktop only) */}
-        <div className="pointer-events-none absolute top-0 right-0 z-0 hidden h-[480px] w-[480px] translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.18)_0%,rgba(14,165,233,0.05)_45%,transparent_70%)] md:block" />
+    <section
+      id="pricing"
+      className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32 lg:px-10"
+    >
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <p className="eyebrow flex items-center gap-3">
+            <span>04</span>
+            <span className="bg-border h-px w-8" aria-hidden="true" />
+            <span>{t.pricingTagline || "Oddiy va shaffof"}</span>
+          </p>
+          <h2 className="font-display text-display-md text-foreground mt-6 max-w-2xl text-balance">
+            {t.pricingTitle || "Tariflar"}
+          </h2>
+        </div>
 
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-primary text-sm font-semibold tracking-[0.24em] uppercase">
-              {t.pricingTagline || "Oddiy va shaffof"}
-            </p>
-            <h2 className="text-foreground mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
-              {t.pricingTitle || "Tariflar"}
-            </h2>
+        {/* Billing period */}
+        <div className="lg:col-span-5 lg:flex lg:justify-end">
+          <div
+            role="radiogroup"
+            aria-label="To‘lov davri"
+            className="bg-surface-elevated inline-flex items-center gap-1 rounded-full p-1"
+          >
+            {[
+              { yearly: false, label: "Oylik" },
+              { yearly: true, label: "Yillik" },
+            ].map((opt) => {
+              const active = isYearly === opt.yearly;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setIsYearly(opt.yearly)}
+                  className={cn(
+                    "relative flex items-center gap-2 rounded-full px-5 py-2 text-[13px] font-medium transition-colors",
+                    active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="shared-pricing-toggle"
+                      className="bg-surface absolute inset-0 rounded-full shadow-sm"
+                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    />
+                  )}
+                  <span className="relative">{opt.label}</span>
+                  {opt.yearly && (
+                    <span className="text-gilt-700 dark:text-gilt-300 relative font-mono text-[10px] tracking-[0.06em]">
+                      −20%
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
+      </div>
 
-        {/* Toggle Switch */}
-        <div className="bg-surface-elevated/70 border-border/60 relative z-10 mt-8 flex w-fit items-center rounded-full border p-1.5 shadow-inner">
-          <button
-            onClick={() => setIsYearly(false)}
-            className={cn(
-              "relative z-10 rounded-full px-8 py-2.5 text-sm font-semibold transition-colors",
-              !isYearly ? "text-foreground" : "text-foreground-secondary hover:text-foreground"
-            )}
-          >
-            {!isYearly && (
-              <motion.div
-                layoutId="shared-pricing-toggle"
-                className="bg-surface-elevated border-border absolute inset-0 -z-10 rounded-full border shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              />
-            )}
-            Oylik
-          </button>
-          <button
-            onClick={() => setIsYearly(true)}
-            className={cn(
-              "relative z-10 flex items-center gap-2 rounded-full px-8 py-2.5 text-sm font-semibold transition-colors",
-              isYearly ? "text-foreground" : "text-foreground-secondary hover:text-foreground"
-            )}
-          >
-            {isYearly && (
-              <motion.div
-                layoutId="shared-pricing-toggle"
-                className="bg-surface-elevated border-border absolute inset-0 -z-10 rounded-full border shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              />
-            )}
-            Yillik
-            <span className="rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-white shadow-sm">
-              20% chegirma
-            </span>
-          </button>
-        </div>
+      <div className="mt-14 grid items-stretch gap-4 lg:grid-cols-3 lg:gap-5">
+        {plans.map((plan) => {
+          const ink = plan.tone === "ink";
+          return (
+            <article
+              key={plan.name}
+              className={cn(
+                "relative flex flex-col overflow-hidden rounded-[1.5rem] p-7 sm:p-9",
+                ink
+                  ? "bg-ink text-ink-foreground shadow-xl lg:-my-4 lg:py-13 dark:ring-1 dark:ring-white/12"
+                  : "bg-surface ring-hairline shadow-sm ring-1"
+              )}
+            >
+              {ink && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-28 -right-28 h-64 w-64 rounded-full bg-[radial-gradient(circle,oklch(0.81_0.125_77/0.22),transparent_65%)]"
+                />
+              )}
 
-        <div className="relative z-10 mt-12 grid items-stretch gap-6 md:grid-cols-3">
-          {/* Free Plan */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="border-border/40 bg-surface/30 hover:border-border/80 relative flex flex-col overflow-hidden rounded-3xl border p-8 transition-all duration-300"
-          >
-            <h3 className="text-foreground text-2xl font-bold tracking-tight transition-colors">
-              {plans[0].title}
-            </h3>
-            <div className="mt-6 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-foreground text-5xl font-black tracking-tight">0</span>
-              <span className="text-foreground-secondary text-lg whitespace-nowrap">UZS</span>
-            </div>
-            <p className="text-foreground-secondary mt-4 text-sm leading-relaxed font-medium">
-              {plans[0].description}
-            </p>
-            <div className="mt-8 mb-8 flex-1">
-              <ul className="space-y-4">
-                {plans[0].features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    {feature.included ? (
-                      <div className="bg-primary/10 border-primary/20 mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border">
-                        <Check className="text-primary h-3 w-3" />
-                      </div>
-                    ) : (
-                      <div className="bg-surface-elevated border-border mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border">
-                        <X className="text-foreground-muted h-3 w-3" />
-                      </div>
+              <div className="flex items-center justify-between gap-3">
+                <h3
+                  className={cn(
+                    "font-display text-[1.875rem] leading-none",
+                    ink ? "text-ink-foreground" : "text-foreground"
+                  )}
+                >
+                  {plan.title}
+                </h3>
+                {plan.label && (
+                  <span
+                    className={cn(
+                      "flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase",
+                      ink ? "text-gilt-300" : "text-gilt-700 dark:text-gilt-300"
                     )}
-                    <span
-                      className={cn(
-                        "text-sm leading-tight",
-                        feature.included ? "text-foreground" : "text-foreground-muted"
-                      )}
-                    >
-                      {feature.name}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="mt-auto">
-              <a
-                href={plans[0].ctaHref}
-                className="border-border bg-surface-elevated text-foreground hover:bg-surface-elevated/80 block w-full rounded-xl border py-4 text-center text-sm font-bold shadow-sm transition-all duration-300"
+                  >
+                    <NovaStar className="h-2.5 w-2.5" />
+                    {plan.label}
+                  </span>
+                )}
+              </div>
+
+              <p
+                className={cn(
+                  "mt-3 text-sm leading-relaxed",
+                  ink ? "text-white/65" : "text-foreground-secondary"
+                )}
               >
-                {plans[0].cta}
-              </a>
-            </div>
-          </motion.div>
+                {plan.description}
+              </p>
 
-          {/* Pro Plan */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="bg-surface-elevated relative z-20 flex flex-col overflow-visible rounded-3xl border border-cyan-500/30 p-8 shadow-[0_0_25px_rgba(0,180,216,0.2)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(0,180,216,0.3)]"
-          >
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-1.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-lg sm:text-xs">
-                <Sparkles className="h-3 w-3" /> ★ MOST POPULAR
-              </span>
-            </div>
+              <div className="mt-8 flex flex-wrap items-baseline gap-x-2">
+                <span
+                  className={cn(
+                    "font-display text-[3.25rem] leading-none tracking-[-0.02em] tabular-nums",
+                    ink ? "text-ink-foreground" : "text-foreground"
+                  )}
+                >
+                  {plan.price}
+                </span>
+                <span
+                  className={cn(
+                    "text-sm whitespace-nowrap",
+                    ink ? "text-white/60" : "text-foreground-muted"
+                  )}
+                >
+                  so‘m {plan.period}
+                </span>
+              </div>
+              <p
+                className={cn(
+                  "mt-2 font-mono text-[11px] tracking-[0.04em]",
+                  ink ? "text-white/50" : "text-foreground-muted"
+                )}
+              >
+                {plan.billingDetails}
+              </p>
 
-            <h3 className="text-foreground mt-4 text-2xl font-bold tracking-tight">
-              {plans[1].title}
-            </h3>
-            <div className="mt-6 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-foreground text-5xl font-black tracking-tight">
-                {plans[1].price}
-              </span>
-              <span className="text-foreground-secondary text-lg whitespace-nowrap">
-                UZS {plans[1].period}
-              </span>
-            </div>
-            <p className="relative z-10 mt-2 text-sm font-medium text-cyan-400/80">
-              {plans[1].billingDetails}
-            </p>
-            <p className="text-foreground-secondary relative z-10 mt-4 text-sm leading-relaxed font-medium">
-              {plans[1].description}
-            </p>
-            <div className="mt-8 mb-8 flex-1">
-              <ul className="space-y-4">
-                {plans[1].features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    {feature.included ? (
-                      <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10">
-                        <Check className="h-3 w-3 text-cyan-400" />
-                      </div>
-                    ) : (
-                      <div className="bg-surface-elevated border-border mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border">
-                        <X className="text-foreground-muted h-3 w-3" />
-                      </div>
-                    )}
-                    <span
-                      className={cn(
-                        "text-sm leading-tight",
-                        feature.included ? "text-foreground" : "text-foreground-muted"
-                      )}
-                    >
-                      {feature.name}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="relative z-10 mt-auto">
               <Link
-                href={plans[1].ctaHref}
-                className="block w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-4 text-center text-sm font-bold text-white shadow-[0_4px_14px_0_rgba(0,180,216,0.39)] transition-all hover:-translate-y-0.5 hover:from-cyan-400 hover:to-blue-500 hover:shadow-[0_6px_20px_rgba(0,180,216,0.23)]"
+                href={plan.ctaHref}
+                className={cn(
+                  "group mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-sm font-medium transition-colors",
+                  ink
+                    ? "bg-ink-foreground text-ink hover:bg-white"
+                    : plan.tone === "gilt"
+                      ? "bg-foreground text-background hover:bg-foreground/90"
+                      : "bg-surface-elevated text-foreground hover:bg-surface-sunken"
+                )}
               >
-                {plans[1].cta}
+                {plan.cta}
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </Link>
-            </div>
-          </motion.div>
 
-          {/* Premium Plan */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="bg-surface relative z-10 flex flex-col overflow-visible rounded-3xl border border-purple-500/30 p-8 shadow-[0_0_25px_rgba(168,85,247,0.1)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(168,85,247,0.2)]"
-          >
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <span className="flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-gradient-to-r from-purple-500 to-indigo-500 px-4 py-1.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-lg sm:text-xs">
-                <Zap className="h-3 w-3" /> ⚡ PREMIUM +
-              </span>
-            </div>
-
-            <h3 className="text-foreground mt-4 text-2xl font-bold tracking-tight">
-              {plans[2].title}
-            </h3>
-            <div className="mt-6 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-foreground text-5xl font-black tracking-tight">
-                {plans[2].price}
-              </span>
-              <span className="text-foreground-secondary text-lg whitespace-nowrap">
-                UZS {plans[2].period}
-              </span>
-            </div>
-            <p className="relative z-10 mt-2 text-sm font-medium text-purple-400/80">
-              {plans[2].billingDetails}
-            </p>
-            <p className="text-foreground-secondary relative z-10 mt-4 text-sm leading-relaxed font-medium">
-              {plans[2].description}
-            </p>
-            <div className="mt-8 mb-8 flex-1">
-              <ul className="space-y-4">
-                {plans[2].features.map((feature, i) => (
-                  <li key={i} className="flex items-start gap-3">
+              <ul
+                className={cn(
+                  "mt-9 space-y-3.5 border-t pt-7",
+                  ink ? "border-white/12" : "border-hairline"
+                )}
+              >
+                {plan.features.map((feature) => (
+                  <li key={feature.name} className="flex items-start gap-3 text-sm leading-snug">
                     {feature.included ? (
-                      <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-purple-500/30 bg-purple-500/10">
-                        <Check className="h-3 w-3 text-purple-400" />
-                      </div>
+                      <Check
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          ink ? "text-gilt-300" : "text-foreground"
+                        )}
+                        strokeWidth={1.8}
+                      />
                     ) : (
-                      <div className="bg-surface-elevated border-border mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border">
-                        <X className="text-foreground-muted h-3 w-3" />
-                      </div>
+                      <Minus
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          ink ? "text-white/30" : "text-foreground-muted/60"
+                        )}
+                        strokeWidth={1.6}
+                      />
                     )}
                     <span
                       className={cn(
-                        "text-sm leading-tight",
-                        feature.included ? "text-foreground" : "text-foreground-muted"
+                        feature.included
+                          ? ink
+                            ? "text-white/85"
+                            : "text-foreground-secondary"
+                          : ink
+                            ? "text-white/35 line-through decoration-white/20"
+                            : "text-foreground-muted/70"
                       )}
                     >
                       {feature.name}
@@ -339,17 +329,9 @@ export function PricingSection() {
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="relative z-10 mt-auto">
-              <Link
-                href={plans[2].ctaHref}
-                className="block w-full rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 py-4 text-center text-sm font-bold text-white shadow-[0_4px_14px_0_rgba(168,85,247,0.39)] transition-all hover:-translate-y-0.5 hover:from-purple-400 hover:to-indigo-500 hover:shadow-[0_6px_20px_rgba(168,85,247,0.23)]"
-              >
-                {plans[2].cta}
-              </Link>
-            </div>
-          </motion.div>
-        </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

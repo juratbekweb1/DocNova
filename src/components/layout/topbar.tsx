@@ -49,7 +49,7 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         : t.sidebarDashboard || "Boshqaruv paneli";
 
   return (
-    <header className="border-border bg-surface/95 md:bg-surface/80 sticky top-0 z-40 flex h-14 items-center justify-between border-b px-4 shadow-sm md:px-6 md:backdrop-blur-md">
+    <header className="bg-background/95 md:bg-background/85 sticky top-0 z-40 flex h-16 items-center justify-between px-4 shadow-[inset_0_-1px_0_var(--hairline)] md:px-8 md:backdrop-blur-md">
       <div className="text-foreground-secondary flex items-center gap-3 text-sm">
         <button
           onClick={onOpenMobileMenu}
@@ -58,8 +58,8 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           <Menu className="h-5 w-5" />
         </button>
         <div className="hidden items-center gap-2 sm:flex">
-          <span className="text-foreground-secondary font-medium">DocNova</span>
-          <ChevronRight className="h-4 w-4" />
+          <span className="text-foreground-muted">DocNova</span>
+          <ChevronRight className="text-foreground-muted/60 h-3.5 w-3.5" />
           <span className="text-foreground font-medium">{pageTitle}</span>
         </div>
       </div>
@@ -70,14 +70,14 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
           <Input
             type="search"
             placeholder={t.topbarSearch || "Hujjatlarni qidirish..."}
-            className="bg-surface-elevated border-border text-foreground placeholder:text-foreground-muted focus-visible:bg-surface focus-visible:ring-primary/50 h-9 w-full rounded-full pl-9 text-sm transition-all focus-visible:ring-1"
+            className="bg-surface-elevated text-foreground placeholder:text-foreground-muted focus-visible:bg-surface focus-visible:ring-ring/25 h-9 w-full rounded-full border-transparent pl-9 text-sm shadow-none transition-all focus-visible:ring-4"
           />
         </div>
 
         {pathname.startsWith("/dashboard") && (
           <Link
             href="/dashboard/documents/new"
-            className="bg-primary hover:bg-primary/90 text-primary-foreground hidden items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium shadow-sm transition-all hover:scale-[1.02] hover:shadow-[0_0_15px_-3px_rgba(245,158,11,0.4)] active:scale-[0.98] sm:flex"
+            className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background hidden h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium shadow-sm transition-shadow hover:shadow-md sm:flex"
           >
             <PlusCircle className="h-4 w-4" />
             {t.topbarNewDoc || "Yangi hujjat"}
@@ -87,27 +87,27 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
         <ThemeToggle />
         <LanguageToggle />
 
-        <button className="relative rounded-full p-2 text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus:outline-none">
+        <button className="text-foreground-muted hover:bg-surface-elevated hover:text-foreground relative rounded-full p-2 transition-colors focus:outline-none">
           <Bell className="h-4 w-4" />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+          <span className="bg-gilt absolute top-2 right-2 h-1.5 w-1.5 rounded-full" />
         </button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 rounded-full p-0.5 transition-transform outline-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-cyan-500">
-              <Avatar className="h-8 w-8 border border-white/10 shadow-sm">
+            <button className="focus-visible:ring-ring flex items-center gap-2 rounded-full p-0.5 transition-transform outline-none hover:scale-105 focus-visible:ring-2">
+              <Avatar className="h-8 w-8 shadow-sm">
                 <AvatarImage
                   src={session?.user?.avatar || session?.user?.image || ""}
                   alt={session?.user?.name || ""}
                 />
-                <AvatarFallback className="bg-slate-800 text-xs text-slate-300">
+                <AvatarFallback className="bg-gilt text-ink text-xs font-semibold">
                   {session?.user?.name?.charAt(0)?.toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="bg-surface border-border text-foreground w-56"
+            className="bg-surface border-border text-foreground w-56 rounded-2xl shadow-lg"
             align="end"
             forceMount
           >

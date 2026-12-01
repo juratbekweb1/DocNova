@@ -29,7 +29,7 @@ export function HeroFuturisticVisual() {
       >
         {/* Banner element as CSS background-image (no <img>, no left button pills, responsive) */}
         <div
-          className="relative aspect-[535/320] w-full bg-[url('/images/hero-3d-docnova-bg.png')] [mask-image:radial-gradient(ellipse_at_center,black_84%,transparent_100%)] bg-contain bg-center bg-no-repeat drop-shadow-[0_20px_50px_rgba(14,165,233,0.22)]"
+          className="relative aspect-[535/320] w-full bg-[url('/images/hero-3d-docnova-bg.png')] [mask-image:radial-gradient(ellipse_at_center,black_84%,transparent_100%)] bg-contain bg-center bg-no-repeat drop-shadow-lg"
           role="img"
           aria-label="DocNova AI 3D Hujjat Generatori foni"
         >

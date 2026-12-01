@@ -88,7 +88,7 @@ export function AntiplagiatCertificateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/80 p-3 backdrop-blur-md sm:p-6">
-      <div className="relative flex max-h-[95vh] w-full max-w-4xl flex-col rounded-3xl border border-emerald-500/35 bg-[#0a1226] text-white shadow-2xl">
+      <div className="bg-surface relative flex max-h-[95vh] w-full max-w-4xl flex-col rounded-3xl border border-emerald-500/35 text-white shadow-2xl">
         {/* Top Control Bar */}
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">

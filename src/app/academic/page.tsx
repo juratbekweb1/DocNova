@@ -58,9 +58,9 @@ export default function AcademicHubPage() {
         topBeam: "via-sky-400",
         overlayGrad:
           "dark:from-sky-950/40 dark:via-transparent dark:to-blue-950/25 from-sky-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(14,165,233,0.35),0_0_30px_rgba(56,189,248,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-sky-500/40 bg-gradient-to-br from-sky-500/25 to-blue-600/15 text-sky-400 shadow-[0_0_25px_rgba(14,165,233,0.35)] group-hover:border-sky-300 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.6)]",
+          "border-sky-500/40 bg-gradient-to-br from-sky-500/25 to-blue-600/15 text-sky-400 group-hover:border-sky-300",
         titleHover: "group-hover:text-sky-400 dark:group-hover:text-sky-300",
         subColor: "text-sky-400 group-hover:text-sky-300 transition-colors",
         btnStyle:
@@ -89,9 +89,9 @@ export default function AcademicHubPage() {
         topBeam: "via-amber-400",
         overlayGrad:
           "dark:from-amber-950/40 dark:via-transparent dark:to-orange-950/25 from-amber-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(245,158,11,0.35),0_0_30px_rgba(251,191,36,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-orange-600/15 text-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.35)] group-hover:border-amber-300 group-hover:shadow-[0_0_35px_rgba(245,158,11,0.6)]",
+          "border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-orange-600/15 text-amber-400 group-hover:border-amber-300",
         titleHover: "group-hover:text-amber-400 dark:group-hover:text-amber-300",
         subColor: "text-amber-400/90 group-hover:text-amber-300 transition-colors",
         btnStyle:
@@ -120,9 +120,9 @@ export default function AcademicHubPage() {
         topBeam: "via-emerald-400",
         overlayGrad:
           "dark:from-emerald-950/40 dark:via-transparent dark:to-teal-950/25 from-emerald-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(16,185,129,0.35),0_0_30px_rgba(52,211,153,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-emerald-500/40 bg-gradient-to-br from-emerald-500/25 to-teal-600/15 text-emerald-400 shadow-[0_0_25px_rgba(16,185,129,0.35)] group-hover:border-emerald-300 group-hover:shadow-[0_0_35px_rgba(16,185,129,0.6)]",
+          "border-emerald-500/40 bg-gradient-to-br from-emerald-500/25 to-teal-600/15 text-emerald-400 group-hover:border-emerald-300",
         titleHover: "group-hover:text-emerald-400 dark:group-hover:text-emerald-300",
         subColor: "text-emerald-400/90 group-hover:text-emerald-300 transition-colors",
         btnStyle:
@@ -149,9 +149,9 @@ export default function AcademicHubPage() {
         topBeam: "via-cyan-400",
         overlayGrad:
           "dark:from-cyan-950/40 dark:via-transparent dark:to-sky-950/25 from-cyan-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(6,182,212,0.35),0_0_30px_rgba(56,189,248,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-cyan-500/40 bg-gradient-to-br from-cyan-500/25 to-sky-600/15 text-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.35)] group-hover:border-cyan-300 group-hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]",
+          "border-cyan-500/40 bg-gradient-to-br from-cyan-500/25 to-sky-600/15 text-cyan-400 group-hover:border-cyan-300",
         titleHover: "group-hover:text-cyan-400 dark:group-hover:text-cyan-300",
         subColor: "text-cyan-400/90 group-hover:text-cyan-300 transition-colors",
         btnStyle:
@@ -217,9 +217,9 @@ export default function AcademicHubPage() {
         topBeam: "via-orange-400",
         overlayGrad:
           "dark:from-orange-950/40 dark:via-transparent dark:to-amber-950/25 from-orange-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(249,115,22,0.35),0_0_30px_rgba(251,146,60,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-orange-500/40 bg-gradient-to-br from-orange-500/25 to-amber-600/15 text-orange-400 shadow-[0_0_25px_rgba(249,115,22,0.35)] group-hover:border-orange-300 group-hover:shadow-[0_0_35px_rgba(249,115,22,0.6)]",
+          "border-orange-500/40 bg-gradient-to-br from-orange-500/25 to-amber-600/15 text-orange-400 group-hover:border-orange-300",
         titleHover: "group-hover:text-orange-400 dark:group-hover:text-orange-300",
         subColor: "text-orange-400/90 group-hover:text-orange-300 transition-colors",
         btnStyle:
@@ -248,10 +248,9 @@ export default function AcademicHubPage() {
         topBeam: "via-indigo-400",
         overlayGrad:
           "dark:from-indigo-950/40 dark:via-transparent dark:to-blue-950/25 from-indigo-50/60 to-transparent",
-        cardGlow:
-          "hover:shadow-[0_25px_60px_rgba(99,102,241,0.35),0_0_30px_rgba(129,140,248,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-indigo-500/40 bg-gradient-to-br from-indigo-500/25 to-blue-600/15 text-indigo-400 shadow-[0_0_25px_rgba(99,102,241,0.35)] group-hover:border-indigo-300 group-hover:shadow-[0_0_35px_rgba(99,102,241,0.6)]",
+          "border-indigo-500/40 bg-gradient-to-br from-indigo-500/25 to-blue-600/15 text-indigo-400 group-hover:border-indigo-300",
         titleHover: "group-hover:text-indigo-400 dark:group-hover:text-indigo-300",
         subColor: "text-indigo-400/90 group-hover:text-indigo-300 transition-colors",
         btnStyle:
@@ -280,10 +279,9 @@ export default function AcademicHubPage() {
         topBeam: "via-purple-400",
         overlayGrad:
           "dark:from-purple-950/40 dark:via-transparent dark:to-fuchsia-950/25 from-purple-50/60 to-transparent",
-        cardGlow:
-          "hover:shadow-[0_25px_60px_rgba(168,85,247,0.35),0_0_30px_rgba(192,132,252,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-purple-500/40 bg-gradient-to-br from-purple-500/25 to-fuchsia-600/15 text-purple-400 shadow-[0_0_25px_rgba(168,85,247,0.35)] group-hover:border-purple-300 group-hover:shadow-[0_0_35px_rgba(168,85,247,0.6)]",
+          "border-purple-500/40 bg-gradient-to-br from-purple-500/25 to-fuchsia-600/15 text-purple-400 group-hover:border-purple-300",
         titleHover: "group-hover:text-purple-400 dark:group-hover:text-purple-300",
         subColor: "text-purple-400/90 group-hover:text-purple-300 transition-colors",
         btnStyle:
@@ -310,10 +308,9 @@ export default function AcademicHubPage() {
         topBeam: "via-fuchsia-400",
         overlayGrad:
           "dark:from-fuchsia-950/40 dark:via-transparent dark:to-purple-950/25 from-fuchsia-50/60 to-transparent",
-        cardGlow:
-          "hover:shadow-[0_25px_60px_rgba(217,70,239,0.35),0_0_30px_rgba(232,121,249,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-fuchsia-500/40 bg-gradient-to-br from-fuchsia-500/25 to-purple-600/15 text-fuchsia-400 shadow-[0_0_25px_rgba(217,70,239,0.35)] group-hover:border-fuchsia-300 group-hover:shadow-[0_0_35px_rgba(217,70,239,0.6)]",
+          "border-fuchsia-500/40 bg-gradient-to-br from-fuchsia-500/25 to-purple-600/15 text-fuchsia-400 group-hover:border-fuchsia-300",
         titleHover: "group-hover:text-fuchsia-400 dark:group-hover:text-fuchsia-300",
         subColor: "text-fuchsia-400/90 group-hover:text-fuchsia-300 transition-colors",
         btnStyle:
@@ -360,9 +357,9 @@ export default function AcademicHubPage() {
         topBeam: "via-cyan-400",
         overlayGrad:
           "dark:from-cyan-950/40 dark:via-transparent dark:to-blue-950/25 from-cyan-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(6,182,212,0.35),0_0_30px_rgba(56,189,248,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-cyan-500/40 bg-gradient-to-br from-cyan-500/25 to-sky-600/15 text-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.35)] group-hover:border-cyan-300 group-hover:shadow-[0_0_35px_rgba(6,182,212,0.6)]",
+          "border-cyan-500/40 bg-gradient-to-br from-cyan-500/25 to-sky-600/15 text-cyan-400 group-hover:border-cyan-300",
         titleHover: "group-hover:text-cyan-400 dark:group-hover:text-cyan-300",
         subColor: "text-cyan-400/90 group-hover:text-cyan-300 transition-colors",
         btnStyle:
@@ -389,9 +386,9 @@ export default function AcademicHubPage() {
         topBeam: "via-amber-400",
         overlayGrad:
           "dark:from-amber-950/40 dark:via-transparent dark:to-yellow-950/25 from-amber-50/60 to-transparent",
-        cardGlow: "hover:shadow-[0_25px_60px_rgba(245,158,11,0.35),0_0_30px_rgba(251,191,36,0.25)]",
+        cardGlow: "hover:shadow-xl",
         iconBox:
-          "border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-yellow-600/15 text-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.35)] group-hover:border-amber-300 group-hover:shadow-[0_0_35px_rgba(245,158,11,0.6)]",
+          "border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-yellow-600/15 text-amber-400 group-hover:border-amber-300",
         titleHover: "group-hover:text-amber-400 dark:group-hover:text-amber-300",
         subColor: "text-amber-400/90 group-hover:text-amber-300 transition-colors",
         btnStyle:
@@ -489,7 +486,7 @@ export default function AcademicHubPage() {
   ];
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#f8fafc] text-slate-900 selection:bg-cyan-500/30 selection:text-white dark:bg-[#020817] dark:text-white">
+    <div className="dark:bg-background relative min-h-screen w-full overflow-x-clip bg-[#f8fafc] text-slate-900 selection:bg-cyan-500/30 selection:text-white dark:text-white">
       {/* 1. 3D Kosmik & Arxitekturaviy Fon (Nova Flare & Perspective Rings) */}
       <AcademicBackground3D />
 
@@ -505,13 +502,13 @@ export default function AcademicHubPage() {
           {/* Outer Multi-Border Glow Frame */}
           <div className="relative overflow-hidden rounded-[32px] border-0 bg-gradient-to-b from-white via-slate-50/95 to-slate-100/90 p-1 shadow-2xl backdrop-blur-2xl transition-all duration-300 dark:bg-[radial-gradient(ellipse_100%_80%_at_50%_-15%,#0f2248_0%,#08122c_45%,#030716_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_25px_70px_rgba(0,0,0,0.85)]">
             {/* Top Scanning Laser Specular Line */}
-            <div className="pointer-events-none absolute inset-x-8 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_20px_rgba(6,182,212,0.9)]" />
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-[2.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
 
             {/* Inner Content Container */}
             <div className="relative z-10 px-6 py-10 sm:px-10 sm:py-14 md:py-16">
               <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
                 {/* Holographic Glowing Pill Badge */}
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 py-1.5 text-xs font-bold text-sky-700 shadow-[0_0_20px_rgba(6,182,212,0.2)] backdrop-blur-md dark:border-cyan-400/45 dark:bg-sky-950/70 dark:text-cyan-300">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 py-1.5 text-xs font-bold text-sky-700 backdrop-blur-md dark:border-cyan-400/45 dark:bg-sky-950/70 dark:text-cyan-300">
                   <Sparkles className="h-3.5 w-3.5 animate-pulse text-cyan-400" />
                   <span className="tracking-wide">DocNova Talabalar Portali 2026</span>
                   <span className="h-1.5 w-1.5 rounded-full bg-cyan-400/60" />
@@ -525,9 +522,9 @@ export default function AcademicHubPage() {
                 </div>
 
                 {/* Main 3D Title with Iridescent Glow */}
-                <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+                <h1 className="font-display text-display-lg text-foreground text-balance">
                   Talabalar va Ilmiy Izlanuvchilar{" "}
-                  <span className="relative inline-block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent drop-shadow-[0_0_35px_rgba(56,189,248,0.5)]">
+                  <span className="text-foreground-secondary relative inline-block italic">
                     Markazi
                   </span>
                 </h1>
@@ -542,8 +539,8 @@ export default function AcademicHubPage() {
                 {/* 3 Distinct 3D Interactive Feature Pedestals */}
                 <div className="grid w-full grid-cols-1 gap-3.5 pt-2 sm:grid-cols-3 sm:gap-4">
                   {/* Feature 1: OTM */}
-                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-emerald-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-500/15 hover:shadow-[0_10px_25px_rgba(16,185,129,0.2)] dark:bg-emerald-950/30">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-transform group-hover/pill:scale-110">
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-emerald-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-500/15 hover:shadow-xl dark:bg-emerald-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/20 text-emerald-400 transition-transform group-hover/pill:scale-110">
                       <CheckCircle2 className="h-5 w-5" />
                     </div>
                     <div>
@@ -557,8 +554,8 @@ export default function AcademicHubPage() {
                   </div>
 
                   {/* Feature 2: Word & PDF */}
-                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-sky-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-sky-500/15 hover:shadow-[0_10px_25px_rgba(14,165,233,0.2)] dark:bg-sky-950/30">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/20 text-sky-400 shadow-[0_0_15px_rgba(14,165,233,0.3)] transition-transform group-hover/pill:scale-110">
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-sky-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-sky-500/15 hover:shadow-xl dark:bg-sky-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-500/20 text-sky-400 transition-transform group-hover/pill:scale-110">
                       <FileCheck2 className="h-5 w-5" />
                     </div>
                     <div>
@@ -572,8 +569,8 @@ export default function AcademicHubPage() {
                   </div>
 
                   {/* Feature 3: Tezkor AI */}
-                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-amber-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-amber-500/15 hover:shadow-[0_10px_25px_rgba(245,158,11,0.2)] dark:bg-amber-950/30">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/20 text-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-transform group-hover/pill:scale-110">
+                  <div className="group/pill flex items-center gap-3.5 rounded-2xl border-0 bg-amber-500/10 p-3.5 text-left shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-amber-500/15 hover:shadow-xl dark:bg-amber-950/30">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/20 text-amber-400 transition-transform group-hover/pill:scale-110">
                       <Clock className="h-5 w-5" />
                     </div>
                     <div>
@@ -620,7 +617,7 @@ export default function AcademicHubPage() {
         {/* 3. Main Modules Grid */}
         <section className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           {/* 3D TOKEN BALANCE & SOTIB OLISH MODULI */}
-          <div className="relative mb-8 overflow-hidden rounded-2xl border-0 bg-gradient-to-r from-amber-500/10 via-sky-500/10 to-indigo-500/10 p-5 shadow-lg backdrop-blur-xl dark:from-[#1c1400]/80 dark:via-[#091533]/85 dark:to-[#050f24]/90 dark:shadow-[0_10px_30px_rgba(245,158,11,0.15)]">
+          <div className="relative mb-8 overflow-hidden rounded-2xl border-0 bg-gradient-to-r from-amber-500/10 via-sky-500/10 to-indigo-500/10 p-5 shadow-lg backdrop-blur-xl dark:from-[#1c1400]/80 dark:via-[#091533]/85 dark:to-[#050f24]/90 dark:shadow-lg">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
             <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
               <div className="flex items-center gap-3.5">
@@ -664,7 +661,7 @@ export default function AcademicHubPage() {
           </div>
 
           {/* TOP HEADER: "Talabalar uchun asosiy bo'limlar" */}
-          <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border-0 bg-white/80 p-5 shadow-lg backdrop-blur-xl sm:flex-row sm:items-center dark:bg-[#070e24]/85">
+          <div className="dark:bg-surface/85 mb-8 flex flex-col justify-between gap-4 rounded-2xl border-0 bg-white/80 p-5 shadow-lg backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="flex items-start gap-3 sm:items-center">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/10 text-sky-400 shadow-sm">
                 <Layers className="h-5 w-5" />
@@ -698,7 +695,7 @@ export default function AcademicHubPage() {
                 return (
                   <div key={module.id} className="group relative col-span-full flex">
                     <div
-                      className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-8 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
+                      className={`dark:from-surface/95 dark:via-surface/98 dark:to-background relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.01] sm:p-8 dark:bg-gradient-to-b dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
                     >
                       {/* Ambient 3D Neon Orbs & Top Light Beam */}
                       <div
@@ -708,7 +705,7 @@ export default function AcademicHubPage() {
                         className={`pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] ${module.theme.glowSecondary} opacity-15 transition-all duration-500 group-hover:scale-115 group-hover:opacity-80`}
                       />
                       <div
-                        className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent ${module.theme.topBeam} to-transparent opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_15px_rgba(249,115,22,0.9)]`}
+                        className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent ${module.theme.topBeam} to-transparent opacity-0 transition-all duration-300 group-hover:opacity-100`}
                       />
                       <div
                         className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${module.theme.overlayGrad} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
@@ -759,7 +756,7 @@ export default function AcademicHubPage() {
                               return (
                                 <div
                                   key={feat.title}
-                                  className="rounded-xl border-0 bg-slate-50/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-orange-500/10 hover:shadow-md dark:bg-[#0a1226]/80 dark:hover:bg-[#0e1738]"
+                                  className="dark:bg-surface/80 rounded-xl border-0 bg-slate-50/80 p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-orange-500/10 hover:shadow-md dark:hover:bg-[#0e1738]"
                                 >
                                   <div
                                     className={`flex items-center gap-1.5 text-xs font-bold ${feat.color}`}
@@ -815,7 +812,7 @@ export default function AcademicHubPage() {
               return (
                 <div key={module.id} className={`group relative flex ${module.gridSpan}`}>
                   <div
-                    className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
+                    className={`dark:from-surface/95 dark:via-surface/98 dark:to-background relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[26px] border-0 bg-white p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.015] sm:p-7 dark:bg-gradient-to-b dark:shadow-[0_15px_35px_rgba(0,0,0,0.5)] ${module.theme.cardGlow}`}
                   >
                     {/* Ambient 3D Neon Orbs & Top Light Beam */}
                     <div
@@ -825,7 +822,7 @@ export default function AcademicHubPage() {
                       className={`pointer-events-none absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] ${module.theme.glowSecondary} opacity-15 transition-all duration-500 group-hover:scale-115 group-hover:opacity-80`}
                     />
                     <div
-                      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent ${module.theme.topBeam} to-transparent opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_15px_rgba(56,189,248,0.9)]`}
+                      className={`pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent ${module.theme.topBeam} to-transparent opacity-0 transition-all duration-300 group-hover:opacity-100`}
                     />
                     <div
                       className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${module.theme.overlayGrad} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
@@ -917,7 +914,7 @@ export default function AcademicHubPage() {
               <div className="h-px w-full bg-gradient-to-r from-transparent via-sky-500/30 to-transparent" />
             </div>
             <div className="relative flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-sky-500 uppercase shadow-md dark:border-sky-500/35 dark:bg-[#070e24] dark:text-cyan-400">
+              <span className="dark:bg-surface inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-white px-4 py-1.5 text-xs font-bold tracking-wider text-sky-500 uppercase shadow-md dark:border-sky-500/35 dark:text-cyan-400">
                 <Wrench className="h-3.5 w-3.5" />
                 <span>Yordamchi Mikro-xizmatlar</span>
               </span>
@@ -951,7 +948,7 @@ export default function AcademicHubPage() {
                   <Link
                     key={tool.id}
                     href={tool.href}
-                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-0 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg dark:bg-gradient-to-b dark:from-[#0a142f]/95 dark:via-[#060c1e]/98 dark:to-[#020612] dark:shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
+                    className="group dark:from-surface/95 dark:via-surface/98 dark:to-background relative flex flex-col justify-between overflow-hidden rounded-2xl border-0 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg dark:bg-gradient-to-b dark:shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
                   >
                     <div>
                       <div className="mb-3 flex items-center justify-between">
@@ -988,7 +985,7 @@ export default function AcademicHubPage() {
           </div>
 
           {/* 6. Academic Standard Banner (MOVSO RUz) */}
-          <div className="relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-3xl border-0 bg-white/90 p-8 shadow-2xl backdrop-blur-xl sm:p-10 md:flex-row dark:bg-gradient-to-r dark:from-[#0a1636]/95 dark:via-[#070e24]/98 dark:to-[#04091a] dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+          <div className="dark:via-surface/98 dark:to-background relative flex flex-col items-center justify-between gap-6 overflow-hidden rounded-3xl border-0 bg-white/90 p-8 shadow-2xl backdrop-blur-xl sm:p-10 md:flex-row dark:bg-gradient-to-r dark:from-[#0a1636]/95 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
             {/* Top light beam */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-80" />
             <div className="pointer-events-none absolute -top-20 -left-20 hidden h-56 w-56 rounded-full bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.25)_0%,transparent_70%)] md:block" />

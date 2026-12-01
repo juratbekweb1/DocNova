@@ -20,12 +20,13 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
   return (
     <AuthCard>
       <div className="flex flex-col items-center justify-center pb-6 text-center">
-        <div className="bg-primary/10 relative mb-6 flex h-20 w-20 items-center justify-center rounded-2xl">
-          <Smartphone className="text-primary h-10 w-10" />
-          <div className="absolute -top-1 -right-1 h-3 w-3 animate-pulse rounded-full bg-blue-400" />
-          <div className="absolute -bottom-1 -left-1 h-2 w-2 rounded-full bg-yellow-400" />
+        <div className="bg-ink text-ink-foreground dark:bg-foreground dark:text-background relative mb-6 flex h-14 w-14 items-center justify-center rounded-2xl shadow-md">
+          <Smartphone className="h-6 w-6" strokeWidth={1.5} />
+          <span className="bg-gilt absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full" />
         </div>
-        <h2 className="text-foreground text-2xl font-bold">Войти в свой аккаунт</h2>
+        <h2 className="font-display text-foreground text-[2rem] leading-tight">
+          Войти в свой аккаунт
+        </h2>
         <p className="text-foreground-secondary mt-2 text-sm">
           Через Telegram — SMS не нужен, 30 секунд.
         </p>
@@ -34,10 +35,10 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
       {/* Notice for iPhone in-app browsers */}
       <InAppBrowserNotice />
 
-      <div className="bg-surface border-border mb-6 rounded-2xl border p-5 shadow-sm">
+      <div className="bg-surface-elevated mb-6 rounded-2xl p-5">
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="bg-primary text-primary-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+            <div className="bg-surface text-foreground ring-hairline flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] shadow-xs ring-1">
               1
             </div>
             <p className="text-foreground text-sm font-medium">
@@ -48,7 +49,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="bg-primary text-primary-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+            <div className="bg-surface text-foreground ring-hairline flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] shadow-xs ring-1">
               2
             </div>
             <p className="text-foreground text-sm font-medium">
@@ -56,7 +57,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
             </p>
           </div>
           <div className="flex items-start gap-3">
-            <div className="bg-primary text-primary-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+            <div className="bg-surface text-foreground ring-hairline flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] shadow-xs ring-1">
               3
             </div>
             <p className="text-foreground text-sm font-medium">
@@ -70,7 +71,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
         <button
           type="button"
           onClick={() => window.open("https://t.me/docnova_official_bot?start=login", "_blank")}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2AABEE] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#2AABEE]/20 transition-all hover:-translate-y-0.5 hover:bg-[#229ED9]"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2AABEE] px-4 text-sm font-medium text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#229ED9] hover:shadow-md"
         >
           <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 0C5.372 0 0 5.373 0 12s5.372 12 12 12 12-5.373 12-12S18.628 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.411-.168.56-.505 1.24-.857 1.24-.341 0-.749-.311-1.229-.624l-3.32-2.19c-.439-.289-.92-.686-.06-1.52.215-.208 2.05-1.92 2.148-2.079.13-.217-.035-.195-.198-.088l-3.155 2.12c-.442.296-.856.44-1.296.43-.44-.01-1.045-.178-1.554-.343-.51-.166-1.125-.333-1.125-.76 0-.256.248-.567.564-.812 2.657-1.446 5.86-3.23 7.822-4.148 2.457-1.147 3.322-1.326 3.79-1.326.467 0 .848.165.98.508.131.341.05.908-.148 1.48z" />
@@ -80,7 +81,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
 
         <div className="relative py-2">
           <div className="absolute inset-0 flex items-center">
-            <div className="border-border w-full border-t" />
+            <div className="border-hairline w-full border-t" />
           </div>
           <div className="text-foreground-secondary relative flex justify-center text-xs">
             <span className="bg-surface px-2">или</span>
@@ -90,7 +91,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
         <button
           type="button"
           onClick={() => onOAuthProviderClick && onOAuthProviderClick("google")}
-          className="border-border bg-surface text-foreground hover:bg-surface-elevated hover:border-foreground/20 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3.5 text-sm font-semibold transition-all hover:-translate-y-0.5"
+          className="bg-surface text-foreground hover:bg-surface-elevated ring-border flex h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium shadow-xs ring-1 transition-colors"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24">
             <path

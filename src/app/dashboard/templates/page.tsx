@@ -167,7 +167,7 @@ export default async function TemplatesPage() {
         {templates.map((template, i) => (
           <Card
             key={i}
-            className="group border-border bg-surface/40 hover:border-primary/40 relative flex flex-col overflow-hidden rounded-[24px] border shadow-lg backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(56,189,248,0.15)]"
+            className="group border-border bg-surface/40 hover:border-primary/40 relative flex flex-col overflow-hidden rounded-[24px] border shadow-lg backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
           >
             <div className="from-primary/0 to-accent/0 group-hover:from-primary/10 group-hover:to-accent/5 pointer-events-none absolute inset-0 bg-gradient-to-br via-transparent transition-colors duration-500" />
 
@@ -175,7 +175,7 @@ export default async function TemplatesPage() {
               <div className="pointer-events-none absolute inset-0 bg-[url(/grid.svg)] opacity-[0.03]" />
 
               {/* Refined document preview */}
-              <div className="flex h-[95%] w-[85%] flex-col overflow-hidden rounded-xl border border-slate-200/50 bg-[#FDFDFD] shadow-[0_0_40px_-10px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:scale-[1.03]">
+              <div className="flex h-[95%] w-[85%] flex-col overflow-hidden rounded-xl border border-slate-200/50 bg-[#FDFDFD] transition-transform duration-700 group-hover:scale-[1.03]">
                 {template.category === "Creative" ? (
                   <div className="flex h-full">
                     <div className="h-full w-1/3 border-r border-slate-100 bg-slate-50 p-2">
@@ -238,7 +238,7 @@ export default async function TemplatesPage() {
               </div>
 
               <div className="bg-background/80 absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 opacity-0 backdrop-blur-[4px] transition-all duration-300 group-hover:opacity-100">
-                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-8 py-6 font-bold shadow-[0_0_30px_-5px_rgba(56,189,248,0.4)] transition-transform hover:scale-105">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-8 py-6 font-bold transition-transform hover:scale-105">
                   Use Template
                 </Button>
                 <Button

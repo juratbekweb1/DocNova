@@ -317,7 +317,7 @@ export default function ToolsHubPage() {
         <div className="bg-primary/10 pointer-events-none absolute top-0 left-1/2 hidden h-[400px] w-[800px] -translate-x-1/2 rounded-full blur-[120px] md:block" />
 
         <div className="relative mx-auto flex max-w-5xl flex-col items-center px-6 py-20 text-center">
-          <h1 className="text-foreground mb-4 text-4xl font-extrabold tracking-tight md:text-5xl">
+          <h1 className="font-display text-display-lg text-foreground mb-4">
             {t.everythingYouNeed || "Everything you need to"}{" "}
             <span className="text-primary">
               {t.everythingYouNeedHighlight || "get things done."}
@@ -438,7 +438,7 @@ export default function ToolsHubPage() {
                 <a
                   key={idx}
                   href={`#category-${idx}`}
-                  className="group bg-surface border-border hover:border-primary/50 relative overflow-hidden rounded-2xl border p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_30px_-12px_rgba(56,189,248,0.25)]"
+                  className="group bg-surface border-border hover:border-primary/50 relative overflow-hidden rounded-2xl border p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="from-primary/5 absolute inset-0 bg-gradient-to-b to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   <h3 className="text-foreground group-hover:text-primary text-lg font-bold transition-colors">

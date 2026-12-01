@@ -10,7 +10,7 @@ export function HeroFeaturesBar() {
       description: "Bir necha soniyada natija",
       icon: Zap,
       gradient: "from-cyan-400 to-blue-500",
-      glow: "group-hover:shadow-[0_10px_30px_rgba(6,182,212,0.4)]",
+      glow: "group-hover:shadow-xl",
       iconColor: "text-cyan-400",
     },
     {
@@ -18,7 +18,7 @@ export function HeroFeaturesBar() {
       description: "Sizning ma'lumotlaringiz himoyada",
       icon: ShieldCheck,
       gradient: "from-emerald-400 to-teal-500",
-      glow: "group-hover:shadow-[0_10px_30px_rgba(16,185,129,0.4)]",
+      glow: "group-hover:shadow-xl",
       iconColor: "text-emerald-400",
     },
     {
@@ -26,7 +26,7 @@ export function HeroFeaturesBar() {
       description: "Eng yuqori OTM standartlari",
       icon: Gem,
       gradient: "from-blue-400 to-indigo-500",
-      glow: "group-hover:shadow-[0_10px_30px_rgba(59,130,246,0.4)]",
+      glow: "group-hover:shadow-xl",
       iconColor: "text-blue-400",
     },
     {
@@ -34,7 +34,7 @@ export function HeroFeaturesBar() {
       description: "Kompyuter va mobil uchun",
       icon: Laptop,
       gradient: "from-purple-400 to-fuchsia-500",
-      glow: "group-hover:shadow-[0_10px_30px_rgba(168,85,247,0.4)]",
+      glow: "group-hover:shadow-xl",
       iconColor: "text-purple-400",
     },
     {
@@ -42,14 +42,14 @@ export function HeroFeaturesBar() {
       description: "Har doim yoningizda",
       icon: Headphones,
       gradient: "from-amber-400 to-orange-500",
-      glow: "group-hover:shadow-[0_10px_30px_rgba(245,158,11,0.4)]",
+      glow: "group-hover:shadow-xl",
       iconColor: "text-amber-400",
     },
   ];
 
   return (
     <section className="relative mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-[30px] border-0 bg-white/95 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 sm:p-8 dark:bg-[#070e24]/95 dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)]">
+      <div className="dark:bg-surface/95 relative overflow-hidden rounded-[30px] border-0 bg-white/95 p-6 shadow-xl backdrop-blur-xl transition-all duration-300 sm:p-8 dark:shadow-[0_20px_45px_rgba(0,0,0,0.6)]">
         {/* Interior ambient neon reflection & specular beam */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-sky-500/5 to-indigo-500/5 dark:from-cyan-500/10 dark:via-sky-500/5 dark:to-blue-500/10" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
