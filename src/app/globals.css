@@ -467,6 +467,200 @@
   }
 }
 
+/* =============================================================================
+   3D colour cards (TiltCard). Each card carries its own hue in --card-h.
+   Layers: corner aurora (background), orbiting coloured edge (::before),
+   cursor spotlight (::after). Pseudo layers sit at z-index -1 inside the
+   card's own stacking context, so content always stays on top.
+   ============================================================================= */
+@property --nova-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes nova-orbit {
+  to {
+    --nova-angle: 360deg;
+  }
+}
+
+@keyframes nova-drift {
+  0%,
+  100% {
+    background-position:
+      100% 0%,
+      0% 100%,
+      0 0;
+  }
+  50% {
+    background-position:
+      80% 20%,
+      15% 85%,
+      0 0;
+  }
+}
+
+.nova-card {
+  --card-h: 268;
+  isolation: isolate;
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(circle at 100% 0%, oklch(0.7 0.16 var(--card-h) / 0.16), transparent 55%),
+    radial-gradient(
+      circle at 0% 100%,
+      oklch(0.72 0.14 calc(var(--card-h) + 40) / 0.08),
+      transparent 50%
+    ),
+    linear-gradient(var(--surface), var(--surface));
+  background-size:
+    160% 160%,
+    160% 160%,
+    100% 100%;
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 1px var(--hairline);
+  transition: box-shadow var(--duration-slow) var(--ease-out-quart);
+  animation: nova-drift 14s var(--ease-in-out-soft) infinite;
+  will-change: transform;
+}
+
+.dark .nova-card {
+  background-image:
+    radial-gradient(circle at 100% 0%, oklch(0.62 0.17 var(--card-h) / 0.24), transparent 55%),
+    radial-gradient(
+      circle at 0% 100%,
+      oklch(0.6 0.15 calc(var(--card-h) + 40) / 0.12),
+      transparent 50%
+    ),
+    linear-gradient(var(--surface), var(--surface));
+}
+
+.nova-card:hover {
+  box-shadow:
+    0 30px 60px -24px oklch(0.55 0.18 var(--card-h) / 0.45),
+    0 12px 24px -12px oklch(0.2 0.03 270 / 0.25),
+    inset 0 0 0 1px var(--hairline);
+}
+
+/* Orbiting coloured edge */
+.nova-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--nova-angle),
+    transparent 0deg,
+    oklch(0.72 0.17 var(--card-h)) 70deg,
+    oklch(0.86 0.12 77) 110deg,
+    oklch(0.68 0.17 calc(var(--card-h) + 50)) 150deg,
+    transparent 210deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.35;
+  animation: nova-orbit 7s linear infinite;
+  transition: opacity var(--duration-slow) var(--ease-out-quart);
+  pointer-events: none;
+}
+
+.nova-card:hover::before {
+  opacity: 1;
+  animation-duration: 3.5s;
+}
+
+/* Cursor spotlight */
+.nova-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    oklch(0.72 0.16 var(--card-h) / 0.18),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out-quart);
+  pointer-events: none;
+}
+
+.nova-card:hover::after {
+  opacity: 1;
+}
+
+/* Gem-like icon tile in the card's hue */
+.nova-card-icon {
+  background: linear-gradient(
+    145deg,
+    oklch(0.76 0.14 var(--card-h)) 0%,
+    oklch(0.56 0.19 calc(var(--card-h) + 22)) 55%,
+    oklch(0.42 0.16 calc(var(--card-h) + 40)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.35),
+    inset 0 -6px 12px oklch(0 0 0 / 0.18),
+    0 10px 24px -8px oklch(0.55 0.18 var(--card-h) / 0.65);
+  transition: transform var(--duration-slow) var(--ease-out-expo);
+}
+
+.nova-card-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, oklch(1 0 0 / 0.45) 48%, transparent 62%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  transition: background-position 0.9s var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.nova-card:hover .nova-card-icon {
+  transform: translateY(-3px) rotate(-6deg) scale(1.06);
+}
+
+.nova-card:hover .nova-card-icon::after {
+  background-position: -40% 0;
+}
+
+/* Background aurora (behind everything, desktop only via markup) */
+@keyframes aurora-a {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 5%, 0) rotate(18deg) scale(1.12);
+  }
+}
+
+@keyframes aurora-b {
+  0%,
+  100% {
+    transform: translate3d(5%, 3%, 0) rotate(0deg) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-7%, -6%, 0) rotate(-22deg) scale(0.95);
+  }
+}
+
+.aurora-a {
+  animation: aurora-a 26s var(--ease-in-out-soft) infinite;
+}
+
+.aurora-b {
+  animation: aurora-b 32s var(--ease-in-out-soft) infinite;
+}
+
 @keyframes nova-breathe {
   0%,
   100% {
@@ -803,8 +997,16 @@ section {
   .animate-ping,
   .animate-float,
   .animate-nova-spin,
-  .animate-nova-breathe {
+  .animate-nova-breathe,
+  .nova-card,
+  .aurora-a,
+  .aurora-b {
     animation: none !important;
+  }
+
+  /* Keep the orbiting edge on phones, just slower (cheap: one conic layer) */
+  .nova-card::before {
+    animation-duration: 12s;
   }
 }
 

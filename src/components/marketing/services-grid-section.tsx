@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NovaStar } from "@/components/ui/nova-star";
+import { TiltCard, TiltIcon } from "@/components/ui/tilt-card";
 
 type Tab = "students" | "services";
 
@@ -46,6 +47,8 @@ type StudentModule = {
   cta: string;
   imageHref?: string;
   icon: React.ElementType;
+  /** OKLCH hue of this card's colour */
+  hue: number;
   featured?: boolean;
   points?: string[];
 };
@@ -59,6 +62,7 @@ const studentModules: StudentModule[] = [
     meta: "15 · 19 · 25 · 30 bet — Word va PDF",
     badge: "Eng ko‘p tanlanadi",
     href: "/academic/coursework",
+    hue: 268,
     cta: "Kurs ishini boshlash",
     imageHref: "/academic/coursework?mode=image",
     icon: GraduationCap,
@@ -73,6 +77,7 @@ const studentModules: StudentModule[] = [
     meta: "40–80 bet — ilmiy yangilik va reja",
     badge: "Ilmiy daraja",
     href: "/academic/diplom-bmi",
+    hue: 72,
     cta: "BMI tuzish",
     imageHref: "/academic/diplom-bmi?mode=image",
     icon: Award,
@@ -84,6 +89,7 @@ const studentModules: StudentModule[] = [
       "Fan bo‘yicha mustaqil topshiriq, referat va ilmiy tezislar — taxminan ikki daqiqada.",
     meta: "3–15 bet — Word (.doc)",
     href: "/academic/referat",
+    hue: 160,
     cta: "Referat tayyorlash",
     imageHref: "/academic/referat?mode=image",
     icon: FileText,
@@ -95,6 +101,7 @@ const studentModules: StudentModule[] = [
       "Statistika, ekonometrika va aniq fanlardan bosqichma-bosqich yechim, jadval, diagramma va Excel formulalari.",
     meta: "1–4 masala — jadval, grafik, Excel",
     href: "/academic/amaliy-ish",
+    hue: 225,
     cta: "Amaliy ish tayyorlash",
     imageHref: "/academic/amaliy-ish?mode=image",
     icon: Calculator,
@@ -106,6 +113,7 @@ const studentModules: StudentModule[] = [
       "Himoya uchun slaydlar: har bir slaydga tezislar va komissiya oldida so‘zlash uchun ma’ruzachi matni.",
     meta: "8–100 slayd — PPTX va PDF",
     href: "/academic/presentation",
+    hue: 32,
     cta: "Slaydlar yaratish",
     imageHref: "/academic/presentation?mode=image",
     icon: Presentation,
@@ -117,6 +125,7 @@ const studentModules: StudentModule[] = [
       "Bilet savollariga yechimlar, variantli testlar va tushuntirishlar bilan sessiyaga tayyorlaning.",
     meta: "Biletlar · testlar · konspekt",
     href: "/academic/exam-prep",
+    hue: 310,
     cta: "Tayyorlanishni boshlash",
     imageHref: "/academic/exam-prep?mode=image",
     icon: CheckSquare,
@@ -128,6 +137,7 @@ const studentModules: StudentModule[] = [
       "Ingliz, rus yoki turk tilida test topshiring va AI orqali Band / CEFR darajangiz hisobotini oling.",
     meta: "IELTS · TRKI · TÖMER",
     href: "/academic/mock-test",
+    hue: 195,
     cta: "Tilni tanlash",
     icon: Globe2,
   },
@@ -139,6 +149,7 @@ const coreServices = [
     description: "Zamonaviy shablonlar, qulay muharrir va bir bosishda PDF yoki Word eksport.",
     meta: "20+ dizayn",
     href: "/cv-builder",
+    hue: 268,
     icon: LayoutTemplate,
   },
   {
@@ -146,6 +157,7 @@ const coreServices = [
     description: "Rezyumeni kuchaytirish va suhbatdan o‘tish bo‘yicha doimiy AI maslahatchi.",
     meta: "24/7",
     href: "/chat",
+    hue: 300,
     icon: Brain,
   },
   {
@@ -153,6 +165,7 @@ const coreServices = [
     description: "IELTS / CEFR darajasini aniqlash va suhbatlarga jonli tayyorgarlik.",
     meta: "3 til",
     href: "/mock-test",
+    hue: 195,
     icon: ShieldCheck,
   },
   {
@@ -160,6 +173,7 @@ const coreServices = [
     description: "Rezyume, motivatsion xat va ilmiy ishlar uchun toza, ta’sirli matn.",
     meta: "3× tezroq",
     href: "/features/ai-writing",
+    hue: 72,
     icon: Sparkles,
   },
   {
@@ -167,6 +181,7 @@ const coreServices = [
     description: "Kompaniyalarning HR filtrlaridan o‘tadigan xalqaro formatlash.",
     meta: "HR standart",
     href: "/features/ats-formatting",
+    hue: 160,
     icon: CheckCircle2,
   },
   {
@@ -174,6 +189,7 @@ const coreServices = [
     description: "Yuqori sifatli PDF yoki tahrirlanadigan Word (.docx) — bir necha soniyada.",
     meta: "PDF · DOCX",
     href: "/features/exports",
+    hue: 225,
     icon: Download,
   },
   {
@@ -181,6 +197,7 @@ const coreServices = [
     description: "Har bir o‘zgarishni tayyor hujjat ko‘rinishida darhol kuzating.",
     meta: "Real vaqt",
     href: "/features/preview",
+    hue: 32,
     icon: Eye,
   },
   {
@@ -188,6 +205,7 @@ const coreServices = [
     description: "Barcha sohalar uchun xalqaro darajadagi andozalar to‘plami.",
     meta: "20+ shablon",
     href: "/features/templates",
+    hue: 340,
     icon: LayoutGrid,
   },
   {
@@ -195,6 +213,7 @@ const coreServices = [
     description: "Hujjatlar bulutda avtomatik saqlanadi, istalgan tahrirni qayta tiklash mumkin.",
     meta: "Avto saqlash",
     href: "/features/versions",
+    hue: 250,
     icon: History,
   },
 ];
@@ -211,88 +230,94 @@ const quickTools = [
 function ModuleCard({ module, index }: { module: StudentModule; index: number }) {
   const Icon = module.icon;
   return (
-    <article
-      className={cn(
-        "group bg-surface ring-hairline relative flex flex-col rounded-2xl p-6 shadow-sm ring-1 transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg sm:p-7",
-        module.featured && "md:col-span-2 md:p-9"
-      )}
+    <TiltCard
+      hue={module.hue}
+      max={module.featured ? 4 : 7}
+      className={cn(module.featured && "md:col-span-2")}
     >
-      <NovaStar className="text-gilt absolute top-6 right-6 h-3 w-3 scale-50 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100" />
-
-      <div className="flex items-center gap-3">
-        <span className="text-foreground-muted font-mono text-[11px] tracking-[0.14em]">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="bg-border h-px w-6" aria-hidden="true" />
-        {module.badge && (
-          <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[10px] tracking-[0.16em] uppercase">
-            {module.badge}
-          </span>
-        )}
-      </div>
-
-      <div
+      <article
         className={cn(
-          "mt-6 flex flex-1 flex-col",
-          module.featured && "md:grid md:grid-cols-[1.25fr_1fr] md:gap-10"
+          "group relative flex h-full flex-col p-6 sm:p-7",
+          module.featured && "md:p-9"
         )}
       >
-        <div className="flex flex-col">
-          <div className="bg-surface-elevated text-foreground flex h-11 w-11 items-center justify-center rounded-xl">
-            <Icon className="h-5 w-5" strokeWidth={1.5} />
-          </div>
-          <h3
-            className={cn(
-              "font-display text-foreground mt-5 leading-[1.1] tracking-[-0.01em]",
-              module.featured ? "text-[2rem] sm:text-[2.5rem]" : "text-[1.625rem]"
-            )}
-          >
-            {module.title}
-          </h3>
-          <p className="text-foreground-secondary mt-3 text-[0.9375rem] leading-relaxed">
-            {module.description}
-          </p>
-          <p className="text-foreground-muted mt-4 font-mono text-[11px] tracking-[0.04em]">
-            {module.meta}
-          </p>
+        <NovaStar className="text-gilt absolute top-6 right-6 h-3 w-3 scale-50 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100" />
+
+        <div className="flex items-center gap-3">
+          <span className="text-foreground-muted font-mono text-[11px] tracking-[0.14em]">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="bg-border h-px w-6" aria-hidden="true" />
+          {module.badge && (
+            <span className="font-mono text-[10px] tracking-[0.16em] text-[oklch(0.5_0.15_var(--card-h))] uppercase dark:text-[oklch(0.8_0.12_var(--card-h))]">
+              {module.badge}
+            </span>
+          )}
         </div>
 
-        {module.featured && module.points && (
-          <ul className="mt-6 hidden self-end md:mt-0 md:block">
-            {module.points.map((point) => (
-              <li
-                key={point}
-                className="border-hairline text-foreground-secondary flex items-center justify-between border-b py-3 text-sm"
-              >
-                <span>{point}</span>
-                <NovaStar className="text-gilt h-2.5 w-2.5" />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link
-          href={module.href}
-          className="text-foreground group/link inline-flex items-center gap-1.5 text-sm font-medium"
+        <div
+          className={cn(
+            "mt-6 flex flex-1 flex-col",
+            module.featured && "md:grid md:grid-cols-[1.25fr_1fr] md:gap-10"
+          )}
         >
-          <span className="decoration-border group-hover/link:decoration-foreground underline decoration-1 underline-offset-[6px] transition-colors">
-            {module.cta}
-          </span>
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" />
-        </Link>
-        {module.imageHref && (
+          <div className="flex flex-col">
+            <TiltIcon>
+              <Icon className="h-5 w-5" strokeWidth={1.7} />
+            </TiltIcon>
+            <h3
+              className={cn(
+                "font-display text-foreground mt-5 leading-[1.1] tracking-[-0.01em]",
+                module.featured ? "text-[2rem] sm:text-[2.5rem]" : "text-[1.625rem]"
+              )}
+            >
+              {module.title}
+            </h3>
+            <p className="text-foreground-secondary mt-3 text-[0.9375rem] leading-relaxed">
+              {module.description}
+            </p>
+            <p className="text-foreground-muted mt-4 font-mono text-[11px] tracking-[0.04em]">
+              {module.meta}
+            </p>
+          </div>
+
+          {module.featured && module.points && (
+            <ul className="mt-6 hidden self-end md:mt-0 md:block">
+              {module.points.map((point) => (
+                <li
+                  key={point}
+                  className="border-hairline text-foreground-secondary flex items-center justify-between border-b py-3 text-sm"
+                >
+                  <span>{point}</span>
+                  <NovaStar className="text-gilt h-2.5 w-2.5" />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
           <Link
-            href={module.imageHref}
-            className="text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+            href={module.href}
+            className="text-foreground group/link inline-flex items-center gap-1.5 text-sm font-medium"
           >
-            <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
-            <span>Rasm tashlash</span>
+            <span className="decoration-border group-hover/link:decoration-foreground underline decoration-1 underline-offset-[6px] transition-colors">
+              {module.cta}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" />
           </Link>
-        )}
-      </div>
-    </article>
+          {module.imageHref && (
+            <Link
+              href={module.imageHref}
+              className="text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+            >
+              <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <span>Rasm tashlash</span>
+            </Link>
+          )}
+        </div>
+      </article>
+    </TiltCard>
   );
 }
 
@@ -392,7 +417,7 @@ export function ServicesGridSection() {
       <div
         role="tablist"
         aria-label="Bo‘limlar"
-        className="bg-surface-elevated mt-14 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1"
+        className="bg-surface-elevated mt-14 flex w-full items-stretch gap-1 rounded-2xl p-1 sm:inline-flex sm:w-auto sm:rounded-full"
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -404,14 +429,14 @@ export function ServicesGridSection() {
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-5",
+                "relative flex-1 rounded-xl px-3 py-2 text-[12px] leading-tight font-medium transition-colors sm:flex-none sm:rounded-full sm:px-5 sm:text-[13px] sm:whitespace-nowrap",
                 active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
               )}
             >
               {active && (
                 <motion.span
                   layoutId="services-tab-pill"
-                  className="bg-surface absolute inset-0 rounded-full shadow-sm"
+                  className="bg-surface absolute inset-0 rounded-xl shadow-sm sm:rounded-full"
                   transition={{ type: "spring", stiffness: 420, damping: 36 }}
                 />
               )}
@@ -474,29 +499,30 @@ export function ServicesGridSection() {
                 const Icon = service.icon;
                 return (
                   <li key={service.href}>
-                    <Link
-                      href={service.href}
-                      className="group bg-surface ring-hairline flex h-full flex-col rounded-2xl p-7 shadow-sm ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className="text-foreground h-5 w-5" strokeWidth={1.5} />
-                        <span className="text-foreground-muted font-mono text-[11px] tracking-[0.12em]">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-foreground mt-8 text-[1.5rem] leading-tight">
-                        {service.title}
-                      </h3>
-                      <p className="text-foreground-secondary mt-2.5 text-sm leading-relaxed">
-                        {service.description}
-                      </p>
-                      <div className="mt-auto flex items-center justify-between pt-7">
-                        <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[11px] tracking-[0.08em] uppercase">
-                          {service.meta}
-                        </span>
-                        <ArrowUpRight className="text-foreground-muted group-hover:text-foreground h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-                    </Link>
+                    <TiltCard hue={service.hue}>
+                      <Link href={service.href} className="group flex h-full flex-col p-7">
+                        <div className="flex items-center justify-between">
+                          <TiltIcon>
+                            <Icon className="h-5 w-5" strokeWidth={1.7} />
+                          </TiltIcon>
+                          <span className="text-foreground-muted font-mono text-[11px] tracking-[0.12em]">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-foreground mt-8 text-[1.5rem] leading-tight">
+                          {service.title}
+                        </h3>
+                        <p className="text-foreground-secondary mt-2.5 text-sm leading-relaxed">
+                          {service.description}
+                        </p>
+                        <div className="mt-auto flex items-center justify-between pt-7">
+                          <span className="font-mono text-[11px] tracking-[0.08em] text-[oklch(0.5_0.15_var(--card-h))] uppercase dark:text-[oklch(0.8_0.12_var(--card-h))]">
+                            {service.meta}
+                          </span>
+                          <ArrowUpRight className="text-foreground-muted group-hover:text-foreground h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
+                      </Link>
+                    </TiltCard>
                   </li>
                 );
               })}
