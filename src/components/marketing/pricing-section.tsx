@@ -205,9 +205,7 @@ export function PricingSection() {
               key={plan.name}
               className={cn(
                 "relative flex flex-col overflow-hidden rounded-[1.5rem] p-7 sm:p-9",
-                ink
-                  ? "neon-glass neon-strong bg-ink text-ink-foreground lg:-my-4 lg:py-13"
-                  : "neon-glass"
+                ink ? "neon-glass neon-strong lg:-my-4 lg:py-13" : "neon-glass"
               )}
             >
               {ink && (
