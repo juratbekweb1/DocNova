@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
+import { useLandingCopy } from "./landing-i18n";
 
 const columns = [
   {
@@ -34,6 +37,12 @@ const columns = [
 ];
 
 export function SiteFooter() {
+  const c = useLandingCopy().footer;
+  const keys = ["students", "tools", "company"] as const;
+  const cols = columns.map((col, i) => ({
+    title: c.cols[i] ?? col.title,
+    links: col.links.map((link, j) => ({ ...link, label: c.links[keys[i]][j] ?? link.label })),
+  }));
   return (
     <footer className="bg-surface-sunken/70">
       <div className="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-8 lg:px-10">
@@ -41,7 +50,7 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Logo />
             <p className="text-foreground-secondary mt-5 max-w-xs text-sm leading-relaxed">
-              Talabalar va tadqiqotchilar uchun akademik hujjatlar platformasi.
+              {c.tagline}
             </p>
             <a
               href="https://t.me/DocNovaAI_bot"
@@ -57,7 +66,7 @@ export function SiteFooter() {
             aria-label="Sayt xaritasi"
             className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7 lg:col-start-6"
           >
-            {columns.map((col) => (
+            {cols.map((col) => (
               <div key={col.title}>
                 <p className="eyebrow">{col.title}</p>
                 <ul className="mt-5 space-y-3">
@@ -78,7 +87,9 @@ export function SiteFooter() {
         </div>
 
         <div className="text-foreground-muted mt-16 flex flex-col gap-3 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} DocNova. Barcha huquqlar himoyalangan.</p>
+          <p>
+            © {new Date().getFullYear()} DocNova. {c.rights}
+          </p>
           <p className="font-mono tracking-[0.08em]">Payme · Click · Uzum</p>
         </div>
       </div>

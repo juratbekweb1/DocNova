@@ -34,6 +34,8 @@ export function NavLinks({ className, itemClassName, onLinkClick }: NavLinksProp
         return safeT.navHome || defaultTitle;
       case "/tools":
         return safeT.navServices || defaultTitle;
+      case "/academic/referat?mode=image":
+        return safeT.navImage || defaultTitle;
       case "/academic":
       case "/coursework":
         return t.navStudents || defaultTitle;

@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, FileCheck2, Lock, Plus, ScanSearch, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
+import { useLandingCopy } from "./landing-i18n";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -56,6 +57,7 @@ const figures = [
 ];
 
 export function FiguresStrip() {
+  const figures = useLandingCopy().figures;
   return (
     <section aria-label="DocNova raqamlarda" className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
       <dl className="grid grid-cols-2 gap-y-2 lg:grid-cols-4">
@@ -98,6 +100,8 @@ const steps = [
 ];
 
 export function ProcessSection() {
+  const c = useLandingCopy().process;
+  const items = steps.map((step, i) => ({ ...step, ...c.steps[i] }));
   return (
     <section
       id="how"
@@ -105,13 +109,12 @@ export function ProcessSection() {
     >
       <div className="grid gap-10 lg:grid-cols-12">
         <Reveal className="lg:col-span-5">
-          <SectionLabel index="02">Jarayon</SectionLabel>
+          <SectionLabel index="02">{c.label}</SectionLabel>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Uch qadam. <span className="text-nova italic">Ortiqcha hech narsa.</span>
+            {c.titleA} <span className="text-nova italic">{c.titleEm}</span>
           </h2>
           <p className="text-foreground-secondary mt-6 max-w-md text-base leading-relaxed">
-            Shablon to‘ldirish, formatlash va manbalarni tartiblash bilan vaqt yo‘qotmang — bularni
-            DocNova o‘z zimmasiga oladi.
+            {c.lead}
           </p>
         </Reveal>
 
@@ -120,7 +123,7 @@ export function ProcessSection() {
             aria-hidden="true"
             className="absolute top-3 bottom-3 left-[15px] w-[2px] rounded-full bg-[linear-gradient(180deg,oklch(0.6_0.2_268),oklch(0.62_0.19_310),oklch(0.8_0.14_75))] opacity-70 lg:left-[47px]"
           />
-          {steps.map((step, i) => (
+          {items.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.08}>
               <li className="relative grid grid-cols-[32px_1fr] gap-x-6 pb-12 last:pb-0">
                 <span
@@ -190,21 +193,20 @@ const assurances = [
 ];
 
 export function StandardsSection() {
+  const c = useLandingCopy().standards;
+  const items = assurances.map((a, i) => ({ ...a, ...c.assurances[i] }));
   return (
     <section className="bg-surface-sunken/70 relative">
       <div className="mx-auto grid max-w-7xl gap-16 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:gap-10 lg:px-10">
         <Reveal className="lg:col-span-5">
-          <SectionLabel index="03">Sifat</SectionLabel>
+          <SectionLabel index="03">{c.label}</SectionLabel>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Akademik talablar — <span className="text-nova italic">standart sifatida.</span>
+            {c.titleA} <span className="text-nova italic">{c.titleEm}</span>
           </h2>
-          <p className="text-foreground-secondary mt-6 max-w-md leading-relaxed">
-            Har bir hujjat O‘zbekiston OTMlarining amaldagi rasmiylashtirish qoidalari asosida
-            tayyorlanadi. Formatlashni qayta tekshirishingiz shart emas.
-          </p>
+          <p className="text-foreground-secondary mt-6 max-w-md leading-relaxed">{c.lead}</p>
 
           <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {assurances.map(({ icon: Icon, title, body }, i) => (
+            {items.map(({ icon: Icon, title, body }, i) => (
               <li key={title}>
                 <span
                   style={{ ["--card-h" as string]: [268, 160, 72, 220][i] }}
@@ -224,12 +226,12 @@ export function StandardsSection() {
           <figure className="paper-sheet relative rounded-2xl p-7 sm:p-10 lg:rotate-[1.2deg]">
             <div className="flex items-center justify-between">
               <span className="text-nova-600 dark:text-nova-300 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
-                Rasmiylashtirish varaqasi
+                {c.sheet}
               </span>
               <NovaStar className="text-gilt h-3.5 w-3.5" />
             </div>
             <dl className="mt-8">
-              {spec.map(([k, v]) => (
+              {c.spec.map(([k, v]) => (
                 <div
                   key={k}
                   className="border-hairline grid grid-cols-[minmax(0,9rem)_1fr] gap-4 border-t py-4 text-sm sm:grid-cols-[11rem_1fr]"
@@ -240,7 +242,7 @@ export function StandardsSection() {
               ))}
             </dl>
             <figcaption className="border-hairline text-foreground-muted flex items-center justify-between border-t pt-5 text-xs">
-              <span>OTM talablariga muvofiq</span>
+              <span>{c.caption}</span>
               <span className="text-gilt-700 dark:text-gilt-300 font-mono font-semibold tabular-nums">
                 A4 · 210 × 297
               </span>
@@ -324,6 +326,11 @@ function FaqItem({ faq, index }: { faq: (typeof faqs)[number]; index: number }) 
 }
 
 export function FaqSection() {
+  const c = useLandingCopy().faq;
+  const items = faqs.map((faq, i) => ({
+    question: c.items[i]?.q ?? faq.question,
+    answer: c.items[i]?.a ?? faq.answer,
+  }));
   return (
     <section
       id="faq"
@@ -331,20 +338,18 @@ export function FaqSection() {
     >
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <SectionLabel index="05">Savollar</SectionLabel>
-          <h2 className="font-display text-display-md text-foreground mt-6">
-            Ko‘p beriladigan savollar
-          </h2>
+          <SectionLabel index="05">{c.label}</SectionLabel>
+          <h2 className="font-display text-display-md text-foreground mt-6">{c.title}</h2>
           <p className="text-foreground-secondary mt-4 text-sm leading-relaxed">
-            Javob topmadingizmi?{" "}
+            {c.helpA}{" "}
             <Link href="/help" className="text-foreground underline underline-offset-4">
-              Yordam markaziga
+              {c.helpLink}
             </Link>{" "}
-            yozing.
+            {c.helpB}
           </p>
         </div>
         <div className="lg:col-span-8">
-          {faqs.map((faq, i) => (
+          {items.map((faq, i) => (
             <FaqItem key={faq.question} faq={faq} index={i} />
           ))}
         </div>
@@ -358,6 +363,7 @@ export function FaqSection() {
 /* -------------------------------------------------------------------------- */
 
 export function ClosingCta() {
+  const c = useLandingCopy().cta;
   return (
     <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:px-10">
       <div className="bg-ink text-ink-foreground relative isolate overflow-hidden rounded-[1.75rem] px-7 py-16 sm:px-14 sm:py-24 dark:ring-1 dark:ring-white/10">
@@ -371,27 +377,27 @@ export function ClosingCta() {
         <div className="max-w-2xl">
           <p className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] text-white/55 uppercase">
             <NovaStar className="text-gilt-300 h-3 w-3" />
-            Boshlash uchun 3 ta bepul token
+            {c.eyebrow}
           </p>
           <h2 className="font-display text-display-lg mt-6">
-            Keyingi ishingiz — <span className="text-gilt-300 italic">bugun tayyor.</span>
+            {c.titleA} <span className="text-gilt-300 italic">{c.titleEm}</span>
           </h2>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
-            Ro‘yxatdan o‘ting va birinchi hujjatingizni bir necha daqiqada oling.
+            {c.lead}
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link
               href="/register"
               className="group bg-ink-foreground text-ink inline-flex h-13 items-center gap-2.5 rounded-full px-7 text-[0.9375rem] font-medium transition-colors hover:bg-white"
             >
-              Bepul ro‘yxatdan o‘tish
+              {c.primary}
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/pricing"
               className="text-[0.9375rem] text-white/80 underline decoration-white/30 underline-offset-[7px] transition-colors hover:text-white hover:decoration-white"
             >
-              Tariflarni ko‘rish
+              {c.secondary}
             </Link>
           </div>
         </div>

@@ -17,6 +17,30 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  // `npm run dev` uses webpack. pptxgenjs (presentation export) references
+  // `node:fs` / `node:https` for its Node build; in the browser bundle those
+  // must resolve to empty modules, otherwise the presentation page fails to
+  // compile and takes neighbouring routes down with it.
+  webpack: (config, { isServer, webpack }) => {
+    if (!isServer) {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^node:/, (resource: { request: string }) => {
+          resource.request = resource.request.replace(/^node:/, "");
+        })
+      );
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        https: false,
+        http: false,
+        path: false,
+        os: false,
+        stream: false,
+        zlib: false,
+      };
+    }
+    return config;
+  },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion", "date-fns"],
     proxyClientMaxBodySize: "15mb",

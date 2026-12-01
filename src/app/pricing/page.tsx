@@ -5,10 +5,12 @@ import { ShieldCheck } from "lucide-react";
 import { PricingSection } from "@/components/marketing/pricing-section";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { AcademicBackground3D } from "@/components/marketing/academic-background-3d";
+import { useLandingCopy } from "@/components/marketing/landing-i18n";
 
 const providers = ["Payme", "Click", "Uzum Bank"];
 
 export default function PricingPage() {
+  const p = useLandingCopy().pricing;
   return (
     <div className="bg-background relative min-h-screen overflow-x-clip">
       <AcademicBackground3D />
@@ -20,12 +22,8 @@ export default function PricingPage() {
             <div className="flex items-start gap-4">
               <ShieldCheck className="text-foreground mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.5} />
               <div>
-                <p className="text-foreground text-[0.9375rem] font-medium">
-                  Ishonchli va xavfsiz to&apos;lov
-                </p>
-                <p className="text-foreground-secondary mt-1 text-sm">
-                  To&apos;lovlar mahalliy to&apos;lov tizimlari orqali amalga oshiriladi.
-                </p>
+                <p className="text-foreground text-[0.9375rem] font-medium">{p.secureTitle}</p>
+                <p className="text-foreground-secondary mt-1 text-sm">{p.secureBody}</p>
               </div>
             </div>
             <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">

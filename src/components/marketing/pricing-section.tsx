@@ -7,6 +7,7 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
 import { NovaStar } from "@/components/ui/nova-star";
+import { useLandingCopy } from "./landing-i18n";
 
 type DbPlan = {
   slug: string;
@@ -30,6 +31,7 @@ type Plan = {
 
 export function PricingSection() {
   const { t } = useLanguage();
+  const p = useLandingCopy().pricing;
   const [isYearly, setIsYearly] = useState(false);
   const [dbPlans, setDbPlans] = useState<DbPlan[]>([]);
 
@@ -74,15 +76,15 @@ export function PricingSection() {
       title: t.freePlan || "Bepul",
       price: "0",
       period: "",
-      billingDetails: "Umrbod bepul",
+      billingDetails: p.forever,
       description: t.freePlanDesc || "Asosiy imkoniyatlar bilan tanishish uchun.",
       features: [
-        { name: "1-2 ta standart resume shablonlari", included: true },
-        { name: "Kuniga 3 marta AI orqali generatsiya", included: true },
-        { name: "Asosiy PDF eksport asboblari", included: true },
-        { name: "AI CV Analyzer", included: false },
-        { name: "Cover Letter (Motivatsion xat) generatori", included: false },
-        { name: "IELTS Mock testlar va AI Feedback", included: false },
+        { name: p.free[0], included: true },
+        { name: p.free[1], included: true },
+        { name: p.free[2], included: true },
+        { name: p.free[3], included: false },
+        { name: p.free[4], included: false },
+        { name: p.free[5], included: false },
       ],
       cta: t.startBuildingFree || "Boshlash",
       ctaHref: "/register",
@@ -92,45 +94,45 @@ export function PricingSection() {
       name: "PRO",
       title: t.proPlan || "Pro",
       price: formatPrice(getDbPrice("pro", isYearly), isYearly ? "374,000" : "39,000"),
-      period: isYearly ? "/ yil" : "/ oy",
-      billingDetails: isYearly ? "Oyiga 31,100 so'm dan aylanadi" : "Har oy to'lanadi",
+      period: isYearly ? p.perYear : p.perMonth,
+      billingDetails: isYearly ? p.yearlyPro : p.billedMonthly,
       description: t.proPlanDesc || "Karyerangizni yangi bosqichga ko'taring.",
       features: [
-        { name: "10-15 ta ATS premium shablonlar", included: true },
-        { name: "Kuniga 25 marta AI orqali generatsiya", included: true },
-        { name: "Kengaytirilgan PDF eksport asboblari", included: true },
-        { name: "AI CV Analyzer (Resume tahlili) - 10 ta tekshiruv", included: true },
-        { name: "Asosiy Cover Letter generatori", included: true },
-        { name: "IELTS Mock testlar - 5 ta urinish (AI Feedback yo'q)", included: true },
-        { name: "Cheksiz shablonlar va generatsiya", included: false },
-        { name: "To'liq IELTS va AI yordamchisi", included: false },
+        { name: p.pro[0], included: true },
+        { name: p.pro[1], included: true },
+        { name: p.pro[2], included: true },
+        { name: p.pro[3], included: true },
+        { name: p.pro[4], included: true },
+        { name: p.pro[5], included: true },
+        { name: p.pro[6], included: false },
+        { name: p.pro[7], included: false },
       ],
       cta: t.viewPlans || "Pro'ga o'tish",
       ctaHref: "/checkout?plan=pro",
       tone: "ink",
-      label: "Tavsiya etiladi",
+      label: p.recommended,
     },
     {
       name: "PREMIUM",
       title: t.premiumPlan || "Premium",
       price: formatPrice(getDbPrice("premium", isYearly), isYearly ? "662,000" : "69,000"),
-      period: isYearly ? "/ yil" : "/ oy",
-      billingDetails: isYearly ? "Oyiga 55,100 so'm dan aylanadi" : "Har oy to'lanadi",
+      period: isYearly ? p.perYear : p.perMonth,
+      billingDetails: isYearly ? p.yearlyPremium : p.billedMonthly,
       description: t.premiumPlanDesc || "Cheksiz imkoniyatlar, barcha cheklovlardan ozod bo'ling.",
       features: [
-        { name: "Barcha PRO imkoniyatlar", included: true },
-        { name: "To'liq IELTS Mock + AI Score & Feedback", included: true },
-        { name: "OCR (Rasmdan matn ajratib olish)", included: true },
-        { name: "Eksklyuziv AI Karyera Yordamchisi (AI Mentor)", included: true },
-        { name: "Ustuvor texnik qo'llab-quvvatlash", included: true },
-        { name: "Erta yangilanishlarga kirish", included: true },
-        { name: "Reklamasiz toza interfeys", included: true },
-        { name: "Kengaytirilgan Portfolio generatori", included: true },
+        { name: p.premium[0], included: true },
+        { name: p.premium[1], included: true },
+        { name: p.premium[2], included: true },
+        { name: p.premium[3], included: true },
+        { name: p.premium[4], included: true },
+        { name: p.premium[5], included: true },
+        { name: p.premium[6], included: true },
+        { name: p.premium[7], included: true },
       ],
       cta: t.viewPlans || "Premium olish",
       ctaHref: "/checkout?plan=premium",
       tone: "gilt",
-      label: "To‘liq imkoniyat",
+      label: p.full,
     },
   ];
 
@@ -155,12 +157,12 @@ export function PricingSection() {
         <div className="lg:col-span-5 lg:flex lg:justify-end">
           <div
             role="radiogroup"
-            aria-label="To‘lov davri"
+            aria-label={p.period}
             className="bg-surface-elevated inline-flex items-center gap-1 rounded-full p-1"
           >
             {[
-              { yearly: false, label: "Oylik" },
-              { yearly: true, label: "Yillik" },
+              { yearly: false, label: p.monthly },
+              { yearly: true, label: p.yearly },
             ].map((opt) => {
               const active = isYearly === opt.yearly;
               return (
@@ -261,7 +263,7 @@ export function PricingSection() {
                     ink ? "text-white/60" : "text-foreground-muted"
                   )}
                 >
-                  so‘m {plan.period}
+                  {p.currency} {plan.period}
                 </span>
               </div>
               <p

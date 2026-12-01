@@ -34,6 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import { NovaStar } from "@/components/ui/nova-star";
 import { TiltCard, TiltIcon } from "@/components/ui/tilt-card";
+import { useLandingCopy } from "./landing-i18n";
 
 type Tab = "students" | "services";
 
@@ -227,7 +228,15 @@ const quickTools = [
   { title: "Parol generator", href: "/tools/password-generator", icon: KeyRound },
 ];
 
-function ModuleCard({ module, index }: { module: StudentModule; index: number }) {
+function ModuleCard({
+  module,
+  index,
+  imageLabel,
+}: {
+  module: StudentModule;
+  index: number;
+  imageLabel: string;
+}) {
   const Icon = module.icon;
   return (
     <TiltCard
@@ -312,7 +321,7 @@ function ModuleCard({ module, index }: { module: StudentModule; index: number })
               className="text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
             >
               <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>Rasm tashlash</span>
+              <span>{imageLabel}</span>
             </Link>
           )}
         </div>
@@ -322,6 +331,7 @@ function ModuleCard({ module, index }: { module: StudentModule; index: number })
 }
 
 function TokenCard() {
+  const c = useLandingCopy().services.token;
   return (
     <article className="bg-ink text-ink-foreground relative flex flex-col overflow-hidden rounded-2xl p-6 shadow-lg sm:p-7 dark:ring-1 dark:ring-white/10">
       <div
@@ -331,21 +341,18 @@ function TokenCard() {
       <div className="flex items-center gap-3">
         <Coins className="text-gilt-300 h-4 w-4" strokeWidth={1.6} />
         <span className="font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-          Balans
+          {c.label}
         </span>
       </div>
       <h3 className="font-display mt-6 text-[1.75rem] leading-[1.1]">
-        3 ta token — <span className="text-gilt-300 italic">bepul.</span>
+        {c.titleA} <span className="text-gilt-300 italic">{c.titleEm}</span>
       </h3>
-      <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/70">
-        Bitta kurs ishi, referat, BMI yoki amaliy ish — bitta token. Kerakli miqdorni 1 tadan 500
-        tagacha xarid qiling.
-      </p>
+      <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/70">{c.body}</p>
       <Link
         href="/academic/tokens"
         className="bg-gilt-300 text-ink hover:bg-gilt-200 mt-auto inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors max-md:mt-7"
       >
-        <span>Token sotib olish</span>
+        <span>{c.cta}</span>
         <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </article>
@@ -353,6 +360,10 @@ function TokenCard() {
 }
 
 export function ServicesGridSection() {
+  const c = useLandingCopy().services;
+  const modules = studentModules.map((m) => ({ ...m, ...c.modules[m.id] }));
+  const tools = quickTools.map((tool, i) => ({ ...tool, title: c.tools[i] ?? tool.title }));
+  const core = coreServices.map((service, i) => ({ ...service, ...c.core[i] }));
   const [activeTab, setActiveTab] = useState<Tab>("students");
   const reduceMotion = useReducedMotion();
 
@@ -368,8 +379,8 @@ export function ServicesGridSection() {
   }, []);
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "students", label: "Talabalar uchun (5 ta bo‘lim)" },
-    { id: "services", label: "Asosiy xizmatlar (9 ta bo‘lim)" },
+    { id: "students", label: c.tabStudents },
+    { id: "services", label: c.tabServices },
   ];
 
   const fade = reduceMotion
@@ -389,16 +400,15 @@ export function ServicesGridSection() {
           <p className="eyebrow flex items-center gap-3">
             <span>01</span>
             <span className="bg-border h-px w-8" aria-hidden="true" />
-            <span>Imkoniyatlar</span>
+            <span>{c.label}</span>
           </p>
           <h2 className="font-display text-display-lg text-foreground mt-6 text-balance">
-            Bir platformada — <span className="text-nova italic">butun</span> o‘quv yili.
+            {c.titleA} <span className="text-nova italic">{c.titleEm}</span> {c.titleB}
           </h2>
         </div>
         <div className="lg:col-span-5">
           <p className="text-foreground-secondary text-base leading-relaxed lg:text-[1.0625rem]">
-            Kurs ishidan himoya slaydlarigacha — har bir bo‘lim OTM talablari asosida qurilgan.
-            Bo‘limni tanlang yoki mavzular yozilgan rasmni yuklang.
+            {c.lead}
           </p>
           <Link
             href="/academic/referat?mode=image"
@@ -406,7 +416,7 @@ export function ServicesGridSection() {
           >
             <ImagePlus className="h-4 w-4" strokeWidth={1.6} />
             <span className="decoration-border hover:decoration-foreground underline decoration-1 underline-offset-[6px]">
-              Rasm tashlash
+              {c.image}
             </span>
           </Link>
         </div>
@@ -449,8 +459,8 @@ export function ServicesGridSection() {
         {activeTab === "students" ? (
           <motion.div key="students" {...fade} className="mt-10">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {studentModules.map((module, i) => (
-                <ModuleCard key={module.id} module={module} index={i} />
+              {modules.map((module, i) => (
+                <ModuleCard key={module.id} module={module} index={i} imageLabel={c.image} />
               ))}
               <TokenCard />
             </div>
@@ -458,17 +468,17 @@ export function ServicesGridSection() {
             {/* Quick tools */}
             <div className="mt-20">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h3 className="font-display text-foreground text-[1.75rem]">Tezkor asboblar</h3>
+                <h3 className="font-display text-foreground text-[1.75rem]">{c.toolsTitle}</h3>
                 <Link
                   href="/tools"
                   className="text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
                 >
-                  Barcha asboblar
+                  {c.toolsAll}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {quickTools.map((tool) => {
+                {tools.map((tool) => {
                   const Icon = tool.icon;
                   return (
                     <li key={tool.href}>
@@ -494,7 +504,7 @@ export function ServicesGridSection() {
         ) : (
           <motion.div key="services" {...fade} className="mt-10">
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {coreServices.map((service, i) => {
+              {core.map((service, i) => {
                 const Icon = service.icon;
                 return (
                   <li key={service.href}>

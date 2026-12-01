@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
+import { useLandingCopy } from "./landing-i18n";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -31,6 +32,7 @@ const progress = [
  */
 function DocumentSpecimen() {
   const reduce = useReducedMotion();
+  const c = useLandingCopy();
   const rise = (delay: number, rotate = 0) =>
     reduce
       ? { initial: false as const }
@@ -153,7 +155,7 @@ function DocumentSpecimen() {
       >
         <div className="flex items-center justify-between">
           <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[1.75cqw] tracking-[0.14em] uppercase">
-            Yozilmoqda
+            {c.hero.writing}
           </span>
           <span className="text-nova font-mono text-[1.9cqw] font-semibold tabular-nums">72%</span>
         </div>
@@ -166,12 +168,14 @@ function DocumentSpecimen() {
           />
         </div>
         <ul className="mt-[2.4cqw] space-y-[1.4cqw]">
-          {progress.map((step) => (
+          {progress.map((step, i) => (
             <li
-              key={step.label}
+              key={i}
               className="text-foreground-secondary flex items-center justify-between text-[2.05cqw]"
             >
-              <span className={step.done ? "" : "text-foreground font-medium"}>{step.label}</span>
+              <span className={step.done ? "" : "text-foreground font-medium"}>
+                {c.hero.steps[i] ?? step.label}
+              </span>
               {step.done ? (
                 <span className="flex h-[3cqw] w-[3cqw] items-center justify-center rounded-full bg-[oklch(0.64_0.13_160/0.18)]">
                   <Check
@@ -195,6 +199,7 @@ function DocumentSpecimen() {
 
 export function HeroSection() {
   const reduce = useReducedMotion();
+  const c = useLandingCopy();
   // CSS entrance (works before hydration); globals.css honours reduced motion.
   const delay = (seconds: number) => ({ animationDelay: `${seconds}s` });
 
@@ -204,16 +209,17 @@ export function HeroSection() {
         <div className="lg:col-span-6 xl:col-span-6">
           <p className="animate-rise eyebrow flex items-center gap-3">
             <NovaStar className="text-gilt h-3 w-3" />
-            <span>Akademik hujjatlar uchun sun’iy intellekt</span>
+            <span>{c.hero.eyebrow}</span>
           </p>
 
           <h1
             style={delay(0.08)}
             className="animate-rise font-display text-display-xl text-foreground mt-7 text-balance"
           >
-            Kurs ishidan diplomgacha{"\u00a0"}—{" "}
+            {c.hero.titleA}
+            {"\u00a0"}—{" "}
             <span className="text-nova relative inline-block italic">
-              daqiqalarda.
+              {c.hero.titleB}
               <svg
                 aria-hidden="true"
                 viewBox="0 0 300 12"
@@ -238,9 +244,7 @@ export function HeroSection() {
             style={delay(0.16)}
             className="animate-rise text-foreground-secondary mt-7 max-w-xl text-[1.0625rem] leading-relaxed sm:text-lg"
           >
-            DocNova OTM talablariga mos kurs ishi, diplom (BMI), referat va taqdimotlarni titul
-            varag‘i, mundarija, boblar va adabiyotlar ro‘yxati bilan tayyorlaydi. Siz faqat mavzuni
-            yozasiz.
+            {c.hero.lead}
           </p>
 
           <div
@@ -251,7 +255,7 @@ export function HeroSection() {
               href="/academic"
               className="group bg-ink text-ink-foreground dark:bg-foreground dark:text-background inline-flex h-13 items-center gap-2.5 rounded-full px-7 text-[0.9375rem] font-medium shadow-md transition-[box-shadow,transform] duration-300 hover:shadow-lg active:translate-y-px"
             >
-              Bepul boshlash
+              {c.hero.primary}
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
             <a
@@ -259,7 +263,7 @@ export function HeroSection() {
               className="text-foreground group inline-flex items-center gap-2 text-[0.9375rem] font-medium"
             >
               <span className="decoration-border-strong/50 group-hover:decoration-foreground underline decoration-1 underline-offset-[7px] transition-colors">
-                Qanday ishlaydi
+                {c.hero.secondary}
               </span>
             </a>
           </div>
@@ -268,14 +272,12 @@ export function HeroSection() {
             style={delay(0.32)}
             className="animate-rise text-foreground-muted mt-12 flex flex-wrap gap-x-6 gap-y-2.5 text-[13px]"
           >
-            {["Word va PDF formatida", "Antiplagiat tekshiruvi", "Telegram bot orqali ham"].map(
-              (item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Check className="text-foreground-secondary h-3.5 w-3.5" strokeWidth={2} />
-                  {item}
-                </li>
-              )
-            )}
+            {c.hero.bullets.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <Check className="text-foreground-secondary h-3.5 w-3.5" strokeWidth={2} />
+                {item}
+              </li>
+            ))}
           </ul>
         </div>
 
