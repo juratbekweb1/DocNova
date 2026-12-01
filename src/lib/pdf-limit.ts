@@ -39,20 +39,10 @@ export const increasePdfLimit = async (userId: string) => {
     return;
   }
 
-  const userApiLimit = await prisma.userApiLimit.findUnique({
-    where: {
-      userId: userId,
-    },
+  // Atomic: parallel requests can no longer lose an increment.
+  await prisma.userApiLimit.upsert({
+    where: { userId },
+    update: { pdfCount: { increment: 1 } },
+    create: { userId, pdfCount: 1 },
   });
-
-  if (userApiLimit) {
-    await prisma.userApiLimit.update({
-      where: { userId: userId },
-      data: { pdfCount: userApiLimit.pdfCount + 1 },
-    });
-  } else {
-    await prisma.userApiLimit.create({
-      data: { userId: userId, pdfCount: 1 },
-    });
-  }
 };

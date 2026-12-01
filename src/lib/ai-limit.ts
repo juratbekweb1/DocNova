@@ -58,22 +58,12 @@ export const increaseApiLimit = async (userId: string) => {
     return;
   }
 
-  const userApiLimit = await prisma.userApiLimit.findUnique({
-    where: {
-      userId: userId,
-    },
+  // Atomic: parallel requests can no longer lose an increment.
+  await prisma.userApiLimit.upsert({
+    where: { userId },
+    update: { count: { increment: 1 } },
+    create: { userId, count: 1 },
   });
-
-  if (userApiLimit) {
-    await prisma.userApiLimit.update({
-      where: { userId: userId },
-      data: { count: userApiLimit.count + 1 },
-    });
-  } else {
-    await prisma.userApiLimit.create({
-      data: { userId: userId, count: 1 },
-    });
-  }
 };
 
 export const checkCvLimit = async (userId: string) => {
@@ -105,15 +95,12 @@ export const checkCvLimit = async (userId: string) => {
 
 export const increaseCvLimit = async (userId: string) => {
   if (!userId) return;
-  const userApiLimit = await prisma.userApiLimit.findUnique({ where: { userId } });
-  if (userApiLimit) {
-    await prisma.userApiLimit.update({
-      where: { userId },
-      data: { cvCount: userApiLimit.cvCount + 1 },
-    });
-  } else {
-    await prisma.userApiLimit.create({ data: { userId, count: 0, cvCount: 1 } });
-  }
+  // Atomic: parallel requests can no longer lose an increment.
+  await prisma.userApiLimit.upsert({
+    where: { userId },
+    update: { cvCount: { increment: 1 } },
+    create: { userId, count: 0, cvCount: 1 },
+  });
 };
 
 export const checkIeltsLimit = async (userId: string) => {
@@ -145,15 +132,12 @@ export const checkIeltsLimit = async (userId: string) => {
 
 export const increaseIeltsLimit = async (userId: string) => {
   if (!userId) return;
-  const userApiLimit = await prisma.userApiLimit.findUnique({ where: { userId } });
-  if (userApiLimit) {
-    await prisma.userApiLimit.update({
-      where: { userId },
-      data: { ieltsCount: userApiLimit.ieltsCount + 1 },
-    });
-  } else {
-    await prisma.userApiLimit.create({ data: { userId, count: 0, ieltsCount: 1 } });
-  }
+  // Atomic: parallel requests can no longer lose an increment.
+  await prisma.userApiLimit.upsert({
+    where: { userId },
+    update: { ieltsCount: { increment: 1 } },
+    create: { userId, count: 0, ieltsCount: 1 },
+  });
 };
 
 export const getApiLimitCount = async (userId: string) => {

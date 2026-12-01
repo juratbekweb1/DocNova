@@ -21,6 +21,10 @@ const {
   mockGetUserSubscription: vi.fn(),
 }));
 
+vi.mock("@/lib/billing/subscription", () => ({
+  getUserSubscription: vi.fn(async () => ({ planSlug: "premium", isPremium: true })),
+}));
+
 vi.mock("next-auth", () => ({
   getServerSession: mockGetServerSession,
 }));

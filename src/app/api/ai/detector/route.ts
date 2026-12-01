@@ -1,3 +1,4 @@
+import { aiFairShareGate } from "@/lib/ai/fair-share";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+    const fairShareBlock = await aiFairShareGate(session.user.id, session.user.role);
+    if (fairShareBlock) return fairShareBlock;
 
     const body = await req.json();
     const { text } = body;

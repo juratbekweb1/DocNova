@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
+
+// Upload URLs are only issued to signed-in users.
+vi.mock("next-auth", () => ({
+  getServerSession: vi.fn(async () => ({ user: { id: "test-user" } })),
+}));
+vi.mock("@/lib/auth-options", () => ({ authOptions: {} }));
 import {
   formatBytesCompact,
   isAllowedDirectUploadFile,

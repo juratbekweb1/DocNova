@@ -6,6 +6,10 @@ import CourseworkToSlideRedirect from "@/app/academic/coursework-to-slide/page";
 import EssayBuilderRedirect from "@/app/essay-builder/page";
 
 // Mock next-auth and auth-options
+vi.mock("@/lib/billing/subscription", () => ({
+  getUserSubscription: vi.fn(async () => ({ planSlug: "premium", isPremium: true })),
+}));
+
 vi.mock("next-auth", () => ({
   getServerSession: vi.fn().mockResolvedValue({ user: { id: "test-user" } }),
 }));

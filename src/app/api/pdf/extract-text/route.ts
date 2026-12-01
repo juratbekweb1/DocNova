@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth-options";
 import { NextRequest, NextResponse } from "next/server";
 import {
   analyzeSampleDocument,
@@ -17,6 +19,11 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   let uploadedRef: UploadedStorageFile | null = null;
+
+  const session = await getServerSession(authOptions).catch(() => null);
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Avval tizimga kiring." }, { status: 401 });
+  }
 
   try {
     const contentType = (req.headers.get("content-type") || "").toLowerCase();

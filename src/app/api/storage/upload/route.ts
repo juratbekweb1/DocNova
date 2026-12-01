@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth-options";
 import { NextRequest, NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import {
@@ -31,6 +33,15 @@ export async function POST(request: NextRequest) {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Noto'g'ri JSON so'rovi." }, { status: 400 });
+  }
+
+  // Only signed-in users may obtain upload URLs or client tokens.
+  // ("blob.upload-completed" is Vercel's own signed callback and carries no session.)
+  if (body.action === "create-signed-url" || body.type === "blob.generate-client-token") {
+    const session = await getServerSession(authOptions).catch(() => null);
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Avval tizimga kiring." }, { status: 401 });
+    }
   }
 
   // 1. Supabase Storage Signed Upload URL handshake

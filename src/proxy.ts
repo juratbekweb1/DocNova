@@ -88,7 +88,11 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
       } else if (
         path.startsWith("/api/ai/") ||
         path.startsWith("/api/academic/") ||
-        path === "/api/parse-topics"
+        path === "/api/parse-topics" ||
+        path === "/api/generate-coursework" ||
+        path.startsWith("/api/chat") ||
+        path.startsWith("/api/pdf/") ||
+        path.startsWith("/api/storage/")
       ) {
         if (hasUpstashConfig) {
           const result = await upstashAiRateLimit!.limit(`ai_${clientKey}`);

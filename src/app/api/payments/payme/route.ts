@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaymentTransaction, cancelPaymentTransaction } from "@/lib/billing/provider";
 
@@ -34,7 +35,9 @@ export async function POST(req: Request) {
       );
       const parts = credentials.split(":");
       const password = parts.length > 1 ? parts.slice(1).join(":") : parts[0];
-      if (password !== paymePassword) {
+      // Constant-time comparison (hash both sides so lengths always match)
+      const digest = (v: string) => createHash("sha256").update(v).digest();
+      if (!paymePassword || !timingSafeEqual(digest(password), digest(paymePassword))) {
         return NextResponse.json(
           { error: { code: -32504, message: "Invalid credentials." } },
           { status: 401 }

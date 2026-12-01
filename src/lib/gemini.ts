@@ -1,4 +1,14 @@
 import { GoogleGenerativeAI, GenerativeModel, type UsageMetadata } from "@google/generative-ai";
+import {
+  assertTokenBudget,
+  dedupeKey,
+  enterRequestSlot,
+  getAiFairShareContext,
+  getCached,
+  leaveRequestSlot,
+  recordTokens,
+  setCached,
+} from "@/lib/ai/fair-share";
 
 /**
  * Supported Gemini candidate models with automatic failover
@@ -264,7 +274,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * Core text generation with candidate model failover, rate limiting, timeout, and exponential backoff.
  */
-export async function generateGeminiContent(
+async function generateGeminiContentInner(
   prompt: string,
   options: GeminiGenerateOptions = {}
 ): Promise<GeminiGenerateResult> {
@@ -489,5 +499,52 @@ export async function generateGeminiJson<T>(
       "PARSE_ERROR",
       parseError
     );
+  }
+}
+
+/**
+ * Public entry point. When the request has been bound to a user
+ * (enterAiFairShare), the call is de-duplicated, checked against the user's
+ * hourly token budget and limited to the user's concurrent slots, and the
+ * tokens actually spent are recorded. Without a user context it behaves
+ * exactly like before (Telegram bot, background jobs).
+ */
+export async function generateGeminiContent(
+  prompt: string,
+  options: GeminiGenerateOptions = {}
+): Promise<GeminiGenerateResult> {
+  const ctx = getAiFairShareContext();
+  if (!ctx) return generateGeminiContentInner(prompt, options);
+
+  const key = dedupeKey(ctx.userId, [
+    prompt,
+    options.systemInstruction ?? "",
+    options.modelName ?? "",
+    options.temperature ?? null,
+    options.maxOutputTokens ?? null,
+    options.jsonMode ?? false,
+    options.inlineData
+      ? options.inlineData.data.length + options.inlineData.data.slice(0, 256)
+      : "",
+  ]);
+  const cached = await getCached(key);
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached) as GeminiGenerateResult;
+      return { ...parsed, usage: { ...parsed.usage, durationMs: 0 } };
+    } catch {
+      /* stale entry: regenerate */
+    }
+  }
+
+  await assertTokenBudget(ctx);
+  await enterRequestSlot(ctx);
+  try {
+    const result = await generateGeminiContentInner(prompt, options);
+    await recordTokens(ctx.userId, result.usage.totalTokenCount);
+    await setCached(key, JSON.stringify(result));
+    return result;
+  } finally {
+    await leaveRequestSlot(ctx);
   }
 }

@@ -1,4 +1,5 @@
 export const maxDuration = 60;
+import { aiFairShareGate } from "@/lib/ai/fair-share";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions).catch(() => null);
     userId = session?.user?.id;
+    const fairShareBlock = await aiFairShareGate(userId, session?.user?.role);
+    if (fairShareBlock) return fairShareBlock;
 
     // 1. Authentication & Quota Enforcement
     if (!userId) {
