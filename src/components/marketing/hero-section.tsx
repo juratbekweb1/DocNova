@@ -46,7 +46,7 @@ function DocumentSpecimen() {
       <motion.div
         {...rise(0.25, 5)}
         style={reduce ? { rotate: 5 } : undefined}
-        className="paper-sheet absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
+        className="paper-sheet animate-doc-float absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
       >
         <p className="font-paper text-nova-600 dark:text-nova-300 text-center text-[2.4cqw] font-bold tracking-[0.2em]">
           MUNDARIJA
@@ -97,7 +97,7 @@ function DocumentSpecimen() {
       <motion.div
         {...rise(0.1, -3)}
         style={reduce ? { rotate: -3 } : undefined}
-        className="paper-sheet absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center"
+        className="paper-sheet animate-doc-float absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center [animation-delay:-2s]"
       >
         <p className="font-paper text-foreground-secondary text-[1.55cqw] leading-snug font-bold tracking-[0.06em] uppercase">
           O‘zbekiston Respublikasi
@@ -149,7 +149,7 @@ function DocumentSpecimen() {
               animate: { opacity: 1, y: 0 },
               transition: { duration: 0.9, delay: 0.7, ease: EASE },
             })}
-        className="paper-sheet absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw]"
+        className="paper-sheet animate-doc-float absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw] [animation-delay:-4s]"
       >
         <div className="flex items-center justify-between">
           <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[1.75cqw] tracking-[0.14em] uppercase">

@@ -204,8 +204,8 @@ export function PricingSection() {
               className={cn(
                 "relative flex flex-col overflow-hidden rounded-[1.5rem] p-7 sm:p-9",
                 ink
-                  ? "bg-ink text-ink-foreground shadow-xl lg:-my-4 lg:py-13 dark:ring-1 dark:ring-white/12"
-                  : "bg-surface ring-hairline shadow-sm ring-1"
+                  ? "neon-glass neon-strong bg-ink text-ink-foreground lg:-my-4 lg:py-13"
+                  : "neon-glass"
               )}
             >
               {ink && (

@@ -435,7 +435,7 @@ export function SuperAdminCommandCenter({
              ========================================================================= */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* KPI 1: Jami Foydalanuvchilar */}
-            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-cyan-500/40">
+            <div className="group neon-glass relative overflow-hidden rounded-2xl p-5">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
@@ -459,7 +459,7 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 2: Yaratilgan Hujjatlar */}
-            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-purple-500/40">
+            <div className="group neon-glass relative overflow-hidden rounded-2xl p-5">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
@@ -483,7 +483,7 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 3: Faol Tariflar va Obunachilar */}
-            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-amber-500/40">
+            <div className="group neon-glass relative overflow-hidden rounded-2xl p-5">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
@@ -509,7 +509,7 @@ export function SuperAdminCommandCenter({
             </div>
 
             {/* KPI 4: Umumiy Tushum */}
-            <div className="group from-surface/80 via-surface/90 to-background/95 relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-b p-5 shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-colors hover:border-emerald-500/40">
+            <div className="group neon-glass relative overflow-hidden rounded-2xl p-5">
               <div className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.25),transparent_70%)] transition-transform group-hover:scale-125" />
               <div className="mb-3 flex items-start justify-between gap-2">
                 <span className="text-xs font-bold tracking-wider text-slate-400 uppercase">
@@ -632,7 +632,7 @@ export function SuperAdminCommandCenter({
           {activeTab === "dashboard" && (
             <div className="space-y-6">
               {/* ANALITIKA: HUJJATLAR TAQSIMOTI DIAGRAMMASI */}
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6">
                 <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
@@ -682,7 +682,7 @@ export function SuperAdminCommandCenter({
 
               {/* 7-KUNLIK FAOLLIK VA AI XARAJATLAR DINAMIKASI */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+                <div className="neon-glass rounded-2xl p-5 sm:p-6 lg:col-span-2">
                   <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white sm:text-lg">
@@ -804,7 +804,7 @@ export function SuperAdminCommandCenter({
               {/* JADVALLAR: SO'NGGI FAOLLIK LOGLARI & MOLIYAVIY HOLATLAR */}
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 {/* 1. SO'NGGI FAOLLIK LOGLARI (RECENT ACTIVITY / LIVE AI LOGS) */}
-                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="neon-glass rounded-2xl p-5 sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white">
@@ -874,7 +874,7 @@ export function SuperAdminCommandCenter({
                 </div>
 
                 {/* 2. MOLIYAVIY HOLATLAR VA TO'LOVLAR (RECENT TRANSACTIONS) */}
-                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="neon-glass rounded-2xl p-5 sm:p-6">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-white">
@@ -941,7 +941,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 2: FOYDALANUVCHILAR (USERS CRM) */}
           {activeTab === "users" && (
             <div className="space-y-6">
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6">
                 <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="flex items-center gap-2 text-xl font-bold text-white">
@@ -1129,7 +1129,7 @@ export function SuperAdminCommandCenter({
               </div>
 
               {/* So'nggi Yaratilgan Hujjatlar */}
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <FileText className="h-5 w-5 text-cyan-400" />
                   So&apos;nggi Yaratilgan Hujjatlar Ro&apos;yxati
@@ -1167,7 +1167,7 @@ export function SuperAdminCommandCenter({
           {activeTab === "finance" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+                <div className="neon-glass rounded-2xl p-5 sm:p-6">
                   <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                     <DollarSign className="h-5 w-5 text-emerald-400" />
                     Moliyaviy Xulosa (MRR)
@@ -1203,7 +1203,7 @@ export function SuperAdminCommandCenter({
                   </div>
                 </div>
 
-                <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+                <div className="neon-glass rounded-2xl p-5 sm:p-6 lg:col-span-2">
                   <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                     <CreditCard className="h-5 w-5 text-emerald-400" />
                     Barcha To&apos;lov Kvitansiyalari
@@ -1251,7 +1251,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 5: STATISTIKA (AI TELEMETRIYA VA MODELLAR) */}
           {activeTab === "statistics" && (
             <div className="space-y-6">
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <TrendingUp className="h-5 w-5 text-cyan-400" />
                   Sun&apos;iy Intellekt Modellar Kesimida Ishlash Ko&apos;rsatkichlari
@@ -1299,7 +1299,7 @@ export function SuperAdminCommandCenter({
           {/* TAB 6: SOZLAMALAR VA XAVFSIZLIK (SETTINGS & SECURITY) */}
           {activeTab === "settings" && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <Settings className="h-5 w-5 text-cyan-400" />
                   Tizim Integratsiyalari Holati
@@ -1348,7 +1348,7 @@ export function SuperAdminCommandCenter({
                 </div>
               </div>
 
-              <div className="bg-surface/80 rounded-2xl border border-slate-800/90 p-5 shadow-sm backdrop-blur-xl sm:p-6 lg:col-span-2">
+              <div className="neon-glass rounded-2xl p-5 sm:p-6 lg:col-span-2">
                 <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-white">
                   <ShieldAlert className="h-5 w-5 text-rose-400" />
                   Xavfsizlik va Rate-Limit Telemetriyasi (So&apos;nggi hodisalar)

@@ -173,7 +173,7 @@ export function QuickCreateWidget() {
           <Link key={i} href={item.href}>
             <motion.div
               whileHover={{ y: -2 }}
-              className="group bg-surface ring-hairline flex h-full cursor-pointer flex-col rounded-2xl p-5 shadow-sm ring-1 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              className="group neon-glass flex h-full cursor-pointer flex-col rounded-2xl p-5 transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5"
             >
               <div className="bg-surface-elevated text-foreground group-hover:bg-ink group-hover:text-ink-foreground dark:group-hover:bg-foreground dark:group-hover:text-background mb-5 flex h-10 w-10 items-center justify-center rounded-xl transition-colors">
                 <item.icon className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.6} />
@@ -193,7 +193,7 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
 
   if (documents.length === 0) {
     return (
-      <Card className="bg-surface ring-hairline col-span-full flex flex-col items-center justify-center rounded-2xl border-0 p-12 text-center shadow-sm ring-1">
+      <Card className="neon-glass col-span-full flex flex-col items-center justify-center rounded-2xl p-12 text-center">
         <div className="bg-surface-elevated mb-6 flex h-20 w-20 items-center justify-center rounded-full">
           <FileText className="text-foreground-secondary h-8 w-8" strokeWidth={1.4} />
         </div>
@@ -214,7 +214,7 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
   }
 
   return (
-    <Card className="bg-surface ring-hairline col-span-full rounded-2xl border-0 p-6 shadow-sm ring-1 lg:p-8">
+    <Card className="neon-glass col-span-full rounded-2xl p-6 lg:p-8">
       <div className="mb-8 flex items-center justify-between">
         <h3 className="font-display text-foreground text-[1.625rem] leading-tight">
           {t.recentDocsTitle || "So'nggi hujjatlar"}
@@ -262,7 +262,7 @@ export function RecentDocumentsWidget({ documents = [] }: { documents?: Document
               className="group hover:bg-surface-elevated flex flex-col justify-between rounded-xl p-4 shadow-[inset_0_-1px_0_var(--hairline)] transition-colors sm:flex-row sm:items-center"
             >
               <div className="flex items-center gap-4">
-                <div className="bg-surface ring-hairline relative hidden h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[3px] shadow-sm ring-1 sm:flex">
+                <div className="neon-glass relative hidden h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[3px] sm:flex">
                   <FileText
                     className="text-foreground-muted relative z-10 h-4 w-4"
                     strokeWidth={1.5}

@@ -2,10 +2,10 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-2xl border bg-surface text-foreground shadow-xs", {
+const cardVariants = cva("neon-glass rounded-2xl text-foreground", {
   variants: {
     variant: {
-      default: "border-border bg-surface",
+      default: "",
       elevated: "border-border bg-surface shadow-md",
       glass: "glass border-border",
       premium: "premium-card",

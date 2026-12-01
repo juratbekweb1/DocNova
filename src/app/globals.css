@@ -503,6 +503,8 @@
 
 .nova-card {
   --card-h: 268;
+  outline: 4px solid oklch(0.65 0.18 290 / 0.1);
+  outline-offset: 0;
   isolation: isolate;
   background-color: var(--surface);
   background-image:
@@ -565,7 +567,7 @@
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.35;
+  opacity: 0.85;
   animation: nova-orbit 7s linear infinite;
   transition: opacity var(--duration-slow) var(--ease-out-quart);
   pointer-events: none;
@@ -1188,4 +1190,78 @@ section {
     padding-left: 4px !important;
     font-weight: bold !important;
   }
+}
+
+/* =============================================================================
+   Neon glass card: frosted surface, violet-to-cyan neon edge, soft halo.
+   ============================================================================= */
+.neon-glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.82), oklch(0.97 0.02 280 / 0.7));
+  box-shadow:
+    0 0 0 4px oklch(0.65 0.18 290 / 0.08),
+    0 18px 36px -14px oklch(0.6 0.15 230 / 0.35);
+  transition:
+    transform var(--duration-base) var(--ease-out-quart),
+    box-shadow var(--duration-base) var(--ease-out-quart);
+}
+.dark .neon-glass {
+  background: linear-gradient(160deg, oklch(0.27 0.05 280 / 0.72), oklch(0.18 0.03 270 / 0.78));
+  box-shadow:
+    0 0 0 4px oklch(0.65 0.18 290 / 0.12),
+    0 20px 40px -14px oklch(0.7 0.14 225 / 0.4),
+    inset 0 1px 0 oklch(1 0 0 / 0.08);
+}
+.neon-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    140deg,
+    oklch(0.72 0.19 300),
+    oklch(0.7 0.17 268) 45%,
+    oklch(0.8 0.13 215)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.neon-glass:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 5px oklch(0.65 0.18 290 / 0.18),
+    0 26px 50px -14px oklch(0.7 0.14 225 / 0.55);
+}
+.neon-glass.neon-strong {
+  box-shadow:
+    0 0 0 5px oklch(0.65 0.18 290 / 0.2),
+    0 0 60px -10px oklch(0.65 0.2 290 / 0.55),
+    0 26px 50px -14px oklch(0.7 0.14 225 / 0.55);
+}
+
+/* Hero documents drift gently (individual transform props compose with motion's transform) */
+@keyframes doc-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -10px;
+    rotate: 0.8deg;
+  }
+}
+.animate-doc-float {
+  animation: doc-float 6s var(--ease-in-out-soft) infinite;
+}
+
+.neon-glass.bg-ink {
+  background: var(--ink);
 }

@@ -72,7 +72,7 @@ export function OverviewCards({
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* 1. Active Plan */}
-        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+        <Card className="neon-glass relative overflow-hidden rounded-2xl">
           <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[radial-gradient(circle,oklch(0.81_0.125_77/0.18),transparent_65%)]" />
           <CardContent className="relative z-10 flex h-full flex-col items-center justify-center p-5 text-center sm:p-6">
             <Shield className="text-gilt mb-3 h-6 w-6 shrink-0" strokeWidth={1.5} />
@@ -103,7 +103,7 @@ export function OverviewCards({
         </Card>
 
         {/* 2. AI Generations */}
-        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+        <Card className="neon-glass relative overflow-hidden rounded-2xl">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
@@ -120,7 +120,7 @@ export function OverviewCards({
         </Card>
 
         {/* 3. CV Analyzer */}
-        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+        <Card className="neon-glass relative overflow-hidden rounded-2xl">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
@@ -137,7 +137,7 @@ export function OverviewCards({
         </Card>
 
         {/* 4. IELTS Mocks */}
-        <Card className="bg-surface ring-hairline relative overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+        <Card className="neon-glass relative overflow-hidden rounded-2xl">
           <CardContent className="flex h-full min-w-0 flex-col justify-between p-5 sm:p-6">
             <div className="mb-3 flex items-start justify-between gap-2">
               <p className="text-foreground-secondary min-w-0 truncate text-xs font-medium sm:text-sm">
@@ -156,7 +156,7 @@ export function OverviewCards({
 
       {/* Section-by-Section Limit Breakdown */}
       {sectionLimits.length > 0 && (
-        <Card className="bg-surface ring-hairline overflow-hidden rounded-2xl border-0 shadow-sm ring-1">
+        <Card className="neon-glass overflow-hidden rounded-2xl">
           <CardContent className="p-5 sm:p-6">
             <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div className="min-w-0">
