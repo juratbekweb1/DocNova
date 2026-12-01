@@ -1252,5 +1252,90 @@ section {
   }
 }
 .animate-doc-float {
-  animation: doc-float 6s var(--ease-in-out-soft) infinite;
+  animation-name: doc-float;
+  animation-duration: 6s;
+  animation-timing-function: var(--ease-in-out-soft);
+  animation-iteration-count: infinite;
+}
+
+/* =============================================================================
+   Orbit system (landing background): tilted rings in real 3D space, each
+   turning at its own pace, with a lit body riding every ring. Pure CSS.
+   ============================================================================= */
+@keyframes orbit-turn {
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+.orbit-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+.orbit-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid oklch(0.62 0.17 268 / 0.4);
+  box-shadow:
+    0 0 30px oklch(0.6 0.18 268 / 0.28),
+    inset 0 0 30px oklch(0.6 0.18 268 / 0.2);
+  animation: orbit-turn 60s linear infinite;
+}
+.dark .orbit-ring {
+  border-color: oklch(0.78 0.13 285 / 0.55);
+}
+.orbit-body {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    oklch(0.95 0.08 85),
+    oklch(0.81 0.125 77) 45%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 12px 3px oklch(0.81 0.125 77 / 0.7),
+    0 0 40px 10px oklch(0.81 0.125 77 / 0.25);
+}
+.orbit-body.cool {
+  background: radial-gradient(
+    circle,
+    oklch(0.97 0.03 230),
+    oklch(0.75 0.14 230) 45%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 12px 3px oklch(0.75 0.14 230 / 0.7),
+    0 0 40px 10px oklch(0.75 0.14 230 / 0.25);
+}
+.orbit-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    oklch(0.81 0.125 77 / 0.35),
+    oklch(0.6 0.18 268 / 0.12) 45%,
+    transparent 70%
+  );
+  animation: nova-breathe 7s var(--ease-in-out-soft) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring {
+    animation: none;
+  }
 }

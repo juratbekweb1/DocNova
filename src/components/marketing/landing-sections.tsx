@@ -223,7 +223,7 @@ export function StandardsSection() {
 
         <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
           {/* Specification sheet */}
-          <figure className="paper-sheet relative rounded-2xl p-7 sm:p-10 lg:rotate-[1.2deg]">
+          <figure className="paper-sheet animate-doc-float relative rounded-2xl p-7 [animation-delay:-3s] sm:p-10">
             <div className="flex items-center justify-between">
               <span className="text-nova-600 dark:text-nova-300 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
                 {c.sheet}

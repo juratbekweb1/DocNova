@@ -33,6 +33,37 @@ export function AcademicBackground3D() {
         <div className="h-[240px] w-[680px] bg-[radial-gradient(ellipse_at_top,oklch(0.81_0.125_77/0.14),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_top,oklch(0.81_0.125_77/0.1),transparent_70%)]" />
       </div>
 
+      {/* 3D orbit system around the nova (desktop): tilted rings turning at
+          different speeds, each carrying a lit body */}
+      <div className="orbit-stage absolute top-[52%] left-[70%] hidden h-[96vmin] w-[96vmin] -translate-x-1/2 -translate-y-1/2 md:block">
+        <div className="orbit-core" />
+        <div className="orbit-plane" style={{ transform: "rotateX(72deg) rotateY(-12deg)" }}>
+          <div className="orbit-ring" style={{ animationDuration: "48s" }}>
+            <span className="orbit-body" />
+          </div>
+        </div>
+        <div
+          className="orbit-plane"
+          style={{ transform: "rotateX(64deg) rotateY(28deg) scale(0.72)" }}
+        >
+          <div
+            className="orbit-ring"
+            style={{ animationDuration: "32s", animationDirection: "reverse" }}
+          >
+            <span className="orbit-body cool" />
+          </div>
+        </div>
+        <div
+          className="orbit-plane"
+          style={{ transform: "rotateX(78deg) rotateY(-38deg) scale(1.28)" }}
+        >
+          <div className="orbit-ring opacity-70" style={{ animationDuration: "90s" }}>
+            <span className="orbit-body" />
+            <span className="orbit-body cool" style={{ top: "auto", bottom: "-7px" }} />
+          </div>
+        </div>
+      </div>
+
       {/* 3D star volume (desktop) */}
       <NovaField className="absolute inset-0 hidden h-full w-full md:block" />
 
