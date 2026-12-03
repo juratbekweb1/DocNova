@@ -32,9 +32,15 @@ function markdownToWordHtml(markdown) {
     const lines = match.trim().split(/\r?\n/).filter(Boolean);
     if (lines.length < 2) return match;
 
-    const headers = lines[0].split("|").slice(1, -1).map((s) => s.trim());
+    const headers = lines[0]
+      .split("|")
+      .slice(1, -1)
+      .map((s) => s.trim());
     const rows = lines.slice(2).map((l) =>
-      l.split("|").slice(1, -1).map((s) => s.trim())
+      l
+        .split("|")
+        .slice(1, -1)
+        .map((s) => s.trim())
     );
 
     let tableHtml = "<table><thead><tr>";
@@ -101,7 +107,9 @@ assert.ok(docStr.includes("Times New Roman"), "Should have Times New Roman font 
 assert.ok(docStr.includes("<table>"), "Should have formatted table");
 assert.ok(docStr.includes("98%"), "Should contain table row values");
 assert.ok(docStr.includes("margin: 3.0cm 1.5cm 2.0cm 2.5cm"), "Should have MOVSO RUz margins");
-console.log(`[PASS] Word .doc Document Generation & MOVSO Standards Verified (${docBuf.length} bytes)`);
+console.log(
+  `[PASS] Word .doc Document Generation & MOVSO Standards Verified (${docBuf.length} bytes)`
+);
 
 // 3. Check Webhook Status
 try {
@@ -117,18 +125,38 @@ const oldBotFile = fs.readFileSync("src/app/api/telegram/webhook/route.ts", "utf
 assert.ok(oldBotFile.includes("export const POST = bot"), "Old bot webhook export must exist");
 assert.ok(oldBotFile.includes("TelegramQuizService"), "Old bot quiz service must remain untouched");
 assert.ok(oldBotFile.includes("TELEGRAM_WEBHOOK_SECRET"), "Old bot secret must remain untouched");
-console.log(`[PASS] Old Reporting/Notification Bot (@docnova_official_bot) is 100% UNTOUCHED and PRESERVED`);
+console.log(
+  `[PASS] Old Reporting/Notification Bot (@docnova_official_bot) is 100% UNTOUCHED and PRESERVED`
+);
 
 // 5. Verify New Dedicated Webhook Route
 const newWebhookFile = fs.readFileSync("src/app/api/telegram/docnova-ai/webhook/route.ts", "utf-8");
 const academicGeneratorFile = fs.readFileSync("src/lib/telegram-academic-generator.ts", "utf-8");
 assert.ok(newWebhookFile.includes("docnovaAiBot"), "New bot instance must be used");
-assert.ok(academicGeneratorFile.includes("export async function generateCourseworkDoc"), "Coursework generation handler must exist");
-assert.ok(academicGeneratorFile.includes("export async function generateReferatDoc"), "Referat generation handler must exist");
-assert.ok(academicGeneratorFile.includes("export async function generateBmiDoc"), "BMI generation handler must exist");
-assert.ok(academicGeneratorFile.includes("export async function generatePresentationDoc"), "Presentation handler must exist");
-assert.ok(academicGeneratorFile.includes("export async function generateEssayDoc"), "Essay handler must exist");
-assert.ok(academicGeneratorFile.includes("export async function generateExamDoc"), "Exam handler must exist");
+assert.ok(
+  academicGeneratorFile.includes("export async function generateCourseworkDoc"),
+  "Coursework generation handler must exist"
+);
+assert.ok(
+  academicGeneratorFile.includes("export async function generateReferatDoc"),
+  "Referat generation handler must exist"
+);
+assert.ok(
+  academicGeneratorFile.includes("export async function generateBmiDoc"),
+  "BMI generation handler must exist"
+);
+assert.ok(
+  academicGeneratorFile.includes("export async function generatePresentationDoc"),
+  "Presentation handler must exist"
+);
+assert.ok(
+  academicGeneratorFile.includes("export async function generateEssayDoc"),
+  "Essay handler must exist"
+);
+assert.ok(
+  academicGeneratorFile.includes("export async function generateExamDoc"),
+  "Exam handler must exist"
+);
 assert.ok(newWebhookFile.includes("DOCNOVA_AI_BOT_SECRET"), "New webhook secret must be checked");
 console.log(`[PASS] New User Bot Webhook Route (/api/telegram/docnova-ai/webhook) Verified`);
 
@@ -136,8 +164,16 @@ console.log(`[PASS] New User Bot Webhook Route (/api/telegram/docnova-ai/webhook
 const connectPage = fs.readFileSync("src/app/telegram/connect/page.tsx", "utf-8");
 const connectApi = fs.readFileSync("src/app/api/telegram/docnova-ai/connect/route.ts", "utf-8");
 assert.ok(/signIn\s*\(\s*["']google["']/.test(connectPage), "Google OAuth login must be present");
-assert.ok(connectApi.includes("prisma.user.update"), "User telegramId linking must update database");
-assert.ok(connectApi.includes("docnovaAiBot.api.sendMessage"), "Instant confirmation push must be sent");
-console.log(`[PASS] Google Auth Linking Flow (/telegram/connect & /api/telegram/docnova-ai/connect) Verified`);
+assert.ok(
+  connectApi.includes("prisma.user.update"),
+  "User telegramId linking must update database"
+);
+assert.ok(
+  connectApi.includes("docnovaAiBot.api.sendMessage"),
+  "Instant confirmation push must be sent"
+);
+console.log(
+  `[PASS] Google Auth Linking Flow (/telegram/connect & /api/telegram/docnova-ai/connect) Verified`
+);
 
 console.log("=== ALL BOT INTEGRATION AUDIT TESTS PASSED SUCCESSFULLY ===");

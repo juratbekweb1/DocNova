@@ -46,7 +46,9 @@ describe("NextAuthAuthService", () => {
     mockSignIn.mockResolvedValue({ user });
 
     const service = new NextAuthAuthService();
-    await expect(service.signIn({ email: "test@example.com", password: "secret" })).resolves.toEqual(user);
+    await expect(
+      service.signIn({ email: "test@example.com", password: "secret" })
+    ).resolves.toEqual(user);
   });
 
   it("signs out without redirect", async () => {

@@ -15,7 +15,9 @@ async function check() {
     });
     console.log(`Found ${tokens.length} verification tokens:`);
     tokens.forEach((t) => {
-      console.log(`Token: ${t.token} | Expires: ${t.expires.toISOString()} | Ident: ${t.identifier.slice(0, 150)}`);
+      console.log(
+        `Token: ${t.token} | Expires: ${t.expires.toISOString()} | Ident: ${t.identifier.slice(0, 150)}`
+      );
     });
   } catch (e) {
     console.error(e);

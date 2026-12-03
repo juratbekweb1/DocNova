@@ -111,9 +111,12 @@ describe("POST /api/ai/generate-resume", () => {
       chat: vi.fn(),
     });
 
-    const req = makeRequest({
-      rawInput: "I worked as a developer for 5 years building great products.",
-    }, { origin: "http://localhost:3000" });
+    const req = makeRequest(
+      {
+        rawInput: "I worked as a developer for 5 years building great products.",
+      },
+      { origin: "http://localhost:3000" }
+    );
     const res = await POST(req);
     expect(res.status).toBe(502);
     const json = await res.json();

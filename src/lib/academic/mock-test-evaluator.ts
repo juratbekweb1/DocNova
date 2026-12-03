@@ -46,8 +46,12 @@ export function evaluateMockTestLocally(options: EvaluateMockTestOptions): AIRes
   } = options;
 
   const langCode = (language || "EN").toUpperCase();
-  const cleanLevelId = String(levelId || "").trim().toUpperCase();
-  const levelStr = String(selectedLevel || levelShortName || cleanLevelId || testType || "B2").trim();
+  const cleanLevelId = String(levelId || "")
+    .trim()
+    .toUpperCase();
+  const levelStr = String(
+    selectedLevel || levelShortName || cleanLevelId || testType || "B2"
+  ).trim();
 
   let correctCount = 0;
   const totalQuestions =
@@ -101,48 +105,48 @@ export function evaluateMockTestLocally(options: EvaluateMockTestOptions): AIRes
       overallScore >= 80
         ? "CEFR A1 (A'lo • O'zlashtirildi)"
         : overallScore >= 60
-        ? "CEFR A1 (Yaxshi • A2 ga tayyor)"
-        : "CEFR A1 (Qoniqarli • Asosiy grammatikani mustahkamlash zarur)";
+          ? "CEFR A1 (Yaxshi • A2 ga tayyor)"
+          : "CEFR A1 (Qoniqarli • Asosiy grammatikani mustahkamlash zarur)";
   } else if (cleanLevelId === "A2" || levelStr.startsWith("A2")) {
     cefr = "A2";
     band =
       overallScore >= 80
         ? "CEFR A2 (A'lo • O'zlashtirildi)"
         : overallScore >= 60
-        ? "CEFR A2 (Yaxshi • B1 ga qadam)"
-        : "CEFR A2 (Qoniqarli • Ko'proq amaliyot kerak)";
+          ? "CEFR A2 (Yaxshi • B1 ga qadam)"
+          : "CEFR A2 (Qoniqarli • Ko'proq amaliyot kerak)";
   } else if (cleanLevelId === "B1" || levelStr.startsWith("B1")) {
     cefr = "B1";
     band =
       overallScore >= 80
         ? "CEFR B1 (A'lo • O'rta daraja to'liq o'zlashtirildi)"
         : overallScore >= 60
-        ? "CEFR B1 (Yaxshi • Mustahkamlash zarur)"
-        : "CEFR B1 (Qoniqarli • Grammatik qoidalarni takrorlash lozim)";
+          ? "CEFR B1 (Yaxshi • Mustahkamlash zarur)"
+          : "CEFR B1 (Qoniqarli • Grammatik qoidalarni takrorlash lozim)";
   } else if (cleanLevelId === "B2" || levelStr.startsWith("B2")) {
     cefr = "B2";
     band =
       overallScore >= 80
         ? "CEFR B2 (A'lo • Yuqori o'rta daraja)"
         : overallScore >= 60
-        ? "CEFR B2 (Yaxshi • C1 ga tavsiya etiladi)"
-        : "CEFR B2 (Qoniqarli • Murakkab matnlar ustida ishlash zarur)";
+          ? "CEFR B2 (Yaxshi • C1 ga tavsiya etiladi)"
+          : "CEFR B2 (Qoniqarli • Murakkab matnlar ustida ishlash zarur)";
   } else if (cleanLevelId === "C1" || levelStr.startsWith("C1")) {
     cefr = "C1";
     band =
       overallScore >= 80
         ? "CEFR C1 (Professional • Ilg'or daraja)"
         : overallScore >= 60
-        ? "CEFR C1 (Yaxshi • C2 ga yaqin)"
-        : "CEFR C1 (Qoniqarli • Sintaktik uslubiyatni charxlash kerak)";
+          ? "CEFR C1 (Yaxshi • C2 ga yaqin)"
+          : "CEFR C1 (Qoniqarli • Sintaktik uslubiyatni charxlash kerak)";
   } else if (cleanLevelId === "C2" || levelStr.startsWith("C2")) {
     cefr = "C2";
     band =
       overallScore >= 80
         ? "CEFR C2 (Mukammal • Ona tili darajasi)"
         : overallScore >= 60
-        ? "CEFR C2 (Yaxshi natija • Akademik nutq)"
-        : "CEFR C2 (Qoniqarli • Chuqur filologik tahlil lozim)";
+          ? "CEFR C2 (Yaxshi natija • Akademik nutq)"
+          : "CEFR C2 (Qoniqarli • Chuqur filologik tahlil lozim)";
   } else if (cleanLevelId === "IELTS-4-5") {
     if (overallScore >= 80) {
       band = "IELTS 5.0 • B1 Modest User";

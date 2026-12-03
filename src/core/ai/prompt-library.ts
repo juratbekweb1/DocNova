@@ -45,23 +45,26 @@ Raw career notes:
       id: "rewrite-section",
       name: "Rewrite Section",
       description: "Rewrites a document section for better professional tone.",
-      template: "Rewrite the following professional {{sectionType}} to be more impactful, using action verbs and quantifiable results where possible:\n\n{{content}}",
+      template:
+        "Rewrite the following professional {{sectionType}} to be more impactful, using action verbs and quantifiable results where possible:\n\n{{content}}",
       requiredVariables: ["sectionType", "content"],
     },
     "grammar-check": {
       id: "grammar-check",
       name: "Grammar Check",
       description: "Checks and fixes grammar and spelling errors.",
-      template: "Fix any grammar, spelling, and phrasing errors in the following text. Preserve the original meaning and professional tone:\n\n{{content}}",
+      template:
+        "Fix any grammar, spelling, and phrasing errors in the following text. Preserve the original meaning and professional tone:\n\n{{content}}",
       requiredVariables: ["content"],
     },
     "ats-optimize": {
       id: "ats-optimize",
       name: "ATS Optimize",
       description: "Optimizes resume content for a specific job description.",
-      template: "Optimize the following resume content for the provided job description. Naturally integrate keywords and highlight relevant experience.\n\nJob Description:\n{{jobDescription}}\n\nResume Content:\n{{content}}",
+      template:
+        "Optimize the following resume content for the provided job description. Naturally integrate keywords and highlight relevant experience.\n\nJob Description:\n{{jobDescription}}\n\nResume Content:\n{{content}}",
       requiredVariables: ["jobDescription", "content"],
-    }
+    },
   };
 
   static getPrompt(templateId: string, variables: Record<string, string>): string {
@@ -73,9 +76,11 @@ Raw career notes:
     let prompt = templateDef.template;
     for (const variable of templateDef.requiredVariables) {
       if (!(variable in variables)) {
-        throw new Error(`Missing required variable '${variable}' for prompt template '${templateId}'.`);
+        throw new Error(
+          `Missing required variable '${variable}' for prompt template '${templateId}'.`
+        );
       }
-      prompt = prompt.replace(new RegExp(`{{${variable}}}`, 'g'), variables[variable]);
+      prompt = prompt.replace(new RegExp(`{{${variable}}}`, "g"), variables[variable]);
     }
 
     return prompt;

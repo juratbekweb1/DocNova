@@ -79,8 +79,20 @@ export interface PlatformAiSummary {
     totalChatMessages: number;
   };
   planBreakdown: {
-    FREE: { usersCount: number; requests: number; tokens: number; costUsd: number; costUzs?: number };
-    PRO: { usersCount: number; requests: number; tokens: number; costUsd: number; costUzs?: number };
+    FREE: {
+      usersCount: number;
+      requests: number;
+      tokens: number;
+      costUsd: number;
+      costUzs?: number;
+    };
+    PRO: {
+      usersCount: number;
+      requests: number;
+      tokens: number;
+      costUsd: number;
+      costUzs?: number;
+    };
     PREMIUM: {
       usersCount: number;
       requests: number;
@@ -118,9 +130,7 @@ export async function getDetailedAiReport(): Promise<PlatformAiSummary> {
   const startOfToday = new Date(
     Date.UTC(uzTime.getUTCFullYear(), uzTime.getUTCMonth(), uzTime.getUTCDate()) - TZ_MS
   );
-  const startOfMonth = new Date(
-    Date.UTC(uzTime.getUTCFullYear(), uzTime.getUTCMonth(), 1) - TZ_MS
-  );
+  const startOfMonth = new Date(Date.UTC(uzTime.getUTCFullYear(), uzTime.getUTCMonth(), 1) - TZ_MS);
 
   const [
     monthlyUsages,
@@ -416,8 +426,7 @@ export async function getDetailedAiReport(): Promise<PlatformAiSummary> {
   });
 
   const activeTopUsers = allUsersArray.filter((u) => u.monthRequests > 0).slice(0, 10);
-  const topUsers =
-    activeTopUsers.length > 0 ? activeTopUsers : allUsersArray.slice(0, 5);
+  const topUsers = activeTopUsers.length > 0 ? activeTopUsers : allUsersArray.slice(0, 5);
 
   // Revenue calculations
   let todayRevenueUzs = 0;
@@ -517,9 +526,7 @@ export function formatTelegramReport(summary: PlatformAiSummary): string {
 
   const totalRegistered =
     platformStats?.totalUsers ??
-    planBreakdown.FREE.usersCount +
-      planBreakdown.PRO.usersCount +
-      planBreakdown.PREMIUM.usersCount;
+    planBreakdown.FREE.usersCount + planBreakdown.PRO.usersCount + planBreakdown.PREMIUM.usersCount;
 
   const topUsersText =
     topUsers.length === 0
@@ -531,8 +538,7 @@ export function formatTelegramReport(summary: PlatformAiSummary): string {
             const tokensK = (u.monthTokens / 1000).toFixed(1);
             const safeName = escapeTelegramMarkdown(u.name);
             const safeEmail = escapeTelegramMarkdown(u.email);
-            const todayNote =
-              u.todayRequests > 0 ? ` (Bugun: ${u.todayRequests} ta)` : "";
+            const todayNote = u.todayRequests > 0 ? ` (Bugun: ${u.todayRequests} ta)` : "";
             return `${i + 1}. *${safeName}* (${safeEmail})\n   Tarif: ${badge} | So'rovlar: *${u.monthRequests} ta*${todayNote} (Limit: ${u.academicUsed}/${u.academicLimit})\n   Tokenlar: *${tokensK}k token* (~${u.monthCostUzs.toLocaleString()} so'm)`;
           })
           .join("\n\n");
@@ -540,8 +546,7 @@ export function formatTelegramReport(summary: PlatformAiSummary): string {
   const featureText = Object.entries(featureBreakdown)
     .sort((a, b) => b[1].requests - a[1].requests)
     .map(([f, d]) => {
-      const costPart =
-        d.costUzs && d.costUzs > 0 ? `, ~${d.costUzs.toLocaleString()} so'm` : "";
+      const costPart = d.costUzs && d.costUzs > 0 ? `, ~${d.costUzs.toLocaleString()} so'm` : "";
       return `• ${featureLabels[f] || escapeTelegramMarkdown(f)}: *${d.requests} ta* (${(d.tokens / 1000).toFixed(0)}k token${costPart})`;
     })
     .join("\n");
@@ -633,10 +638,9 @@ async function sendTelegramMessageWithFallback(
 }
 
 export async function sendAiReportToTelegram(): Promise<{ success: boolean; message: string }> {
-  const tokens = [
-    process.env.TELEGRAM_BOT_TOKEN,
-    process.env.DOCNOVA_AI_BOT_TOKEN,
-  ].filter((t): t is string => Boolean(t));
+  const tokens = [process.env.TELEGRAM_BOT_TOKEN, process.env.DOCNOVA_AI_BOT_TOKEN].filter(
+    (t): t is string => Boolean(t)
+  );
 
   const chatIds = new Set<string>();
   if (process.env.TELEGRAM_ADMIN_CHAT_ID) {

@@ -104,27 +104,30 @@ async function main() {
     }
   });
 
-  await runTest("PayX rejects request with 401 when invalid authentication token is provided", async () => {
-    const origSecret = process.env.PAYX_WEBHOOK_SECRET;
-    try {
-      process.env.PAYX_WEBHOOK_SECRET = "secure-test-webhook-secret-xyz";
+  await runTest(
+    "PayX rejects request with 401 when invalid authentication token is provided",
+    async () => {
+      const origSecret = process.env.PAYX_WEBHOOK_SECRET;
+      try {
+        process.env.PAYX_WEBHOOK_SECRET = "secure-test-webhook-secret-xyz";
 
-      const req = new NextRequest("http://localhost:3000/api/payments/payx", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer wrong-token-value",
-        },
-        body: JSON.stringify({ reference: "test-ref", status: "paid" }),
-      });
-      const res = await payxHandler(req);
-      assert.strictEqual(res.status, 401, "Invalid token must return 401");
-      const data = await res.json();
-      assert.strictEqual(data.code, "UNAUTHORIZED");
-    } finally {
-      process.env.PAYX_WEBHOOK_SECRET = origSecret;
+        const req = new NextRequest("http://localhost:3000/api/payments/payx", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer wrong-token-value",
+          },
+          body: JSON.stringify({ reference: "test-ref", status: "paid" }),
+        });
+        const res = await payxHandler(req);
+        assert.strictEqual(res.status, 401, "Invalid token must return 401");
+        const data = await res.json();
+        assert.strictEqual(data.code, "UNAUTHORIZED");
+      } finally {
+        process.env.PAYX_WEBHOOK_SECRET = origSecret;
+      }
     }
-  });
+  );
 
   await runTest("PayX verifies amount integrity against database transaction", async () => {
     const secret = "secure-test-webhook-secret-xyz";
@@ -196,49 +199,55 @@ async function main() {
     }
   });
 
-  await runTest("Payme rejects request with 401 when Basic auth is missing or invalid", async () => {
-    const origPassword = process.env.PAYME_PASSWORD;
-    try {
-      process.env.PAYME_PASSWORD = "test-payme-secret";
+  await runTest(
+    "Payme rejects request with 401 when Basic auth is missing or invalid",
+    async () => {
+      const origPassword = process.env.PAYME_PASSWORD;
+      try {
+        process.env.PAYME_PASSWORD = "test-payme-secret";
 
-      const req = new NextRequest("http://localhost:3000/api/payments/payme", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Basic ${Buffer.from("Paycom:wrong-password").toString("base64")}`,
-        },
-        body: JSON.stringify({ method: "CheckPerformTransaction" }),
-      });
-      const res = await paymeHandler(req);
-      assert.strictEqual(res.status, 401, "Invalid password must return 401");
-      const data = await res.json();
-      assert.strictEqual(data.error.code, -32504);
-    } finally {
-      process.env.PAYME_PASSWORD = origPassword;
+        const req = new NextRequest("http://localhost:3000/api/payments/payme", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Basic ${Buffer.from("Paycom:wrong-password").toString("base64")}`,
+          },
+          body: JSON.stringify({ method: "CheckPerformTransaction" }),
+        });
+        const res = await paymeHandler(req);
+        assert.strictEqual(res.status, 401, "Invalid password must return 401");
+        const data = await res.json();
+        assert.strictEqual(data.error.code, -32504);
+      } finally {
+        process.env.PAYME_PASSWORD = origPassword;
+      }
     }
-  });
+  );
 
-  await runTest("Click rejects request with 503 when CLICK_SECRET_KEY is missing or dummy", async () => {
-    const origKey = process.env.CLICK_SECRET_KEY;
-    try {
-      process.env.CLICK_SECRET_KEY = "YOUR_CLICK_SECRET"; // Dummy value check
+  await runTest(
+    "Click rejects request with 503 when CLICK_SECRET_KEY is missing or dummy",
+    async () => {
+      const origKey = process.env.CLICK_SECRET_KEY;
+      try {
+        process.env.CLICK_SECRET_KEY = "YOUR_CLICK_SECRET"; // Dummy value check
 
-      const formData = new FormData();
-      formData.append("click_trans_id", "123");
-      formData.append("service_id", "1000");
+        const formData = new FormData();
+        formData.append("click_trans_id", "123");
+        formData.append("service_id", "1000");
 
-      const req = new NextRequest("http://localhost:3000/api/payments/click", {
-        method: "POST",
-        body: formData,
-      });
-      const res = await clickHandler(req);
-      assert.strictEqual(res.status, 503, "Dummy CLICK_SECRET_KEY must return 503");
-      const data = await res.json();
-      assert.strictEqual(data.error, "-8");
-    } finally {
-      process.env.CLICK_SECRET_KEY = origKey;
+        const req = new NextRequest("http://localhost:3000/api/payments/click", {
+          method: "POST",
+          body: formData,
+        });
+        const res = await clickHandler(req);
+        assert.strictEqual(res.status, 503, "Dummy CLICK_SECRET_KEY must return 503");
+        const data = await res.json();
+        assert.strictEqual(data.error, "-8");
+      } finally {
+        process.env.CLICK_SECRET_KEY = origKey;
+      }
     }
-  });
+  );
 
   await runTest("Click rejects invalid MD5 digital signature with error -1", async () => {
     const origKey = process.env.CLICK_SECRET_KEY;
@@ -284,26 +293,29 @@ async function main() {
     assert.strictEqual(limiter.getRemainingRequests(testKey), 0, "Remaining requests should be 0");
   });
 
-  await runTest("RateLimiter distributed check functions reliably with PostgreSQL fallback", async () => {
-    const limiter = new RateLimiter(60000, 2);
-    const distributedKey = `dist_test_${Date.now()}`;
+  await runTest(
+    "RateLimiter distributed check functions reliably with PostgreSQL fallback",
+    async () => {
+      const limiter = new RateLimiter(60000, 2);
+      const distributedKey = `dist_test_${Date.now()}`;
 
-    const res1 = await limiter.checkDistributed(distributedKey);
-    assert.strictEqual(res1.allowed, true, "First distributed request should pass");
-    assert.strictEqual(res1.remaining, 1, "Remaining count should be 1");
+      const res1 = await limiter.checkDistributed(distributedKey);
+      assert.strictEqual(res1.allowed, true, "First distributed request should pass");
+      assert.strictEqual(res1.remaining, 1, "Remaining count should be 1");
 
-    const res2 = await limiter.checkDistributed(distributedKey);
-    assert.strictEqual(res2.allowed, true, "Second distributed request should pass");
-    assert.strictEqual(res2.remaining, 0, "Remaining count should be 0");
+      const res2 = await limiter.checkDistributed(distributedKey);
+      assert.strictEqual(res2.allowed, true, "Second distributed request should pass");
+      assert.strictEqual(res2.remaining, 0, "Remaining count should be 0");
 
-    const res3 = await limiter.checkDistributed(distributedKey);
-    assert.strictEqual(res3.allowed, false, "Third distributed request must be blocked");
-    assert.strictEqual(res3.remaining, 0, "Remaining count should remain 0");
+      const res3 = await limiter.checkDistributed(distributedKey);
+      assert.strictEqual(res3.allowed, false, "Third distributed request must be blocked");
+      assert.strictEqual(res3.remaining, 0, "Remaining count should remain 0");
 
-    // Clean up test token from database
-    const safeKey = `rl_${distributedKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80)}`;
-    await prisma.verificationToken.deleteMany({ where: { token: safeKey } }).catch(() => {});
-  });
+      // Clean up test token from database
+      const safeKey = `rl_${distributedKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80)}`;
+      await prisma.verificationToken.deleteMany({ where: { token: safeKey } }).catch(() => {});
+    }
+  );
 
   // --------------------------------------------------------------------------
   // Category 5: Super Admin Limit Bypass Preservation
@@ -334,7 +346,10 @@ async function main() {
     const errorPath = path.join(process.cwd(), "src/app/error.tsx");
     assert(fs.existsSync(errorPath), "src/app/error.tsx must exist");
     const content = fs.readFileSync(errorPath, "utf-8");
-    assert(content.includes('"use client"') || content.includes("'use client'"), "Must have 'use client'");
+    assert(
+      content.includes('"use client"') || content.includes("'use client'"),
+      "Must have 'use client'"
+    );
     assert(content.includes("reset"), "Must provide reset callback");
   });
 
@@ -342,8 +357,14 @@ async function main() {
     const globalErrorPath = path.join(process.cwd(), "src/app/global-error.tsx");
     assert(fs.existsSync(globalErrorPath), "src/app/global-error.tsx must exist");
     const content = fs.readFileSync(globalErrorPath, "utf-8");
-    assert(content.includes('"use client"') || content.includes("'use client'"), "Must have 'use client'");
-    assert(content.includes("<html") && content.includes("<body"), "Must include <html> and <body> tags");
+    assert(
+      content.includes('"use client"') || content.includes("'use client'"),
+      "Must have 'use client'"
+    );
+    assert(
+      content.includes("<html") && content.includes("<body"),
+      "Must include <html> and <body> tags"
+    );
   });
 
   console.log("\n===============================================================");

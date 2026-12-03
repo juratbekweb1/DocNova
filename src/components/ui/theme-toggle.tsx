@@ -17,7 +17,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <button className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary opacity-50 shadow-sm">
+      <button className="border-border bg-surface text-foreground-secondary flex h-9 w-9 items-center justify-center rounded-xl border opacity-50 shadow-sm">
         <Sun className="h-4 w-4" />
       </button>
     );
@@ -27,7 +27,7 @@ export function ThemeToggle() {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary transition-all duration-200 hover:scale-105 hover:bg-border/50 hover:text-foreground shadow-sm"
+        className="border-border bg-surface text-foreground-secondary hover:bg-border/50 hover:text-foreground flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition-all duration-200 hover:scale-105"
         aria-label="Toggle theme"
       >
         {resolvedTheme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
@@ -39,7 +39,7 @@ export function ThemeToggle() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute right-0 mt-2 w-36 rounded-xl border border-border bg-surface-elevated shadow-lg overflow-hidden z-50"
+            className="border-border bg-surface-elevated absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border shadow-lg"
           >
             <button
               onClick={() => {

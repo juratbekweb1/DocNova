@@ -50,7 +50,7 @@ export default function AIToolsPage() {
   return (
     <div className="flex-1 space-y-6 p-8 pt-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">
+        <h2 className="text-foreground text-3xl font-bold tracking-tight">
           {t.aiToolsTitle || "AI Tools Center"}
         </h2>
         <p className="text-foreground-secondary mt-1">
@@ -58,15 +58,15 @@ export default function AIToolsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {tools.map((tool, i) => (
           <Link key={i} href={tool.href}>
-            <Card className="p-6 premium-card cursor-pointer hover:border-primary/50 transition-colors group h-full">
-              <div className="flex items-center gap-4 mb-4">
-                <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+            <Card className="premium-card hover:border-primary/50 group h-full cursor-pointer p-6 transition-colors">
+              <div className="mb-4 flex items-center gap-4">
+                <div className="bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground flex h-12 w-12 items-center justify-center rounded-lg transition-colors">
                   <tool.icon className="h-6 w-6" />
                 </div>
-                <h3 className="font-semibold text-lg text-foreground">{tool.name}</h3>
+                <h3 className="text-foreground text-lg font-semibold">{tool.name}</h3>
               </div>
               <p className="text-foreground-secondary text-sm">{tool.desc}</p>
             </Card>

@@ -8,9 +8,6 @@ export default async function DashboardHelpPage() {
   const session = await getServerSession(authOptions);
 
   return (
-    <HelpSupportCenter
-      defaultName={session?.user?.name}
-      defaultEmail={session?.user?.email}
-    />
+    <HelpSupportCenter defaultName={session?.user?.name} defaultEmail={session?.user?.email} />
   );
 }

@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useSession } from "next-auth/react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
-import { Loader2 } from "lucide-react"
+import * as React from "react";
+import { useSession } from "next-auth/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -16,11 +16,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { useToast } from "@/hooks/use-toast"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const profileFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -28,16 +28,16 @@ const profileFormSchema = z.object({
   bio: z.string().max(160).optional(),
   country: z.string().optional(),
   language: z.string().optional(),
-})
+});
 
-type ProfileFormValues = z.infer<typeof profileFormSchema>
+type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 export function ProfileForm() {
-  const { data: session, update } = useSession()
-  const { toast } = useToast()
-  const [isUpdating, setIsUpdating] = React.useState(false)
-  const [isUploading, setIsUploading] = React.useState(false)
-  const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const { data: session, update } = useSession();
+  const { toast } = useToast();
+  const [isUpdating, setIsUpdating] = React.useState(false);
+  const [isUploading, setIsUploading] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -48,7 +48,7 @@ export function ProfileForm() {
       country: ((session?.user as Record<string, unknown>)?.country as string) || "",
       language: ((session?.user as Record<string, unknown>)?.language as string) || "",
     },
-  })
+  });
 
   // Re-initialize default values when session loads
   React.useEffect(() => {
@@ -59,21 +59,21 @@ export function ProfileForm() {
         bio: ((session.user as Record<string, unknown>).bio as string) || "",
         country: ((session.user as Record<string, unknown>).country as string) || "",
         language: ((session.user as Record<string, unknown>).language as string) || "",
-      })
+      });
     }
-  }, [session, form])
+  }, [session, form]);
 
   async function onSubmit(data: ProfileFormValues) {
-    setIsUpdating(true)
+    setIsUpdating(true);
     try {
       const response = await fetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      })
+      });
 
       if (!response.ok) {
-        throw new Error("Failed to update profile")
+        throw new Error("Failed to update profile");
       }
 
       await update({
@@ -82,61 +82,61 @@ export function ProfileForm() {
         bio: data.bio,
         country: data.country,
         language: data.language,
-      })
+      });
 
       toast({
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
         variant: "success",
-      })
+      });
     } catch (_error) {
       toast({
         title: "Error",
         description: "Something went wrong. Please try again.",
         variant: "destructive",
-      })
+      });
     } finally {
-      setIsUpdating(false)
+      setIsUpdating(false);
     }
   }
 
   async function handleAvatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    setIsUploading(true)
-    const formData = new FormData()
-    formData.append("file", file)
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
 
     try {
       const response = await fetch("/api/user/avatar", {
         method: "POST",
         body: formData,
-      })
+      });
 
       if (!response.ok) {
-        throw new Error("Failed to upload avatar")
+        throw new Error("Failed to upload avatar");
       }
 
-      const { url } = await response.json()
-      
-      await update({ image: url })
+      const { url } = await response.json();
+
+      await update({ image: url });
 
       toast({
         title: "Avatar updated",
         description: "Your profile picture has been updated.",
         variant: "success",
-      })
+      });
     } catch (_error) {
       toast({
         title: "Error",
         description: "Could not upload image. Please try again.",
         variant: "destructive",
-      })
+      });
     } finally {
-      setIsUploading(false)
+      setIsUploading(false);
       if (fileInputRef.current) {
-        fileInputRef.current.value = ""
+        fileInputRef.current.value = "";
       }
     }
   }
@@ -146,15 +146,13 @@ export function ProfileForm() {
       <div className="flex items-center gap-6">
         <Avatar className="h-24 w-24">
           <AvatarImage src={session?.user?.image || ""} alt="Avatar" />
-          <AvatarFallback className="text-2xl bg-primary/10 text-primary">
+          <AvatarFallback className="bg-primary/10 text-primary text-2xl">
             {session?.user?.name?.charAt(0)?.toUpperCase() || "U"}
           </AvatarFallback>
         </Avatar>
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Profile Picture</h3>
-          <p className="text-sm text-foreground-secondary">
-            JPG, GIF or PNG. Max size of 2MB.
-          </p>
+          <p className="text-foreground-secondary text-sm">JPG, GIF or PNG. Max size of 2MB.</p>
           <input
             type="file"
             ref={fileInputRef}
@@ -185,9 +183,7 @@ export function ProfileForm() {
                 <FormControl>
                   <Input placeholder="Your name" {...field} />
                 </FormControl>
-                <FormDescription>
-                  This is your public display name.
-                </FormDescription>
+                <FormDescription>This is your public display name.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -201,9 +197,7 @@ export function ProfileForm() {
                 <FormControl>
                   <Input placeholder="johndoe" {...field} />
                 </FormControl>
-                <FormDescription>
-                  This is your unique URL namespace.
-                </FormDescription>
+                <FormDescription>This is your unique URL namespace.</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -260,5 +254,5 @@ export function ProfileForm() {
         </form>
       </Form>
     </div>
-  )
+  );
 }

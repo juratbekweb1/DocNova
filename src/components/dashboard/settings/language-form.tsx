@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -13,48 +13,48 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { useToast } from "@/hooks/use-toast"
-import { useLanguage } from "@/components/providers/language-provider"
-import { Card } from "@/components/ui/card"
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/components/providers/language-provider";
+import { Card } from "@/components/ui/card";
 
 const languageFormSchema = z.object({
   language: z.enum(["en", "uz", "ru"]),
-})
+});
 
-type LanguageFormValues = z.infer<typeof languageFormSchema>
+type LanguageFormValues = z.infer<typeof languageFormSchema>;
 
 export function LanguageForm() {
-  const { lang, setLang } = useLanguage()
-  const { toast } = useToast()
+  const { lang, setLang } = useLanguage();
+  const { toast } = useToast();
 
   const form = useForm<LanguageFormValues>({
     resolver: zodResolver(languageFormSchema),
     defaultValues: {
       language: (lang as "en" | "uz" | "ru") || "en",
     },
-  })
+  });
 
   function onSubmit(data: LanguageFormValues) {
-    setLang(data.language)
+    setLang(data.language);
     toast({
       title: "Language updated",
       description: "Your language preference has been saved.",
       variant: "success",
-    })
+    });
   }
 
   return (
     <Card className="p-6">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-md">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-md space-y-6">
           <FormField
             control={form.control}
             name="language"
@@ -84,5 +84,5 @@ export function LanguageForm() {
         </form>
       </Form>
     </Card>
-  )
+  );
 }
