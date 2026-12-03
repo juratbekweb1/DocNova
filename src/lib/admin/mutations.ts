@@ -155,6 +155,74 @@ export async function grantUserCredits(
   return { ok: true };
 }
 
+export const MAX_TOKEN_ADJUST = 500;
+
+/**
+ * Adds (delta > 0) or removes (delta < 0) academic tokens. A removal never takes the balance
+ * below zero: the guard is in the UPDATE itself, so a concurrent spend cannot race it.
+ * A reason is required because there is no token ledger: the audit row is the only record.
+ */
+export async function adjustAcademicTokens(
+  actor: AdminActor,
+  input: { userId: unknown; delta: unknown; reason: unknown }
+): Promise<MutationResult> {
+  const denied = requireSuperAdmin(actor);
+  if (denied) return denied;
+
+  const userId = cleanId(input.userId);
+  const delta = Number(input.delta);
+  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+  if (
+    !userId ||
+    !Number.isInteger(delta) ||
+    delta === 0 ||
+    Math.abs(delta) > MAX_TOKEN_ADJUST ||
+    reason.length < 3 ||
+    reason.length > 200
+  ) {
+    return fail("INVALID_INPUT");
+  }
+
+  const outcome = await prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id: userId },
+      select: { academicTokens: true, deletedAt: true },
+    });
+    if (!target || target.deletedAt) return { ok: false, error: "USER_NOT_FOUND" } as const;
+
+    const updated = await tx.user.updateMany({
+      where: {
+        id: userId,
+        deletedAt: null,
+        ...(delta < 0 ? { academicTokens: { gte: -delta } } : {}),
+      },
+      data: { academicTokens: { increment: delta } },
+    });
+    if (updated.count === 0) return { ok: false, error: "INSUFFICIENT_TOKENS" } as const;
+
+    const after = await tx.user.findUnique({
+      where: { id: userId },
+      select: { academicTokens: true },
+    });
+    return {
+      ok: true,
+      before: target.academicTokens,
+      after: after?.academicTokens ?? null,
+    } as const;
+  });
+
+  if (!outcome.ok) return fail(outcome.error);
+
+  await logAdminAction({
+    actor,
+    action: "ADMIN_TOKEN_ADJUST",
+    entityType: "User",
+    entityId: userId,
+    metadata: { delta, before: outcome.before, after: outcome.after, reason },
+  });
+  return { ok: true };
+}
+
 const PROMO_CODE = /^[A-Z0-9_-]{3,32}$/;
 const MAX_FIXED_DISCOUNT_UZS = 10_000_000;
 const MAX_PROMO_USES = 1_000_000;

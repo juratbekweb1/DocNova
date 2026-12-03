@@ -130,3 +130,16 @@ export function resolveTokenPackByAmount(amount: number): TokenPack | undefined 
     LEGACY_PACKS.find((p) => Math.abs(p.amountUzs - amount) < 1)
   );
 }
+
+/**
+ * Tokens bought with a TOKEN_PACK payment of `amount`, resolved the way payment fulfilment
+ * resolves it: a fixed pack first, then the custom price table for 1–500 tokens. null if neither.
+ */
+export function tokensForPackAmount(amount: number): number | null {
+  const fixed = resolveTokenPackByAmount(amount);
+  if (fixed) return fixed.tokens;
+  for (let tokens = 1; tokens <= 500; tokens++) {
+    if (calcCustomTokenPrice(tokens) === amount) return tokens;
+  }
+  return null;
+}

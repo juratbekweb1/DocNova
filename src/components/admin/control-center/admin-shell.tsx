@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   BarChart3,
   Bot,
+  Coins,
   CreditCard,
   History,
   LayoutDashboard,
@@ -18,6 +19,7 @@ const NAV: NavItem[] = [
   { href: "/super-admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/super-admin/users", label: "Foydalanuvchilar", icon: Users },
   { href: "/super-admin/finance", label: "Moliya", icon: Wallet },
+  { href: "/super-admin/tokens", label: "Tokenlar", icon: Coins },
   { href: "/admin/ai-analytics", label: "AI tahlili", icon: Bot },
   { href: "/admin/pricing", label: "Tariflar", icon: CreditCard },
   { href: "/admin/promo", label: "Promo kodlar", icon: Tag },

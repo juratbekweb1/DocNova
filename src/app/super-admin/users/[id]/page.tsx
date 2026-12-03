@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { getAdminActor } from "@/lib/admin/authz";
 import { logAdminAction } from "@/lib/admin/audit";
-import { MAX_CREDIT_GRANT } from "@/lib/admin/mutations";
+import { MAX_CREDIT_GRANT, MAX_TOKEN_ADJUST } from "@/lib/admin/mutations";
 import { getUserDetail } from "@/lib/admin/queries/users";
 import { getFeatureLabel } from "@/lib/super-admin-analytics";
 import { isPaidTransactionStatus } from "@/lib/billing/payment-status";
@@ -17,7 +17,12 @@ import {
   formatUsd,
   formatUzs,
 } from "@/components/admin/control-center/format";
-import { changePlanAction, changeRoleAction, grantCreditsAction } from "./actions";
+import {
+  adjustTokensAction,
+  changePlanAction,
+  changeRoleAction,
+  grantCreditsAction,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -28,12 +33,17 @@ const RESULT_MESSAGES: Record<string, { tone: "ok" | "error"; text: string }> = 
   CANNOT_CHANGE_OWN_ROLE: { tone: "error", text: "O'z rolingizni o'zgartira olmaysiz." },
   LAST_SUPER_ADMIN: { tone: "error", text: "Oxirgi Super Admin'ni tushirib bo'lmaydi." },
   USER_NOT_FOUND: { tone: "error", text: "Foydalanuvchi topilmadi yoki o'chirilgan." },
+  INSUFFICIENT_TOKENS: {
+    tone: "error",
+    text: "Tokenlar yetarli emas: balans manfiy bo'la olmaydi.",
+  },
 };
 
 const ACTION_LABELS: Record<string, string> = {
   ADMIN_USER_ROLE_CHANGE: "Rol o'zgartirildi",
   ADMIN_USER_PLAN_CHANGE: "Tarif o'zgartirildi",
   ADMIN_USER_CREDIT_GRANT: "Kredit berildi",
+  ADMIN_TOKEN_ADJUST: "Token tuzatildi",
   ADMIN_USER_VIEW: "Karta ko'rildi",
 };
 
@@ -56,6 +66,10 @@ function describeChange(metadata: unknown): string {
   const to = m.to as Record<string, unknown> | undefined;
   if (from?.plan && to?.plan) return `${String(from.plan)} → ${String(to.plan)}`;
   if (typeof m.credits === "number") return `+${m.credits}`;
+  if (typeof m.delta === "number") {
+    const delta = m.delta > 0 ? `+${m.delta}` : String(m.delta);
+    return typeof m.reason === "string" ? `${delta} · ${m.reason}` : delta;
+  }
   return "";
 }
 
@@ -263,6 +277,43 @@ export default async function SuperAdminUserDetailPage({
                       className={`${inputClass} flex-1`}
                     />
                     <ConfirmSubmit message={`${name}ga AI kredit berasizmi?`}>Berish</ConfirmSubmit>
+                  </div>
+                </form>
+
+                <form action={adjustTokensAction} className="space-y-1.5">
+                  <input type="hidden" name="id" value={u.id} />
+                  <label htmlFor="delta" className="block text-xs text-slate-400">
+                    Akademik token: qo&apos;shish (+) yoki olish (−), ±{MAX_TOKEN_ADJUST} gacha
+                  </label>
+                  <input
+                    id="delta"
+                    type="number"
+                    name="delta"
+                    min={-MAX_TOKEN_ADJUST}
+                    max={MAX_TOKEN_ADJUST}
+                    step={1}
+                    required
+                    defaultValue={1}
+                    className={`${inputClass} w-full`}
+                  />
+                  <label htmlFor="reason" className="sr-only">
+                    Sabab
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="reason"
+                      name="reason"
+                      required
+                      minLength={3}
+                      maxLength={200}
+                      placeholder="Sabab (audit logga yoziladi)"
+                      className={`${inputClass} flex-1`}
+                    />
+                    <ConfirmSubmit
+                      message={`${name} akademik tokenlarini o'zgartirasizmi? Joriy balans: ${u.academicTokens}.`}
+                    >
+                      Saqlash
+                    </ConfirmSubmit>
                   </div>
                 </form>
               </div>

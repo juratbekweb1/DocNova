@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAdminActor } from "@/lib/admin/authz";
 import {
+  adjustAcademicTokens,
   changeUserPlan,
   changeUserRole,
   grantUserCredits,
@@ -45,6 +46,16 @@ export async function changeRoleAction(formData: FormData) {
 export async function changePlanAction(formData: FormData) {
   await run(formData, (actor) =>
     changeUserPlan(actor, { userId: formData.get("id"), plan: formData.get("plan") })
+  );
+}
+
+export async function adjustTokensAction(formData: FormData) {
+  await run(formData, (actor) =>
+    adjustAcademicTokens(actor, {
+      userId: formData.get("id"),
+      delta: formData.get("delta"),
+      reason: formData.get("reason"),
+    })
   );
 }
 
