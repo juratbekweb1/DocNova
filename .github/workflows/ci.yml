@@ -29,11 +29,12 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
-      - name: Type Check
-        run: npx tsc --noEmit
-
+      # tsc needs the generated @prisma/client types, so generate first.
       - name: Prisma Generate
         run: npx prisma generate
+
+      - name: Type Check
+        run: npx tsc --noEmit
 
       - name: Build Next.js
         run: npm run build
