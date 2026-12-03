@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowRight, FileCheck2, Lock, Plus, ScanSearch, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
@@ -10,7 +10,14 @@ import { useLandingCopy } from "./landing-i18n";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Reveal on scroll, once. Respects reduced motion. */
+/**
+ * Reveal on scroll, once. Respects reduced motion.
+ *
+ * The server renders the content visible: it is hidden only after hydration,
+ * and only when it starts below the fold. On a slow connection or with
+ * JavaScript off the section never stays blank, and text already on screen
+ * never blinks out.
+ */
 export function Reveal({
   children,
   className,
@@ -21,14 +28,24 @@ export function Reveal({
   delay?: number;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [belowFold, setBelowFold] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduce) return;
+    if (el.getBoundingClientRect().top > window.innerHeight) setBelowFold(true);
+  }, [reduce]);
+
+  const hidden = belowFold && !inView;
   return (
     <motion.div
+      ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.9, delay, ease: EASE }}
+      initial={false}
+      animate={hidden ? { opacity: 0, y: 22 } : { opacity: 1, y: 0 }}
+      transition={hidden ? { duration: 0 } : { duration: 0.9, delay, ease: EASE }}
     >
       {children}
     </motion.div>

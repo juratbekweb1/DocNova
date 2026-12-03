@@ -545,7 +545,9 @@ describe("<ImageTopicParser />", () => {
   it("renders 'Rasm tashlash' button inside both 'Talabalar uchun' sections linking to image mode", () => {
     const { unmount } = render(<ServicesGridSection />);
 
-    expect(screen.getByText(/Talabalar uchun \(5 ta bo‘lim\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /Talabalar uchun \(7 ta bo‘lim\)/i })
+    ).toBeInTheDocument();
     const homeRasmLinks = screen.getAllByRole("link", { name: /Rasm tashlash/i });
     expect(homeRasmLinks.length).toBeGreaterThanOrEqual(2);
     expect(

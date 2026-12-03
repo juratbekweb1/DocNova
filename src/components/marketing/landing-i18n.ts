@@ -32,7 +32,7 @@ const uz = {
     titleB: "o‘quv yili.",
     lead: "Kurs ishidan himoya slaydlarigacha — har bir bo‘lim OTM talablari asosida qurilgan. Bo‘limni tanlang yoki mavzular yozilgan rasmni yuklang.",
     image: "Rasm tashlash",
-    tabStudents: "Talabalar uchun (5 ta bo‘lim)",
+    tabStudents: "Talabalar uchun (7 ta bo‘lim)",
     tabServices: "Asosiy xizmatlar (9 ta bo‘lim)",
     modules: {
       coursework: {
@@ -339,7 +339,7 @@ const ru: LandingCopy = {
     titleB: "учебный год.",
     lead: "От курсовой до слайдов для защиты — каждый раздел построен по требованиям вузов. Выберите раздел или загрузите фото со списком тем.",
     image: "Загрузить фото",
-    tabStudents: "Студентам (5 разделов)",
+    tabStudents: "Студентам (7 разделов)",
     tabServices: "Основные сервисы (9 разделов)",
     modules: {
       coursework: {
@@ -638,7 +638,7 @@ const en: LandingCopy = {
     titleB: "academic year.",
     lead: "From coursework to defence slides — every section follows university requirements. Pick a section or upload a photo of your topic list.",
     image: "Upload a photo",
-    tabStudents: "For students (5 sections)",
+    tabStudents: "For students (7 sections)",
     tabServices: "Core services (9 sections)",
     modules: {
       coursework: {
@@ -931,7 +931,7 @@ const tr: LandingCopy = {
     titleB: "eğitim yılı.",
     lead: "Dönem ödevinden savunma slaytlarına kadar her bölüm üniversite gerekliliklerine göre hazırlandı. Bir bölüm seçin ya da konu listesinin fotoğrafını yükleyin.",
     image: "Fotoğraf yükle",
-    tabStudents: "Öğrenciler için (5 bölüm)",
+    tabStudents: "Öğrenciler için (7 bölüm)",
     tabServices: "Temel hizmetler (9 bölüm)",
     modules: {
       coursework: {
