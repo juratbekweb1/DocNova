@@ -1,4 +1,5 @@
-export const maxDuration = 60;
+// Long works are written section by section in parallel; see lib/academic/section-writer.
+export const maxDuration = 300;
 import { aiFairShareGate } from "@/lib/ai/fair-share";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
@@ -15,6 +16,7 @@ import {
   auditAndSanitizeAcademicContent,
   buildControlledAcademicPrompt,
 } from "@/lib/academic-content-architect";
+import { writeAcademicChapters, AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
 import { analyzeSampleDocument } from "@/lib/academic-sample-intelligence";
 import { IMAGE_TOPICS_CONTEXT_MARKER } from "@/lib/academic/topic-fidelity";
 import { extractBase64Image } from "@/lib/academic/topic-parser";
@@ -1498,7 +1500,108 @@ Oliy ta'lim muassasalari va soha tashkilotlari uchun quyidagi amaliy tavsiyalar 
     });
   }
 
-  return pages.slice(0, targetPages);
+  return applyAiSectionsToPages(pages.slice(0, targetPages), aiChapters);
+}
+
+const MIN_AI_SECTION_WORDS = 80;
+
+/** 10–40 pages is what one request can write in time (see lib/academic/section-writer). */
+function clampCourseworkPages(raw: unknown): number {
+  const n = parseInt(String(raw ?? ""), 10);
+  return Math.max(10, Math.min(40, Number.isFinite(n) ? n : 19));
+}
+
+function countWordsIn(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/** Split text at paragraph boundaries into `n` parts of roughly equal word count. */
+function splitIntoPageChunks(text: string, n: number): string[] {
+  const paras = text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (n <= 1 || paras.length <= 1) return [text.trim()];
+  const perChunk = countWordsIn(text) / n;
+  const chunks: string[][] = [[]];
+  let acc = 0;
+  for (const p of paras) {
+    if (acc >= perChunk * chunks.length && chunks.length < n && chunks[chunks.length - 1].length) {
+      chunks.push([]);
+    }
+    chunks[chunks.length - 1].push(p);
+    acc += countWordsIn(p);
+  }
+  return chunks.map((c) => c.join("\n\n"));
+}
+
+/**
+ * The page builder above lays out a fixed skeleton where only the first page of each
+ * section receives AI text and the "(Davomi)" pages fall back to generic filler.
+ * When the AI wrote a section, spread that real text over all of the section's pages
+ * instead, and drop pages that would otherwise only hold filler.
+ */
+function applyAiSectionsToPages(
+  pages: CourseworkPage[],
+  aiChapters?: CourseworkAiChapters
+): CourseworkPage[] {
+  if (!aiChapters) return pages;
+
+  const keyFor = new Map<number, string>();
+  const titlesByType = new Map<string, string[]>();
+  pages.forEach((page, idx) => {
+    if (page.type === "intro") keyFor.set(idx, "kirishContent");
+    else if (page.type === "conclusion") keyFor.set(idx, "xulosaContent");
+    else if (/^chapter[123]$/.test(page.type)) {
+      const titles = titlesByType.get(page.type) ?? [];
+      if (!titles.includes(page.title)) titles.push(page.title);
+      titlesByType.set(page.type, titles);
+      const sub = titles.indexOf(page.title) + 1;
+      if (sub <= 3) keyFor.set(idx, `sub${page.type.slice(-1)}_${sub}`);
+    }
+  });
+
+  const groups = new Map<string, number[]>();
+  keyFor.forEach((key, idx) => groups.set(key, [...(groups.get(key) ?? []), idx]));
+
+  const replaced = new Map<number, string | null>();
+  groups.forEach((indexes, key) => {
+    const text = aiChapters[key as keyof CourseworkAiChapters];
+    if (typeof text !== "string" || countWordsIn(text) < MIN_AI_SECTION_WORDS) return;
+
+    const first = pages[indexes[0]].content;
+    const prefix =
+      key === "kirishContent" || key === "xulosaContent"
+        ? (first.match(/^# [^\n]*\n+/m)?.[0] ?? "")
+        : (first.match(/^[\s\S]*?^## [^\n]*\n+/m)?.[0] ?? "");
+
+    let body = text.trim();
+    if (key === "sub2_1") {
+      const table = aiChapters.sub2_table
+        ? renderTableMarkdown(aiChapters.sub2_table)
+        : aiChapters.sub2_table_md || "";
+      if (table) body += `\n\n${table.trim()}`;
+    }
+
+    const chunks = splitIntoPageChunks(body, indexes.length);
+    indexes.forEach((pageIdx, i) => {
+      if (i === 0) replaced.set(pageIdx, `${prefix}${chunks[0] ?? ""}`.trim());
+      else replaced.set(pageIdx, chunks[i] ? chunks[i] : null);
+    });
+  });
+
+  if (replaced.size === 0) return pages;
+
+  const result: CourseworkPage[] = [];
+  pages.forEach((page, idx) => {
+    if (!replaced.has(idx)) {
+      result.push(page);
+      return;
+    }
+    const content = replaced.get(idx);
+    if (content) result.push({ ...page, content });
+  });
+  return result.map((page, idx) => ({ ...page, pageNumber: idx + 1 }));
 }
 
 /**
@@ -1746,6 +1849,7 @@ Javobni toza Markdown formatida (# 1. [Mavzu], # 2. [Mavzu]...) tarzida yozing.`
             : "Siz oliy ta'lim professori va kurs ishlari bo'yicha yetakchi ekspertsiz. Rasmdagi barcha mavzularni ajratib olib, har biriga belgilangan sahifalar soni bo'yicha to'liq ish yozib bering.",
           temperature: 0.2,
           maxOutputTokens: 8192,
+          timeoutMs: 150_000,
           inlineData: extractedImage,
         });
 
@@ -1884,7 +1988,7 @@ Faqat quyidagi JSON formatida qaytaring:
       studentName: cleanStudentName,
       teacherName: cleanTeacherName,
       year: String(year || new Date().getFullYear()).slice(0, 10),
-      pageCount: String(pageCount || "19").slice(0, 10),
+      pageCount: String(clampCourseworkPages(pageCount)),
       language: lang,
       outline: chosenOutline,
     };
@@ -1893,8 +1997,8 @@ Faqat quyidagi JSON formatida qaytaring:
     let modelUsed = "docnova-coursework-engine";
     let inputTokens = 0;
     let outputTokens = 0;
-    let status: "SUCCESS" | "FAILED" = "SUCCESS";
-    let errorCode: string | undefined;
+    const status = "SUCCESS" as const;
+    const errorCode: string | undefined = undefined;
 
     const architected = buildControlledAcademicPrompt({
       moduleType: "COURSEWORK",
@@ -1910,70 +2014,37 @@ Faqat quyidagi JSON formatida qaytaring:
     });
 
     try {
-      const chapterPrompt = `${architected.userPrompt}
-
-TASDIQLANGAN REJA:
-- Kirish
-${data.outline?.chapters.map((ch) => `- ${ch.title}:\n${ch.subsections.map((s) => `  * ${s}`).join("\n")}`).join("\n")}
-- Xulosa va amaliy tavsiyalar
-
-QAT'IY AKADEMIK TALABLAR VA CHEKLOV (MAVZUGA 100% MOSLIK):
-1. Siz FAQAT VA FAQAT «${data.topic}» mavzusi bo'yicha yozasiz. Boshqa umumiy yoki begona mavzularga chalg'ish qat'iyan taqiqlanadi!
-2. Har bir bo'limda «${data.topic}» tushunchasi chuqur ilmiy atamalar, aniq mezonlar va faktlar asosida tahlil qilinsin.
-3. Asossiz yoki to'qima statistik raqamlarni (masalan, 70%, 85%, 98% aniqlik deb) fakt sifatida keltirish QAT'IYAN MAN ETILADI. Agar raqamlar bo'lsa, ularning rasmiy manbasi ko'rsatilsin yoki muallifning prognoz modeli deb belgilansin.
-4. 2.1, 2.2 va 2.3-bo'limlar bir-birini takrorlamasin:
-   - sub2_1: «${data.topic}»ning O'zbekistondagi bugungi kundagi real amaliy holati va ko'rsatkichlari.
-   - sub2_table: «${data.topic}» bo'yicha tahliliy jadval (title, headers, kamida 3 ta qator rows va manba ko'rsatilgan sourceNote).
-   - sub2_2: «${data.topic}» sohasida aniqlangan tizimli muammolar, to'siqlar va institutsional bo'shliqlar (2.1-bandni takrorlamasdan).
-   - sub2_3: Jarayonlarni optimallashtirish, samaradorlikni oshirish va maqsadli ko'rsatkichlar.
-5. sub3_1: «${data.topic}» bo'yicha 3 bosqichli «Yo'l xaritasi» (tayyorgarlik, asosiy joriy etish, monitoring).
-6. sub3_2: Kutilayotgan ijtimoiy-iqtisodiy, ilmiy yoki tarmoq samaradorligi tahlili.
-7. sub3_3: Universitetlar, vazirliklar yoki korxonalar uchun amaliy tavsiyalar.
-8. xulosaContent: 5-6 ta tizimli, chuqur ilmiy xulosa va tavsiyalar.
-9. references: «${data.topic}» va «${data.subject}»ga bevosita aloqador kamida ${architected.budget.requiredReferencesCount} ta real GOST manbalari (Qonunlar, Farmonlar, sohaviy darsliklar, ilmiy maqolalar, lex.uz, edu.uz).
-
-Javobni FAQAT quyidagi JSON formatida qaytaring:
-{
-  "kirishContent": "...",
-  "sub1_1": "...",
-  "sub1_2": "...",
-  "sub1_3": "...",
-  "sub2_1": "...",
-  "sub2_table": {
-    "title": "...",
-    "headers": ["№", "Mezon", "An'anaviy holat", "Yangi model", "Kutilayotgan samara"],
-    "rows": [["1", "...", "...", "...", "..."]],
-    "sourceNote": "Manba: ..."
-  },
-  "sub2_2": "...",
-  "sub2_3": "...",
-  "sub3_1": "...",
-  "sub3_2": "...",
-  "sub3_3": "...",
-  "xulosaContent": "...",
-  "references": ["...", "..."]
-}
-`;
-      const geminiRes = await generateGeminiJson<CourseworkAiChapters>(chapterPrompt, {
-        temperature: 0.2,
-        maxOutputTokens: architected.budget.recommendedGeminiMaxTokens,
-        timeoutMs: 28_000,
-        systemInstruction: architected.systemInstruction,
+      const written = await writeAcademicChapters({
+        topic: data.topic,
+        subject: data.subject,
+        language: lang,
+        workLabel: lang === "ru" ? "Курсовая работа" : "Kurs ishi",
+        moduleType: "COURSEWORK",
+        pageCount: data.pageCount || "19",
+        outline: chosenOutline.chapters,
+        context: sanitizedTemplate || undefined,
+        referencesCount: architected.budget.requiredReferencesCount,
       });
-
-      if (
-        geminiRes.data &&
-        (geminiRes.data.kirishContent || geminiRes.data.sub1_1 || geminiRes.data.chapter1Content)
-      ) {
-        aiChapters = geminiRes.data;
-        modelUsed = geminiRes.modelUsed;
-        inputTokens = geminiRes.usage.promptTokenCount;
-        outputTokens = geminiRes.usage.candidatesTokenCount;
-      }
+      aiChapters = written.chapters;
+      modelUsed = written.modelUsed;
+      inputTokens = written.inputTokens;
+      outputTokens = written.outputTokens;
     } catch (geminiErr) {
-      console.warn("[GEMINI_COURSEWORK_FALLBACK]", geminiErr);
-      status = "SUCCESS";
-      errorCode = "AI_FALLBACK";
+      // No template filler and no charge: the student gets an honest error and keeps the credit.
+      console.warn("[GEMINI_COURSEWORK_FAILED]", geminiErr);
+      await trackAIUsage({
+        userId,
+        plan,
+        feature: "COURSEWORK",
+        provider: "gemini",
+        status: "FAILED",
+        requestDurationMs: Date.now() - startTime,
+        errorCode: "AI_UNAVAILABLE_NO_CHARGE",
+      });
+      return NextResponse.json(
+        { error: AI_UNAVAILABLE_MESSAGE, retryable: true, creditRefunded: false },
+        { status: 503 }
+      );
     }
 
     const academicPages = generateAcademicPages(data, aiChapters);

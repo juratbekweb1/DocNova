@@ -1829,7 +1829,7 @@ describe("<ImageTopicParser />", () => {
         screen.getByPlaceholderText(/Yashil energetika va quyosh panellari istiqbollari/i)
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Kutilayotgan hajm (Sahifalar soni: 1 — 500 betgacha)")
+        screen.getByText("Kutilayotgan hajm (Sahifalar soni: 5 — 30 bet)")
       ).toBeInTheDocument();
 
       // Fill in subject
@@ -1888,7 +1888,7 @@ describe("<ImageTopicParser />", () => {
           screen.getByPlaceholderText(/Yashil energetika va quyosh panellari istiqbollari/i)
         ).toBeInTheDocument();
         expect(
-          screen.getByText("Kutilayotgan hajm (Sahifalar soni: 1 — 500 betgacha)")
+          screen.getByText("Kutilayotgan hajm (Sahifalar soni: 5 — 30 bet)")
         ).toBeInTheDocument();
       });
 
@@ -1910,7 +1910,7 @@ describe("<ImageTopicParser />", () => {
       // Case A: Topic textarea is visible
       expect(container.querySelector('textarea[name="topic"]')).toBeInTheDocument();
       expect(
-        screen.getByText("Kutilayotgan hajm (Sahifalar soni: 50 — 500 betgacha)")
+        screen.getByText("Kutilayotgan hajm (Sahifalar soni: 40 — 80 bet)")
       ).toBeInTheDocument();
 
       // Case B: Upload an image file
@@ -1952,7 +1952,7 @@ describe("<ImageTopicParser />", () => {
 
       // Case A: Topic textarea is visible
       expect(container.querySelector('textarea[name="topic"]')).toBeInTheDocument();
-      expect(screen.getByText("Hajm (sahifalar soni: 1 — 500 betgacha)")).toBeInTheDocument();
+      expect(screen.getByText("Hajm (sahifalar soni: 10 — 40 bet)")).toBeInTheDocument();
 
       // Case B: Upload an image file
       const fileInput = container.querySelector(

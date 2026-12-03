@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
   let userId: string | undefined;
   let plan = "FREE";
   let creditDeducted = false;
+  let aiEnriched = false;
 
   try {
     const body = (await req.json().catch(() => ({}))) as Partial<AmaliyIshFormInput> & {
@@ -292,8 +293,8 @@ ${domainRequirements}`;
 
         const aiRes = await generateGeminiJson<AiAmaliyEnrichment>(prompt, {
           temperature: 0.3,
-          maxOutputTokens: 2500,
-          timeoutMs: 16_000,
+          maxOutputTokens: 4096,
+          timeoutMs: 45_000,
         });
 
         const data = aiRes.data;
@@ -381,13 +382,14 @@ ${domainRequirements}`;
             document.references = data.references;
           }
           document.markdown = renderAmaliyIshToMarkdown(document);
+          aiEnriched = true;
         }
       } catch {
-        // Fallback to deterministic mathematical document seamlessly
+        // The calculated document is still returned, but without AI text it is not charged.
       }
     }
 
-    if (userId) {
+    if (userId && aiEnriched) {
       await deductUserAiCredit(userId, "coursework");
       creditDeducted = true;
     }
@@ -400,6 +402,7 @@ ${domainRequirements}`;
           plan,
           feature: "AMALIY_ISH",
           status: "SUCCESS",
+          errorCode: aiEnriched ? undefined : "AI_UNAVAILABLE_NO_CHARGE",
           requestDurationMs: Date.now() - startTime,
         });
       } catch {

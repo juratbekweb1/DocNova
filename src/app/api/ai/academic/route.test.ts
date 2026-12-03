@@ -92,17 +92,39 @@ describe("Academic / Coursework / Amaliy-ish Topic Fidelity Integration", () => 
         "Demak, kriptografiya va RSA shifrlash Eyler funksiyasi hamda ochiq kalit mexanizmi orqali yuqori darajadagi ma'lumot himoyasini ta'minlaydi.",
     };
 
-    mockGenerateGeminiJson
-      .mockResolvedValueOnce({
-        data: offTopicChapters,
+    const repeatToLength = (sentence: string) =>
+      Array.from({ length: 45 }, () => sentence).join(" ");
+    mockGenerateGeminiContent.mockImplementation(async (prompt: string) => {
+      const isKirish = prompt.includes("SIZ HOZIR FAQAT SHU QISMNI YOZASIZ: «KIRISH»");
+      const isTopicRetry = prompt.includes("mavzudan chetga chiqdi");
+      const text =
+        isKirish && !isTopicRetry
+          ? repeatToLength(offTopicChapters.kirishContent)
+          : repeatToLength(
+              `${onTopicCryptoChapters.kirishContent} ${onTopicCryptoChapters.sub1_1}`
+            );
+      return {
+        text,
         modelUsed: "gemini-2.5-flash",
-        usage: { promptTokenCount: 300, candidatesTokenCount: 250 },
-      })
-      .mockResolvedValueOnce({
-        data: onTopicCryptoChapters,
-        modelUsed: "gemini-2.5-flash",
-        usage: { promptTokenCount: 420, candidatesTokenCount: 620 },
-      });
+        usage: { promptTokenCount: 100, candidatesTokenCount: 300 },
+      };
+    });
+    mockGenerateGeminiJson.mockResolvedValue({
+      data: {
+        sub2_table: {
+          title: "RSA kalit uzunliklari",
+          headers: ["№", "Mezon", "1024", "2048", "4096"],
+          rows: [["1", "Xavfsizlik", "Past", "Yuqori", "Juda yuqori"]],
+          sourceNote: "Manba: NIST",
+        },
+        references: Array.from(
+          { length: 10 },
+          (_, i) => `Muallif ${i + 1}. Kriptografiya asoslari. — Toshkent, 2023.`
+        ),
+      },
+      modelUsed: "gemini-2.5-flash",
+      usage: { promptTokenCount: 100, candidatesTokenCount: 200 },
+    });
 
     const imageTemplate = formatImageTopicsTemplateContext(
       [
@@ -133,19 +155,23 @@ describe("Academic / Coursework / Amaliy-ish Topic Fidelity Integration", () => 
 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
-    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(2);
-
-    const firstPrompt = mockGenerateGeminiJson.mock.calls[0][0] as string;
+    const firstPrompt = mockGenerateGeminiContent.mock.calls[0][0] as string;
     expect(firstPrompt).toContain(IMAGE_TOPICS_CONTEXT_MARKER);
     expect(firstPrompt).toContain("1. Kriptografiya va RSA shifrlash");
     expect(firstPrompt).toContain("Eyler funksiyasi va ochiq kalit matematik asosi");
 
-    const retryOptions = mockGenerateGeminiJson.mock.calls[1][1] as { temperature: number };
-    expect(retryOptions.temperature).toBe(0.12);
+    const topicRetry = mockGenerateGeminiContent.mock.calls.find(([prompt]) =>
+      String(prompt).includes("mavzudan chetga chiqdi")
+    );
+    expect(topicRetry).toBeDefined();
+    expect((topicRetry![1] as { temperature: number }).temperature).toBe(0.15);
 
     expect(json.result).toContain("RSA shifrlash");
     expect(json.result).toContain("Eyler funksiyasi");
     expect(json.result).not.toContain("Tomchilatib sug'orish");
+
+    mockGenerateGeminiContent.mockReset();
+    mockGenerateGeminiJson.mockReset();
   });
 
   it("preserves image topics in /api/ai/academic generate-exam-prep and retries off-topic exam questions", async () => {

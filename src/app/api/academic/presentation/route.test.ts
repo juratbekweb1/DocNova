@@ -60,7 +60,13 @@ describe("Academic presentation rounding & anonymous docx export", () => {
   });
 
   it("rounds fractional slidesCount (e.g. 2.5 from '2-3' range) to an integer count", async () => {
-    mockGenerateGeminiJson.mockRejectedValueOnce(new Error("Gemini busy -> test fallback"));
+    mockGenerateGeminiJson.mockResolvedValueOnce({
+      data: {
+        slides: [1, 2, 3].map((n) => ({ title: `Slayd ${n}`, bulletPoints: ["Tezis"] })),
+      },
+      modelUsed: "gemini-test",
+      usage: { promptTokenCount: 10, candidatesTokenCount: 10, totalTokenCount: 20, durationMs: 1 },
+    });
 
     const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
       method: "POST",
@@ -75,9 +81,26 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     const json = await res.json();
 
     expect(res.status).toBe(200);
+    expect(mockGenerateGeminiJson.mock.calls[0][0]).toContain("SLAYDLAR SONI: 3 ta slayd");
     expect(json.slidesCount).toBe(3);
-    expect(json.slides).toHaveLength(3);
     expect(json.slides.map((s: { slideNumber: number }) => s.slideNumber)).toEqual([1, 2, 3]);
+  });
+
+  it("returns a retryable error without charging when Gemini fails", async () => {
+    mockGenerateGeminiJson.mockRejectedValueOnce(new Error("Gemini busy"));
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Raqamli iqtisodiyot", slidesCount: 5 }),
+    });
+
+    const res = await presentationPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(json.retryable).toBe(true);
+    expect(mockDeductUserAiCredit).not.toHaveBeenCalled();
   });
 
   it("allows unauthenticated POST /api/academic/export-docx so /academic/image-topics downloads work without login", async () => {
