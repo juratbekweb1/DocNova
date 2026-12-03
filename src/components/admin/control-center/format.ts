@@ -32,6 +32,13 @@ export function formatUsd(value: number): string {
   return `$${value.toFixed(2)}`;
 }
 
+/** Dollars for per-request amounts, which are usually far below a cent. */
+export function formatUsdFine(value: number): string {
+  if (value === 0) return "$0";
+  if (Math.abs(value) >= 0.01) return formatUsd(value);
+  return `$${Number(value.toPrecision(2))}`;
+}
+
 export function formatPercent(value: number): string {
   return `${trim(value)}%`;
 }

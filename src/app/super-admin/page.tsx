@@ -101,6 +101,7 @@ export default async function SuperAdminDashboardPage({
               label="AI xarajati (taxminiy)"
               value={formatUsd(kpis.data.aiCostUsd.current)}
               comparison={kpis.data.aiCostUsd}
+              higherIsBetter={false}
               note="so'rov tokenlari bo'yicha"
             />
             <KpiCard
@@ -152,7 +153,7 @@ export default async function SuperAdminDashboardPage({
           </Panel>
           <Panel
             title="AI xarajati (taxminiy)"
-            description="AIUsage yozuvlaridagi taxminiy narx, USD. Model narxlari 5-bosqichda aniqlashtiriladi."
+            description="AIUsage yozuvlaridagi taxminiy narx, USD (barcha modellar uchun bir xil stavka). Batafsil: AI tahlili."
           >
             {series.ok ? (
               <DailyChart

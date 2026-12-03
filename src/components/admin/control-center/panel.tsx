@@ -56,7 +56,16 @@ export function EmptyState({ children }: { children: ReactNode }) {
 }
 
 /** Period-over-period change, with a word as well as the arrow so it never relies on color. */
-export function DeltaBadge({ current, previous }: { current: number; previous: number }) {
+export function DeltaBadge({
+  current,
+  previous,
+  higherIsBetter = true,
+}: {
+  current: number;
+  previous: number;
+  /** false for costs and errors: a rise is then shown in the warning tone. */
+  higherIsBetter?: boolean;
+}) {
   const delta = computeDelta(current, previous);
   if (delta.kind === "none") {
     return <span className="text-xs text-slate-500">oldingi davrda ham 0</span>;
@@ -70,8 +79,9 @@ export function DeltaBadge({ current, previous }: { current: number; previous: n
     return <span className="text-xs text-slate-400">≈ o&apos;zgarishsiz</span>;
   }
   const up = delta.direction === "up";
+  const good = up === higherIsBetter;
   return (
-    <span className={`text-xs font-medium ${up ? "text-emerald-300" : "text-amber-300"}`}>
+    <span className={`text-xs font-medium ${good ? "text-emerald-300" : "text-amber-300"}`}>
       {up ? "▲" : "▼"} {text} {up ? "o'sish" : "kamayish"}
     </span>
   );
@@ -82,11 +92,13 @@ export function KpiCard({
   value,
   comparison,
   note,
+  higherIsBetter,
 }: {
   label: string;
   value: string;
   comparison?: { current: number; previous: number };
   note?: string;
+  higherIsBetter?: boolean;
 }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
@@ -95,7 +107,7 @@ export function KpiCard({
         {value}
       </p>
       <div className="mt-1.5 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-0.5">
-        {comparison && <DeltaBadge {...comparison} />}
+        {comparison && <DeltaBadge {...comparison} higherIsBetter={higherIsBetter} />}
         {note && <span className="text-[11px] text-slate-500">{note}</span>}
       </div>
     </div>

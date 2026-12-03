@@ -20,7 +20,7 @@ const NAV: NavItem[] = [
   { href: "/super-admin/users", label: "Foydalanuvchilar", icon: Users },
   { href: "/super-admin/finance", label: "Moliya", icon: Wallet },
   { href: "/super-admin/tokens", label: "Tokenlar", icon: Coins },
-  { href: "/admin/ai-analytics", label: "AI tahlili", icon: Bot },
+  { href: "/super-admin/ai", label: "AI tahlili", icon: Bot },
   { href: "/admin/pricing", label: "Tariflar", icon: CreditCard },
   { href: "/admin/promo", label: "Promo kodlar", icon: Tag },
   { href: "/super-admin/legacy", label: "Eski hisobot", icon: History },
