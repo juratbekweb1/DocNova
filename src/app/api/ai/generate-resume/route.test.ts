@@ -101,6 +101,32 @@ describe("POST /api/ai/generate-resume", () => {
     expect(json.success).toBe(true);
   });
 
+  it("rejects look-alike origins and localhost once an app URL is configured", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://www.docnova.uz");
+
+    for (const origin of [
+      "https://www.docnova.uz.evil.example",
+      "https://www.docnova.uz@evil.example",
+      "http://localhost:3000",
+    ]) {
+      const res = await POST(
+        makeRequest({ rawInput: "Frontend developer, 3 years of React." }, { origin })
+      );
+      expect(res.status).toBe(403);
+    }
+
+    const ok = await POST(
+      makeRequest(
+        { rawInput: "Frontend developer, 3 years of React." },
+        { origin: "https://www.docnova.uz" }
+      )
+    );
+    expect(ok.status).not.toBe(403);
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "");
+  });
+
   // Test F: Malformed AI JSON response → 502
   it("returns 502 when provider returns unparseable JSON", async () => {
     const { getAIProvider } = await import("@/core/ai/provider-factory");

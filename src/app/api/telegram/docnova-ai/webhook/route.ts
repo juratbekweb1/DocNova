@@ -58,6 +58,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { checkUserLimit, getUserSubscription } from "@/lib/limits";
 import { getDetailedAiReport, formatTelegramReport } from "@/lib/telegram-ai-report";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
 /**
  * Diagnostic logger for academic flow stages.
@@ -2870,7 +2871,7 @@ export async function POST(req: Request): Promise<Response> {
 
   // 1. Secret token header verification
   const headerSecret = req.headers.get("x-telegram-bot-api-secret-token");
-  if (headerSecret !== webhookSecret) {
+  if (!verifySharedSecret(headerSecret, webhookSecret)) {
     return new Response("Unauthorized", { status: 401 });
   }
 

@@ -329,6 +329,17 @@ if (bot) {
   });
 }
 
-export const POST = bot
-  ? webhookCallback(bot, "std/http", { secretToken: process.env.TELEGRAM_WEBHOOK_SECRET })
-  : async () => new Response("Bot not configured", { status: 500 });
+// Fail closed: without a secret, grammY would accept any POST as a Telegram update, so
+// anyone could pose as an admin's Telegram id and have /hisobot sent to their own chat.
+const legacyWebhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+const legacyWebhookHandler =
+  bot && legacyWebhookSecret
+    ? webhookCallback(bot, "std/http", { secretToken: legacyWebhookSecret })
+    : null;
+
+export async function POST(req: Request): Promise<Response> {
+  if (!legacyWebhookHandler) {
+    return new Response("Bot or webhook secret is not configured", { status: 503 });
+  }
+  return legacyWebhookHandler(req);
+}

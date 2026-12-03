@@ -41,7 +41,7 @@ describe("POST /api/auth/reset-password", () => {
     const res = await POST(req);
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.error).toContain("Invalid or expired reset token");
+    expect(json.error).toContain("yaroqsiz yoki muddati o'tgan");
   });
 
   it("accepts valid token and updates password successfully", async () => {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaymentTransaction, cancelPaymentTransaction } from "@/lib/billing/provider";
 import crypto from "crypto";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
 function toNumericPrepareId(clickTransId: string, transactionId: string): number {
   const parsedClickId = parseInt(clickTransId, 10);
@@ -101,7 +102,10 @@ export async function POST(req: Request) {
       .digest("hex")
       .toLowerCase();
 
-    if (signString !== signWithoutPrepare && signString !== signWithPrepare) {
+    if (
+      !verifySharedSecret(signString, signWithoutPrepare) &&
+      !verifySharedSecret(signString, signWithPrepare)
+    ) {
       return NextResponse.json({ error: "-1", error_note: "SIGN CHECK FAILED" });
     }
 
