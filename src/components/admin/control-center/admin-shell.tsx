@@ -7,7 +7,7 @@ type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 /** Only modules that exist. Future modules are added here as they ship, never as placeholders. */
 const NAV: NavItem[] = [
   { href: "/super-admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/users", label: "Foydalanuvchilar", icon: Users },
+  { href: "/super-admin/users", label: "Foydalanuvchilar", icon: Users },
   { href: "/admin/ai-analytics", label: "AI tahlili", icon: Bot },
   { href: "/admin/pricing", label: "Tariflar", icon: CreditCard },
   { href: "/admin/promo", label: "Promo kodlar", icon: Tag },
