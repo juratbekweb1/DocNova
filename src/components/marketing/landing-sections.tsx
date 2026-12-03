@@ -49,13 +49,6 @@ function SectionLabel({ index, children }: { index: string; children: React.Reac
 /* Figures                                                                     */
 /* -------------------------------------------------------------------------- */
 
-const figures = [
-  { value: "50 000+", label: "foydalanuvchi tanlovi" },
-  { value: "15+", label: "manbali adabiyotlar ro‘yxati" },
-  { value: "≈2 daq.", label: "referat tayyorlanish vaqti" },
-  { value: "4 til", label: "o‘zbek, rus, ingliz, turk" },
-];
-
 export function FiguresStrip() {
   const figures = useLandingCopy().figures;
   return (
@@ -159,15 +152,6 @@ export function ProcessSection() {
 /* -------------------------------------------------------------------------- */
 /* Standards & trust                                                           */
 /* -------------------------------------------------------------------------- */
-
-const spec = [
-  ["Shrift", "Times New Roman, 14 pt"],
-  ["Qator oralig‘i", "1,5 interval"],
-  ["Hoshiyalar", "chap 25 · o‘ng, yuqori, past 20 mm"],
-  ["Tuzilma", "Titul · mundarija · kirish · boblar · xulosa"],
-  ["Manbalar", "15+ manbadan iborat ro‘yxat"],
-  ["Formatlar", "DOCX · PDF · PPTX"],
-];
 
 const assurances = [
   {

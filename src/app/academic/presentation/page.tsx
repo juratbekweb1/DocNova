@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Presentation,
   Sparkles,
@@ -164,6 +164,7 @@ const GENERATION_STEPS = [
 ];
 
 function PresentationContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
@@ -315,7 +316,7 @@ function PresentationContent() {
               "Prezentatsiya yaratish uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 

@@ -13,13 +13,11 @@ import { PasswordStrength } from "./PasswordStrength";
 
 const resetPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters"),
+    password: z.string().min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "Parollar mos kelmadi",
     path: ["confirmPassword"],
   });
 
@@ -61,7 +59,7 @@ export function ResetPasswordForm({ onSubmit, onSuccess }: ResetPasswordFormProp
       }
     } catch (error) {
       setServerError(
-        error instanceof Error ? error.message : "Something went wrong. Please try again."
+        error instanceof Error ? error.message : "Xatolik yuz berdi. Qaytadan urinib ko‘ring."
       );
     } finally {
       setLoading(false);
@@ -71,10 +69,7 @@ export function ResetPasswordForm({ onSubmit, onSuccess }: ResetPasswordFormProp
   if (success) {
     return (
       <AuthCard>
-        <AuthHeader
-          title="Password updated"
-          subtitle="Your password has been successfully reset"
-        />
+        <AuthHeader title="Parol yangilandi" subtitle="Parolingiz muvaffaqiyatli tiklandi" />
         <div className="mt-8 space-y-6">
           <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 text-sm text-emerald-200">
             You can now sign in with your new password.
@@ -92,13 +87,10 @@ export function ResetPasswordForm({ onSubmit, onSuccess }: ResetPasswordFormProp
 
   return (
     <AuthCard>
-      <AuthHeader
-        title="Reset your password"
-        subtitle="Enter your new password below"
-      />
+      <AuthHeader title="Yangi parol o‘rnating" subtitle="Quyida yangi parolni kiriting" />
       <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-8 space-y-6">
         {serverError ? (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200"
@@ -108,34 +100,34 @@ export function ResetPasswordForm({ onSubmit, onSuccess }: ResetPasswordFormProp
         ) : null}
         <PasswordInput
           id="password"
-          label="New password"
+          label="Yangi parol"
           value={watch("password", "")}
           onChange={(value) => {
             setValue("password", value, { shouldValidate: true });
           }}
           error={errors.password?.message}
-          placeholder="Create a strong password"
+          placeholder="Kuchli parol yarating"
           autoComplete="new-password"
         />
         <PasswordStrength password={password} />
         <PasswordInput
           id="confirmPassword"
-          label="Confirm new password"
+          label="Yangi parolni tasdiqlang"
           value={watch("confirmPassword", "")}
           onChange={(value) => {
             setValue("confirmPassword", value, { shouldValidate: true });
           }}
           error={errors.confirmPassword?.message}
-          placeholder="Repeat your new password"
+          placeholder="Yangi parolni qayta kiriting"
           autoComplete="new-password"
         />
         <motion.button
           type="submit"
           disabled={loading}
-          className="premium-button w-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105 transition-all disabled:cursor-not-allowed disabled:opacity-70"
+          className="premium-button w-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/50 transition-all hover:scale-105 hover:shadow-xl hover:shadow-cyan-500/60 disabled:cursor-not-allowed disabled:opacity-70"
           whileTap={{ scale: 0.98 }}
         >
-          {loading ? "Resetting password..." : "Reset password"}
+          {loading ? "Saqlanmoqda..." : "Parolni saqlash"}
         </motion.button>
       </form>
     </AuthCard>

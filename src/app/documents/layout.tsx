@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Hujjatlar",
+  title: { default: "Hujjatlar", template: "%s | DocNova" },
   description: "Rasmiy arizalar, rezyume va akademik shablonlarni tayyorlang.",
 };
 

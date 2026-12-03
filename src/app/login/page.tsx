@@ -11,7 +11,10 @@ export default function LoginPage() {
   const { status } = useSession();
   const [_error, setError] = useState<string | null>(null);
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/?auth=success";
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+  // Only same-origin paths: blocks open redirects such as ?callbackUrl=https://evil.example
+  const callbackUrl =
+    rawCallbackUrl && /^\/(?![/\\])/.test(rawCallbackUrl) ? rawCallbackUrl : "/?auth=success";
 
   // Auto redirect if already authenticated or OAuth completes
   useEffect(() => {
@@ -33,12 +36,12 @@ export default function LoginPage() {
         return { error: result.error };
       }
 
-      router.push("/?auth=success");
+      router.push(callbackUrl);
       router.refresh();
       return {};
     } catch (_error) {
-      setError("Something went wrong. Please try again.");
-      return { error: "Something went wrong. Please try again." };
+      setError("Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
+      return { error: "Xatolik yuz berdi. Qaytadan urinib ko‘ring." };
     }
   };
 

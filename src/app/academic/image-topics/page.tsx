@@ -5,7 +5,7 @@ import { StudentSubNav } from "@/components/academic/student-sub-nav";
 import { ImageTopicParser } from "@/components/academic/image-topic-parser";
 
 export const metadata: Metadata = {
-  title: "Rasm orqali mavzu va sahifalar qo'shish | DocNova Talaba",
+  title: "Rasm orqali mavzu va sahifalar qo'shish",
   description:
     "Darslik, daftar yoki mavzular ro'yxati rasmini yuklang — Gemini 2.5 Flash barcha mavzularni tahrirlanadigan bloklarga ajratadi va bazaga saqlaydi.",
 };

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import {
@@ -645,6 +647,7 @@ const AmaliyIshDocumentSheet = React.memo(
 );
 
 export default function AmaliyIshPage() {
+  const router = useRouter();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -765,7 +768,7 @@ export default function AmaliyIshPage() {
           description: "Amaliy ish generatoridan foydalanish uchun tizimga kiring.",
           variant: "destructive",
         });
-        window.location.href = `/login?callbackUrl=${encodeURIComponent("/academic/amaliy-ish")}`;
+        router.push(`/login?callbackUrl=${encodeURIComponent("/academic/amaliy-ish")}`);
         return;
       }
 

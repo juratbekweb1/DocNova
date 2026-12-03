@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -28,6 +30,7 @@ const JOURNAL_STANDARDS = [
 ];
 
 export default function ScientificArticlePage() {
+  const router = useRouter();
   const { toast } = useToast();
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -92,7 +95,7 @@ export default function ScientificArticlePage() {
             description: "Ilmiy maqola generatsiya qilish uchun profilingizga kiring.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 

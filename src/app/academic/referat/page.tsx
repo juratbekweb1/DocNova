@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -45,6 +47,7 @@ const REFERAT_PROGRESS_STEPS = [
 ];
 
 export default function AcademicReferatPage() {
+  const router = useRouter();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -152,7 +155,7 @@ export default function AcademicReferatPage() {
             description: "Referat tayyorlash uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {

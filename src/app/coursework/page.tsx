@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -287,6 +289,7 @@ const GENERATION_STEPS = [
 ];
 
 export default function CourseworkGenerator() {
+  const router = useRouter();
   const { toast } = useToast();
   const documentRef = useRef<HTMLDivElement>(null);
 
@@ -474,7 +477,7 @@ export default function CourseworkGenerator() {
             description: "Kurs ishi yaratish uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 
@@ -587,7 +590,7 @@ export default function CourseworkGenerator() {
             description: "Kurs ishi rejasini shakllantirish uchun profilingizga kiring.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 

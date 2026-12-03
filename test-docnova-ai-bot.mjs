@@ -121,13 +121,14 @@ console.log(`[PASS] Old Reporting/Notification Bot (@docnova_official_bot) is 10
 
 // 5. Verify New Dedicated Webhook Route
 const newWebhookFile = fs.readFileSync("src/app/api/telegram/docnova-ai/webhook/route.ts", "utf-8");
+const academicGeneratorFile = fs.readFileSync("src/lib/telegram-academic-generator.ts", "utf-8");
 assert.ok(newWebhookFile.includes("docnovaAiBot"), "New bot instance must be used");
-assert.ok(newWebhookFile.includes("generateCourseworkDoc"), "Coursework generation handler must exist");
-assert.ok(newWebhookFile.includes("generateReferatDoc"), "Referat generation handler must exist");
-assert.ok(newWebhookFile.includes("generateBmiDoc"), "BMI generation handler must exist");
-assert.ok(newWebhookFile.includes("generatePresentationDoc"), "Presentation handler must exist");
-assert.ok(newWebhookFile.includes("generateEssayDoc"), "Essay handler must exist");
-assert.ok(newWebhookFile.includes("generateExamDoc"), "Exam handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generateCourseworkDoc"), "Coursework generation handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generateReferatDoc"), "Referat generation handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generateBmiDoc"), "BMI generation handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generatePresentationDoc"), "Presentation handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generateEssayDoc"), "Essay handler must exist");
+assert.ok(academicGeneratorFile.includes("export async function generateExamDoc"), "Exam handler must exist");
 assert.ok(newWebhookFile.includes("DOCNOVA_AI_BOT_SECRET"), "New webhook secret must be checked");
 console.log(`[PASS] New User Bot Webhook Route (/api/telegram/docnova-ai/webhook) Verified`);
 

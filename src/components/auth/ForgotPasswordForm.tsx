@@ -10,7 +10,7 @@ import { AuthHeader } from "./AuthHeader";
 import { AuthFooter } from "./AuthFooter";
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().email("To‘g‘ri email manzil kiriting"),
 });
 
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
@@ -47,7 +47,7 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
       }
     } catch (error) {
       setServerError(
-        error instanceof Error ? error.message : "Something went wrong. Please try again."
+        error instanceof Error ? error.message : "Xatolik yuz berdi. Qaytadan urinib ko‘ring."
       );
     } finally {
       setLoading(false);
@@ -57,7 +57,10 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
   if (success) {
     return (
       <AuthCard>
-        <AuthHeader title="Check your email" subtitle="We sent you a link to reset your password" />
+        <AuthHeader
+          title="Pochtangizni tekshiring"
+          subtitle="Parolni tiklash havolasini yubordik"
+        />
         <div className="mt-8 space-y-6">
           <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 text-sm text-emerald-200">
             If an account exists, you will receive a password reset email shortly.
@@ -66,13 +69,13 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
             <button
               type="button"
               onClick={onBackToLogin}
-              className="w-full rounded-full border border-border bg-surface-elevated px-6 py-3 text-sm font-medium text-white transition hover:border-white/20 hover:bg-surface/60"
+              className="border-border bg-surface-elevated hover:bg-surface/60 w-full rounded-full border px-6 py-3 text-sm font-medium text-white transition hover:border-white/20"
             >
               Back to login
             </button>
           ) : null}
         </div>
-        <AuthFooter prompt="Remember your password?" linkHref="/login" linkLabel="Sign in" />
+        <AuthFooter prompt="Parolingiz esingizdami?" linkHref="/login" linkLabel="Kirish" />
       </AuthCard>
     );
   }
@@ -80,12 +83,12 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
   return (
     <AuthCard>
       <AuthHeader
-        title="Forgot password?"
-        subtitle="Enter your email and we'll send you a reset link"
+        title="Parolni unutdingizmi?"
+        subtitle="Emailingizni kiriting — tiklash havolasini yuboramiz"
       />
       <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-8 space-y-6">
         {serverError ? (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200"
@@ -104,7 +107,7 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
             {...register("email")}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className={`w-full rounded-xl border bg-surface-elevated px-4 py-3 text-sm text-white transition placeholder:text-foreground-secondary focus:ring-2 focus:outline-none ${
+            className={`bg-surface-elevated placeholder:text-foreground-secondary w-full rounded-xl border px-4 py-3 text-sm text-white transition focus:ring-2 focus:outline-none ${
               errors.email
                 ? "border-red-400/80 focus:border-red-300 focus:ring-red-500/40"
                 : "border-border focus:border-cyan-400/80 focus:ring-cyan-500/40"
@@ -122,10 +125,10 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
           disabled={loading}
           className="w-full rounded-full bg-cyan-400 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Sending reset link..." : "Send reset link"}
+          {loading ? "Yuborilmoqda..." : "Tiklash havolasini yuborish"}
         </button>
       </form>
-      <AuthFooter prompt="Remember your password?" linkHref="/login" linkLabel="Sign in" />
+      <AuthFooter prompt="Parolingiz esingizdami?" linkHref="/login" linkLabel="Kirish" />
     </AuthCard>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRecentTool } from "@/hooks/useRecentTool";
 import {
@@ -21,6 +23,7 @@ import { ImageTopicParser } from "@/components/academic/image-topic-parser";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
 
 export default function AcademicEssayBuilderPage() {
+  const router = useRouter();
   useRecentTool("essay-builder", "Essay Builder", "Academic Hub", "/academic/essay-builder");
   const { toast } = useToast();
 
@@ -109,7 +112,7 @@ Quyidagi tuzilmani qat'iy saqla:
           description: "Insho generatoridan foydalanish uchun profilingizga kiring.",
           variant: "destructive",
         });
-        window.location.href = `/login?callbackUrl=${encodeURIComponent("/academic/essay-builder")}`;
+        router.push(`/login?callbackUrl=${encodeURIComponent("/academic/essay-builder")}`);
         setIsGenerating(false);
         return;
       }

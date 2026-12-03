@@ -24,15 +24,15 @@ const getStrength = (password: string): Strength => {
   switch (score) {
     case 0:
     case 1:
-      return { label: "Weak", color: "bg-red-500", width: "20%" };
+      return { label: "Zaif", color: "bg-red-500", width: "20%" };
     case 2:
-      return { label: "Fair", color: "bg-orange-500", width: "40%" };
+      return { label: "O‘rtacha", color: "bg-orange-500", width: "40%" };
     case 3:
-      return { label: "Good", color: "bg-yellow-500", width: "60%" };
+      return { label: "Yaxshi", color: "bg-yellow-500", width: "60%" };
     case 4:
-      return { label: "Strong", color: "bg-emerald-500", width: "80%" };
+      return { label: "Kuchli", color: "bg-emerald-500", width: "80%" };
     default:
-      return { label: "Very strong", color: "bg-emerald-400", width: "100%" };
+      return { label: "Juda kuchli", color: "bg-emerald-400", width: "100%" };
   }
 };
 
@@ -47,7 +47,7 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
       animate={{ opacity: 1, height: "auto" }}
       className="space-y-1.5"
     >
-      <div className="h-1.5 w-full rounded-full bg-border">
+      <div className="bg-border h-1.5 w-full rounded-full">
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -59,9 +59,9 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
       <motion.p
         initial={{ opacity: 0, y: -5 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-xs text-foreground-secondary"
+        className="text-foreground-secondary text-xs"
       >
-        Password strength: <span className="text-foreground font-medium">{label}</span>
+        Parol kuchi: <span className="text-foreground font-medium">{label}</span>
       </motion.p>
     </motion.div>
   );
