@@ -1,35 +1,12 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
-import { isAdminRole } from "@/lib/roles";
+import { requireAdminApi } from "@/lib/admin/authz";
 
-// Type assertion for session
-type Session = {
-  user?: {
-    id: string;
-    email?: string;
-    name?: string;
-    role?: string;
-  };
-};
+export async function GET(req: Request) {
+  const actor = await requireAdminApi(req, "ADMIN");
+  if (actor instanceof NextResponse) return actor;
 
-export async function GET() {
   try {
-    const session = (await getServerSession(authOptions)) as Session;
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-    });
-
-    if (!user || !isAdminRole(user.role)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
     // Fetch admin stats
     const [totalUsers, totalResumes, activeUsers, premiumUsers, recentUsers] = await Promise.all([
       prisma.user.count(),

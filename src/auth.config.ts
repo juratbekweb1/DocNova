@@ -4,6 +4,7 @@ import GithubProvider from "next-auth/providers/github";
 import { normalizeRole } from "@/lib/roles";
 
 const isProduction = process.env.NODE_ENV === "production";
+const ROLE_REFRESH_MS = 5 * 60 * 1000;
 const useSecureCookies = isProduction;
 const cookiePrefix = useSecureCookies ? "__Secure-" : "";
 const hostCookiePrefix = useSecureCookies ? "__Host-" : "";
@@ -137,19 +138,29 @@ export const authConfig = {
         token.twoFactorEnabled = u.twoFactorEnabled;
       }
 
-      if (token.id && (!token.role || trigger === "update")) {
+      // The token lives 30 days, so its role is re-read from the database every few minutes:
+      // otherwise a demoted admin would keep admin rights until the token expired.
+      const roleCheckedAt = typeof token.roleCheckedAt === "number" ? token.roleCheckedAt : 0;
+      const roleIsStale = Date.now() - roleCheckedAt > ROLE_REFRESH_MS;
+      if (token.id && (!token.role || trigger === "update" || roleIsStale)) {
         try {
           const { prisma } = await import("@/lib/prisma");
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { role: true },
+            select: { role: true, sessionVersion: true, deletedAt: true },
           });
 
-          if (dbUser?.role) {
-            token.role = normalizeRole(dbUser.role) ?? "USER";
+          if (dbUser) {
+            const versionRevoked =
+              typeof token.sessionVersion === "number" &&
+              token.sessionVersion !== dbUser.sessionVersion;
+            // A revoked or deleted session keeps working as a plain user, never as an admin.
+            token.role =
+              versionRevoked || dbUser.deletedAt ? "USER" : (normalizeRole(dbUser.role) ?? "USER");
+            token.roleCheckedAt = Date.now();
           }
         } catch {
-          // Ignore DB lookup errors in edge/jwt contexts
+          // Ignore DB lookup errors in edge/jwt contexts; admin routes re-check the DB themselves.
         }
       }
 
@@ -164,7 +175,8 @@ export const authConfig = {
         if (session.avatar) token.avatar = session.avatar;
         if (session.theme) token.theme = session.theme;
         if (session.language) token.language = session.language;
-        if (session.sessionVersion !== undefined) token.sessionVersion = session.sessionVersion;
+        // sessionVersion is never taken from the client: a revoked session could otherwise send
+        // the current number back and restore itself.
         if (session.twoFactorEnabled !== undefined)
           token.twoFactorEnabled = session.twoFactorEnabled;
       }

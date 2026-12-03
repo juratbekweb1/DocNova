@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
+import { isAdminRole } from "@/lib/roles";
 
 function escapeMd(text: string): string {
   return text.replace(/([_*`\[])/g, "\\$1");
@@ -49,11 +50,8 @@ export async function GET() {
       select: { role: true },
     });
 
-    const isAdmin =
-      dbUser?.role === "SUPER_ADMIN" ||
-      dbUser?.role === "ADMIN" ||
-      session.user.role === "SUPER_ADMIN" ||
-      session.user.role === "ADMIN";
+    // Database role only: the session token may still carry a role that was revoked.
+    const isAdmin = isAdminRole(dbUser?.role);
 
     const logs = await prisma.auditLog.findMany({
       where: {

@@ -1,42 +1,23 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
+import { requireAdminApi } from "@/lib/admin/authz";
+import { logAdminAction } from "@/lib/admin/audit";
 import { getDetailedAiReport, sendAiReportToTelegram } from "@/lib/telegram-ai-report";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
-// Vercel cron: "0 18 * * *" UTC == 23:00 Tashkent (UTC+5)
-// Also supports authenticated SUPER_ADMIN / ADMIN manual trigger and ?force=true
+function hasCronSecret(req: Request): boolean {
+  // Header only: a secret in the query string ends up in access logs.
+  const authHeader = req.headers.get("authorization");
+  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  return verifySharedSecret(bearer, process.env.CRON_SECRET);
+}
+
+// Vercel cron: "0 18 * * *" UTC == 23:00 Tashkent (UTC+5). Vercel sends GET with
+// "Authorization: Bearer $CRON_SECRET". A SUPER_ADMIN can also trigger it by POST (?force=true).
 async function handleDailyReport(req: Request) {
   try {
     const url = new URL(req.url);
     const force = url.searchParams.get("force") === "true";
-    const secretParam = url.searchParams.get("secret");
-    const authHeader = req.headers.get("authorization");
-
-    const hasValidCronSecret =
-      Boolean(process.env.CRON_SECRET) &&
-      (authHeader === `Bearer ${process.env.CRON_SECRET}` ||
-        secretParam === process.env.CRON_SECRET);
-
-    let isAuthorizedAdmin = false;
-    if (!hasValidCronSecret) {
-      const session = await getServerSession(authOptions);
-      if (session?.user?.id) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: session.user.id },
-          select: { role: true },
-        });
-        isAuthorizedAdmin =
-          dbUser?.role === "SUPER_ADMIN" ||
-          dbUser?.role === "ADMIN" ||
-          session.user.role === "SUPER_ADMIN" ||
-          session.user.role === "ADMIN";
-      }
-    }
-
-    if (!hasValidCronSecret && !isAuthorizedAdmin) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
 
     const summary = await getDetailedAiReport();
     const reportDateStr = summary.reportDateStr;
@@ -118,10 +99,30 @@ async function handleDailyReport(req: Request) {
   }
 }
 
+/** Cron only: a cookie-authenticated GET could be triggered by a cross-site link. */
 export async function GET(req: Request) {
+  if (!hasCronSecret(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   return handleDailyReport(req);
 }
 
 export async function POST(req: Request) {
-  return handleDailyReport(req);
+  if (hasCronSecret(req)) return handleDailyReport(req);
+
+  const actor = await requireAdminApi(req, "SUPER_ADMIN");
+  if (actor instanceof NextResponse) return actor;
+
+  const response = await handleDailyReport(req);
+  await logAdminAction({
+    actor,
+    action: "ADMIN_AI_DAILY_REPORT_TRIGGER",
+    entityType: "AIDailyReport",
+    entityId: "manual",
+    metadata: {
+      force: new URL(req.url).searchParams.get("force") === "true",
+      status: response.status,
+    },
+  });
+  return response;
 }

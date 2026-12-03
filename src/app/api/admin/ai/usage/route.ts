@@ -1,53 +1,50 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
+import { requireAdminApi } from "@/lib/admin/authz";
 import { getDetailedAiReport } from "@/lib/telegram-ai-report";
 
+const RANGE_DAYS: Record<string, number> = { "7d": 7, "30d": 30, "90d": 90 };
+const DEFAULT_LIMIT = 100;
+const MAX_LIMIT = 200;
+
 export async function GET(req: Request) {
+  const actor = await requireAdminApi(req, "ADMIN");
+  if (actor instanceof NextResponse) return actor;
+
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email: session.user.email },
-      select: { role: true },
-    });
-
-    if (user?.role !== "SUPER_ADMIN" && user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
     const { searchParams } = new URL(req.url);
-    const range = searchParams.get("range") || "30d";
+    const days = RANGE_DAYS[searchParams.get("range") ?? ""] ?? 30;
+    const requestedLimit = Number(searchParams.get("limit"));
+    const take =
+      Number.isInteger(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, MAX_LIMIT)
+        : DEFAULT_LIMIT;
 
     const dateGte = new Date();
-    if (range === "7d") dateGte.setDate(dateGte.getDate() - 7);
-    else if (range === "90d") dateGte.setDate(dateGte.getDate() - 90);
-    else dateGte.setDate(dateGte.getDate() - 30);
+    dateGte.setDate(dateGte.getDate() - days);
 
     const [usages, detailedSummary] = await Promise.all([
+      // Bounded and without contact details: this endpoint is open to ADMIN as well.
       prisma.aIUsage.findMany({
-        where: {
-          createdAt: {
-            gte: dateGte,
-          },
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              plan: true,
-              role: true,
-              avatar: true,
-            },
-          },
+        where: { createdAt: { gte: dateGte } },
+        select: {
+          id: true,
+          plan: true,
+          feature: true,
+          provider: true,
+          model: true,
+          status: true,
+          inputTokens: true,
+          outputTokens: true,
+          totalTokens: true,
+          estimatedCostUsd: true,
+          requestDurationMs: true,
+          errorCode: true,
+          createdAt: true,
+          user: { select: { id: true, name: true, plan: true } },
         },
         orderBy: { createdAt: "desc" },
+        take,
       }),
       getDetailedAiReport(),
     ]);
@@ -58,8 +55,7 @@ export async function GET(req: Request) {
       summary: detailedSummary,
     });
   } catch (error: unknown) {
-    const err = error as Error;
-    console.error("AI Usage API Error:", err);
-    return NextResponse.json({ error: err.message || "Internal Server Error" }, { status: 500 });
+    console.error("AI Usage API Error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

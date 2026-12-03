@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifySharedSecret } from "@/lib/security/internal-secret";
+import { PAID_TRANSACTION_STATUSES } from "@/lib/billing/payment-status";
 
 export async function GET(req: Request) {
   try {
@@ -29,7 +30,8 @@ export async function GET(req: Request) {
       prisma.transaction.aggregate({
         where: {
           createdAt: { gte: today },
-          status: "COMPLETED",
+          // Fulfilment writes "PAID"; matching only "COMPLETED" always reported 0 income.
+          status: { in: [...PAID_TRANSACTION_STATUSES] },
         },
         _sum: { amount: true },
       }),

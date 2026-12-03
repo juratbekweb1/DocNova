@@ -1,30 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth-options";
 import { docnovaAiBot } from "@/lib/telegram-docnova-ai";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
+import { requireAdminApi } from "@/lib/admin/authz";
+import { logAdminAction } from "@/lib/admin/audit";
 
 export async function GET(req: NextRequest) {
+  // Either the bot secret in a header (scripts) or a SUPER_ADMIN whose role is read from the
+  // database. The secret is no longer accepted in the query string, where it would be logged.
+  const isSecretAuthorized = verifySharedSecret(
+    req.headers.get("x-admin-key"),
+    process.env.DOCNOVA_AI_BOT_SECRET
+  );
+
+  let actor = null;
+  if (!isSecretAuthorized) {
+    const result = await requireAdminApi(req, "SUPER_ADMIN");
+    if (result instanceof NextResponse) return result;
+    actor = result;
+  }
+
   try {
-    // 1. Strict Authentication: Must be SUPER_ADMIN / ADMIN or present the secure admin key
-    const url = new URL(req.url);
-    const adminKey = req.headers.get("x-admin-key") || url.searchParams.get("adminKey");
-    const isSecretAuthorized = Boolean(
-      process.env.DOCNOVA_AI_BOT_SECRET && adminKey === process.env.DOCNOVA_AI_BOT_SECRET
-    );
-
-    const session = await getServerSession(authOptions).catch(() => null);
-    const isSessionAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "ADMIN";
-
-    if (!isSessionAdmin && !isSecretAuthorized) {
-      return NextResponse.json(
-        {
-          error:
-            "Ruxsat berilmagan: Faqat tizim administratori (SUPER_ADMIN/ADMIN) yoki maxfiy adminKey bilan chaqirish mumkin.",
-        },
-        { status: 403 }
-      );
-    }
-
     if (!docnovaAiBot) {
       return NextResponse.json({ error: "DOCNOVA_AI_BOT_TOKEN sozlanmagan" }, { status: 500 });
     }
@@ -41,14 +36,23 @@ export async function GET(req: NextRequest) {
 
     const webhookInfo = await docnovaAiBot.api.getWebhookInfo();
 
+    if (actor) {
+      await logAdminAction({
+        actor,
+        action: "ADMIN_TELEGRAM_WEBHOOK_SETUP",
+        entityType: "TelegramBot",
+        entityId: "docnova-ai",
+        metadata: { webhookUrl },
+      });
+    }
+
     return NextResponse.json({
       success: true,
       webhookUrl,
       webhookInfo,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
     console.error("[SETUP_DOCNOVA_AI_WEBHOOK_ERR]", err);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Webhookni sozlashda xatolik yuz berdi" }, { status: 500 });
   }
 }

@@ -74,4 +74,83 @@ describe("auth config", () => {
       })
     );
   });
+
+  describe("role refresh for existing tokens", () => {
+    const callJwt = (token: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+      authConfig.callbacks!.jwt!({
+        token,
+        trigger: undefined,
+        session: undefined,
+        ...extra,
+      } as never);
+
+    it("drops a revoked admin role once the cached role is stale", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique)
+        .mockReset()
+        .mockResolvedValue({
+          role: "USER",
+          sessionVersion: 0,
+          deletedAt: null,
+        } as never);
+
+      const token = await callJwt({
+        id: "u1",
+        role: "SUPER_ADMIN",
+        sessionVersion: 0,
+        roleCheckedAt: 0,
+      });
+      expect(token.role).toBe("USER");
+      expect(typeof token.roleCheckedAt).toBe("number");
+    });
+
+    it("does not hit the database while the cached role is fresh", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique).mockReset();
+
+      const token = await callJwt({ id: "u1", role: "ADMIN", roleCheckedAt: Date.now() });
+      expect(token.role).toBe("ADMIN");
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    });
+
+    it("treats a session from an older sessionVersion as a plain user", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique)
+        .mockReset()
+        .mockResolvedValue({
+          role: "SUPER_ADMIN",
+          sessionVersion: 3,
+          deletedAt: null,
+        } as never);
+
+      const token = await callJwt({ id: "u1", role: "SUPER_ADMIN", sessionVersion: 2 });
+      expect(token.role).toBe("USER");
+    });
+
+    it("never takes sessionVersion from a client session update", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique)
+        .mockReset()
+        .mockResolvedValue({
+          role: "SUPER_ADMIN",
+          sessionVersion: 3,
+          deletedAt: null,
+        } as never);
+
+      const token = await callJwt(
+        { id: "u1", role: "USER", sessionVersion: 2 },
+        { trigger: "update", session: { sessionVersion: 3 } }
+      );
+      expect(token.sessionVersion).toBe(2);
+      expect(token.role).toBe("USER");
+    });
+
+    it("keeps the current role when the database lookup fails", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique).mockReset().mockRejectedValue(new Error("db down"));
+
+      const token = await callJwt({ id: "u1", role: "ADMIN", roleCheckedAt: 0 });
+      expect(token.role).toBe("ADMIN");
+    });
+  });
 });

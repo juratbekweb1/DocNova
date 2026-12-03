@@ -4,11 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AutoSubmitSelect } from "@/components/admin/auto-submit-select";
 import { revalidatePath } from "next/cache";
-import { UserRole, SubscriptionTier } from "@prisma/client";
+import { SubscriptionTier } from "@prisma/client";
 import { Users, Sparkles, CreditCard, Calendar, CheckCircle } from "lucide-react";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth-options";
-import { isAdminRole } from "@/lib/roles";
+import { getAdminActor } from "@/lib/admin/authz";
+import {
+  changeUserPlan,
+  changeUserRole,
+  grantUserCredits,
+  MAX_CREDIT_GRANT,
+} from "@/lib/admin/mutations";
 
 export const dynamic = "force-dynamic";
 
@@ -35,73 +39,34 @@ export default async function AdminUsersPage() {
       return [];
     });
 
-  // Action: Update user role (USER, ADMIN, SUPER_ADMIN)
+  const actor = await getAdminActor();
+  const canManage = actor?.role === "SUPER_ADMIN";
+
+  // Server actions are reachable by direct POST, so each one re-checks the caller's role in the DB.
   async function updateUserRole(formData: FormData) {
     "use server";
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !isAdminRole(session.user.role)) return;
-
-    const id = formData.get("id") as string;
-    const roleValue = formData.get("role");
-    if (!roleValue || !Object.values(UserRole).includes(roleValue as UserRole)) return;
-    const role = roleValue as UserRole;
-    if (role === UserRole.SUPER_ADMIN && session.user.role !== "SUPER_ADMIN") return;
-    await prisma.user.update({ where: { id }, data: { role } });
+    const caller = await getAdminActor("SUPER_ADMIN");
+    if (!caller) return;
+    await changeUserRole(caller, { userId: formData.get("id"), role: formData.get("role") });
     revalidatePath("/admin/users");
   }
 
-  // Action: Update user subscription tier (FREE, PRO, PREMIUM)
   async function updateUserPlan(formData: FormData) {
     "use server";
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !isAdminRole(session.user.role)) return;
-
-    const id = formData.get("id") as string;
-    const planValue = formData.get("plan");
-    if (!planValue || !Object.values(SubscriptionTier).includes(planValue as SubscriptionTier))
-      return;
-    const plan = planValue as SubscriptionTier;
-
-    const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-
-    await prisma.user.update({
-      where: { id },
-      data: {
-        plan,
-        paymentStatus: plan === SubscriptionTier.FREE ? "NONE" : "PAID",
-        subscriptionEndDate: plan === SubscriptionTier.FREE ? null : nextMonth,
-      },
-    });
+    const caller = await getAdminActor("SUPER_ADMIN");
+    if (!caller) return;
+    await changeUserPlan(caller, { userId: formData.get("id"), plan: formData.get("plan") });
     revalidatePath("/admin/users");
   }
 
-  // Action: Grant manual AI generation credits
   async function grantCredits(formData: FormData) {
     "use server";
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !isAdminRole(session.user.role)) return;
-
-    const id = formData.get("id") as string;
-    const credits = parseInt(formData.get("credits") as string) || 0;
-
-    if (credits !== 0) {
-      await prisma.user.update({
-        where: { id },
-        data: {
-          aiUsageCount: {
-            decrement: credits, // decrementing usage count increases available balance
-          },
-        },
-      });
-
-      const userApiLimit = await prisma.userApiLimit.findUnique({ where: { userId: id } });
-      if (userApiLimit) {
-        await prisma.userApiLimit.update({
-          where: { userId: id },
-          data: { count: { decrement: credits } },
-        });
-      }
-    }
+    const caller = await getAdminActor("SUPER_ADMIN");
+    if (!caller) return;
+    await grantUserCredits(caller, {
+      userId: formData.get("id"),
+      credits: formData.get("credits"),
+    });
     revalidatePath("/admin/users");
   }
 
@@ -290,6 +255,7 @@ export default async function AdminUsersPage() {
                             <input type="hidden" name="id" value={u.id} />
                             <AutoSubmitSelect
                               name="plan"
+                              disabled={!canManage}
                               defaultValue={u.plan}
                               className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-bold shadow-xs transition-all focus:outline-none ${
                                 u.plan === "PREMIUM"
@@ -312,6 +278,7 @@ export default async function AdminUsersPage() {
                             <input type="hidden" name="id" value={u.id} />
                             <AutoSubmitSelect
                               name="role"
+                              disabled={!canManage || u.id === actor?.id}
                               defaultValue={u.role}
                               className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold shadow-xs transition-all focus:outline-none ${
                                 u.role === "SUPER_ADMIN"
@@ -352,12 +319,17 @@ export default async function AdminUsersPage() {
                               name="credits"
                               placeholder="+10"
                               defaultValue="10"
+                              min={1}
+                              max={MAX_CREDIT_GRANT}
+                              step={1}
+                              disabled={!canManage}
                               className="bg-background border-border focus:ring-primary w-16 rounded-md border px-2 py-1 text-center text-xs font-medium focus:ring-1 focus:outline-none"
                             />
                             <Button
                               variant="outline"
                               size="sm"
                               type="submit"
+                              disabled={!canManage}
                               className="border-border hover:bg-primary hover:text-primary-foreground h-7 px-2.5 text-xs font-semibold transition-all"
                             >
                               Berish

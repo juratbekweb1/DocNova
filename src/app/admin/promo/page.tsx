@@ -3,9 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Button } from "@/components/ui/button";
 import { revalidatePath } from "next/cache";
 import { Trash2, Plus } from "lucide-react";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth-options";
-import { isAdminRole } from "@/lib/roles";
+import { getAdminActor } from "@/lib/admin/authz";
+import { createPromoCode, deletePromoCode } from "@/lib/admin/mutations";
 
 export const dynamic = "force-dynamic";
 
@@ -16,38 +15,27 @@ export default async function AdminPromoPage() {
     })
     .catch(() => []);
 
+  const actor = await getAdminActor();
+  const canManage = actor?.role === "SUPER_ADMIN";
+
   async function createPromo(formData: FormData) {
     "use server";
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !isAdminRole(session.user.role)) return;
-
-    const code = formData.get("code") as string;
-    const discountType = formData.get("discountType") as string;
-    const discountValue = parseFloat(formData.get("discountValue") as string) || 0;
-    const usageLimit = parseInt(formData.get("usageLimit") as string) || null;
-
-    if (!code || !discountType || discountValue <= 0) return;
-
-    await prisma.promoCode.create({
-      data: {
-        code: code.toUpperCase(),
-        discountType,
-        discountValue,
-        usageLimit,
-      },
+    const caller = await getAdminActor("SUPER_ADMIN");
+    if (!caller) return;
+    await createPromoCode(caller, {
+      code: formData.get("code"),
+      discountType: formData.get("discountType"),
+      discountValue: formData.get("discountValue"),
+      usageLimit: formData.get("usageLimit"),
     });
-
     revalidatePath("/admin/promo");
   }
 
   async function deletePromo(formData: FormData) {
     "use server";
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || !isAdminRole(session.user.role)) return;
-
-    const id = formData.get("id") as string;
-    if (!id) return;
-    await prisma.promoCode.delete({ where: { id } });
+    const caller = await getAdminActor("SUPER_ADMIN");
+    if (!caller) return;
+    await deletePromoCode(caller, { promoId: formData.get("id") });
     revalidatePath("/admin/promo");
   }
 
@@ -58,62 +46,64 @@ export default async function AdminPromoPage() {
         <p className="text-foreground-secondary">Generate and manage promotional discounts.</p>
       </div>
 
-      <Card className="bg-surface border-border">
-        <CardHeader>
-          <CardTitle>Create New Promo Code</CardTitle>
-        </CardHeader>
-        <form action={createPromo}>
-          <CardContent className="grid items-end gap-4 md:grid-cols-4">
-            <div>
-              <label className="text-foreground text-sm font-medium">Code String</label>
-              <input
-                name="code"
-                type="text"
-                placeholder="e.g. SUMMER50"
-                required
-                className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-foreground text-sm font-medium">Discount Type</label>
-              <select
-                name="discountType"
-                className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+      {canManage && (
+        <Card className="bg-surface border-border">
+          <CardHeader>
+            <CardTitle>Create New Promo Code</CardTitle>
+          </CardHeader>
+          <form action={createPromo}>
+            <CardContent className="grid items-end gap-4 md:grid-cols-4">
+              <div>
+                <label className="text-foreground text-sm font-medium">Code String</label>
+                <input
+                  name="code"
+                  type="text"
+                  placeholder="e.g. SUMMER50"
+                  required
+                  className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-foreground text-sm font-medium">Discount Type</label>
+                <select
+                  name="discountType"
+                  className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                >
+                  <option value="PERCENTAGE">Percentage (%)</option>
+                  <option value="FIXED">Fixed Amount (UZS)</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-foreground text-sm font-medium">Discount Value</label>
+                <input
+                  name="discountValue"
+                  type="number"
+                  step="0.01"
+                  required
+                  className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-foreground text-sm font-medium">Max Usages (Optional)</label>
+                <input
+                  name="usageLimit"
+                  type="number"
+                  placeholder="Leave empty for unlimited"
+                  className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
+                />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button
+                type="submit"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
-                <option value="PERCENTAGE">Percentage (%)</option>
-                <option value="FIXED">Fixed Amount (UZS)</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-foreground text-sm font-medium">Discount Value</label>
-              <input
-                name="discountValue"
-                type="number"
-                step="0.01"
-                required
-                className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-foreground text-sm font-medium">Max Usages (Optional)</label>
-              <input
-                name="usageLimit"
-                type="number"
-                placeholder="Leave empty for unlimited"
-                className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
-              />
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button
-              type="submit"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              <Plus className="mr-2 h-4 w-4" /> Generate Code
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
+                <Plus className="mr-2 h-4 w-4" /> Generate Code
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+      )}
 
       <Card className="bg-surface border-border">
         <CardHeader>
@@ -143,17 +133,19 @@ export default async function AdminPromoPage() {
                       {p.timesUsed} / {p.usageLimit || "∞"}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <form action={deletePromo}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          type="submit"
-                          className="text-red-500 hover:bg-red-500/10 hover:text-red-600"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </form>
+                      {canManage && (
+                        <form action={deletePromo}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            type="submit"
+                            className="text-red-500 hover:bg-red-500/10 hover:text-red-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </form>
+                      )}
                     </td>
                   </tr>
                 ))}

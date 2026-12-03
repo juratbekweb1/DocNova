@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isPaidTransactionStatus } from "@/lib/billing/payment-status";
 import { PLAN_LIMITS } from "@/lib/limits";
 
 export interface DailyTrendItem {
@@ -872,7 +873,6 @@ async function buildSuperAdminSiteReport(): Promise<SuperAdminSiteReport> {
   });
 
   // 3. Process Finance & Transactions
-  const PAID_STATUSES = new Set(["PAID", "COMPLETED", "success", "SUCCESS"]);
   let todayRevenueUzs = 0;
   let monthRevenueUzs = 0;
   let allTimeRevenueUzs = 0;
@@ -883,7 +883,7 @@ async function buildSuperAdminSiteReport(): Promise<SuperAdminSiteReport> {
   const providerMap = new Map<string, { count: number; totalUzs: number }>();
 
   for (const tr of transactionsDb) {
-    const isPaid = PAID_STATUSES.has(tr.status);
+    const isPaid = isPaidTransactionStatus(tr.status);
     if (isPaid) {
       paidTransactionsCount++;
       allTimeRevenueUzs += tr.amount || 0;

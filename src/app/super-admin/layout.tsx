@@ -1,27 +1,12 @@
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth-options";
-import { isSuperAdminRole } from "@/lib/roles";
-import { prisma } from "@/lib/prisma";
+import { checkAdmin } from "@/lib/admin/authz";
 
 export default async function SuperAdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getServerSession(authOptions);
+  // SUPER_ADMIN only, checked against the database: an ADMIN never gets in, whatever the token says.
+  const access = await checkAdmin("SUPER_ADMIN");
 
-  if (!session?.user) {
-    redirect("/login");
-  }
-
-  let hasAccess = isSuperAdminRole(session.user.role);
-  if (!hasAccess && session.user.id) {
-    const dbUser = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true },
-    });
-    hasAccess = isSuperAdminRole(dbUser?.role) || dbUser?.role === "ADMIN";
-  }
-
-  if (!hasAccess) {
-    redirect("/dashboard?error=access_denied");
+  if (!access.ok) {
+    redirect(access.status === 401 ? "/login" : "/dashboard?error=access_denied");
   }
 
   return (
