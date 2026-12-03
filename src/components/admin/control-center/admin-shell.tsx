@@ -1,6 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BarChart3, Bot, CreditCard, History, LayoutDashboard, Tag, Users } from "lucide-react";
+import {
+  BarChart3,
+  Bot,
+  CreditCard,
+  History,
+  LayoutDashboard,
+  Tag,
+  Users,
+  Wallet,
+} from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 
@@ -8,6 +17,7 @@ type NavItem = { href: string; label: string; icon: typeof LayoutDashboard };
 const NAV: NavItem[] = [
   { href: "/super-admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/super-admin/users", label: "Foydalanuvchilar", icon: Users },
+  { href: "/super-admin/finance", label: "Moliya", icon: Wallet },
   { href: "/admin/ai-analytics", label: "AI tahlili", icon: Bot },
   { href: "/admin/pricing", label: "Tariflar", icon: CreditCard },
   { href: "/admin/promo", label: "Promo kodlar", icon: Tag },
