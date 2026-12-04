@@ -34,8 +34,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("[Reset Password API] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Parolni yangilashda xatolik yuz berdi.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Never echo internal error text (database messages) back to the caller.
+    return NextResponse.json(
+      { error: "Tiklash havolasi yaroqsiz yoki muddati o'tgan. Yangi havola so'rang." },
+      { status: 400 }
+    );
   }
 }

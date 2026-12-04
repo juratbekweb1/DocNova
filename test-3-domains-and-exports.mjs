@@ -7,7 +7,10 @@ const envFile = fs.readFileSync(".env.local", "utf8");
 let apiKey = "";
 for (const line of envFile.split("\n")) {
   if (line.startsWith("GEMINI_API_KEY=")) {
-    apiKey = line.split("=")[1].trim().replace(/^["']|["']$/g, "");
+    apiKey = line
+      .split("=")[1]
+      .trim()
+      .replace(/^["']|["']$/g, "");
     break;
   }
 }
@@ -212,31 +215,34 @@ async function createActualPdf(title, text, outputPath) {
 const DOMAINS_TO_TEST = [
   {
     domainName: "1. Information Technology & Cybersecurity",
-    topic: "Sun'iy intellekt texnologiyalarining kiberxavfsizlikdagi o'rni va tahdidlarni prognozlash",
+    topic:
+      "Sun'iy intellekt texnologiyalarining kiberxavfsizlikdagi o'rni va tahdidlarni prognozlash",
     subject: "Axborot xavfsizligi",
     student: "Aliyev Vali",
     teacher: "dots. Karimov A.A.",
     filePrefix: "it_cybersecurity",
-    expectedKeywords: ["kiber", "intellekt", "tahdid", "xavfsizlik", "tarmoq"]
+    expectedKeywords: ["kiber", "intellekt", "tahdid", "xavfsizlik", "tarmoq"],
   },
   {
     domainName: "2. Medicine & Diagnostics",
-    topic: "Tibbiy diagnostikada zamonaviy laboratoriya tahlillari va biomarkerlarning klinik ahamiyati",
+    topic:
+      "Tibbiy diagnostikada zamonaviy laboratoriya tahlillari va biomarkerlarning klinik ahamiyati",
     subject: "Klinik laboratoriya diagnostikasi",
     student: "Usmonova Nilufar",
     teacher: "prof. Yusupov Sh.B.",
     filePrefix: "medicine_diagnostics",
-    expectedKeywords: ["tibbiy", "biomarker", "diagnostika", "klinik", "laboratoriya"]
+    expectedKeywords: ["tibbiy", "biomarker", "diagnostika", "klinik", "laboratoriya"],
   },
   {
     domainName: "3. Economics & Finance",
-    topic: "O'zbekistonda kichik biznes subyektlarini moliyalashtirish mexanizmlari va bank kreditlash amaliyoti",
+    topic:
+      "O'zbekistonda kichik biznes subyektlarini moliyalashtirish mexanizmlari va bank kreditlash amaliyoti",
     subject: "Moliya va kredit",
     student: "Qodirov Sardor",
     teacher: "dots. Rahimov B.M.",
     filePrefix: "economics_finance",
-    expectedKeywords: ["biznes", "moliyalashtirish", "kredit", "bank", "iqtisodiyot"]
-  }
+    expectedKeywords: ["biznes", "moliyalashtirish", "kredit", "bank", "iqtisodiyot"],
+  },
 ];
 
 async function runDomainTest(domain) {
@@ -289,13 +295,15 @@ Faqat Markdown formatida, chuqur tahliliy tilda yozing.`;
   console.log("-> Launching parallel generation with Gemini auto-failover...");
   const [res1, res2] = await Promise.all([
     generateGeminiContent(promptPart1, {
-      systemInstruction: "Siz O'zbekiston oliy ta'lim tizimi professori, akademik ishlar bo'yicha yetakchi ekspertsiz.",
+      systemInstruction:
+        "Siz O'zbekiston oliy ta'lim tizimi professori, akademik ishlar bo'yicha yetakchi ekspertsiz.",
       temperature: 0.25,
       maxOutputTokens: 6000,
       timeoutMs: 50_000,
     }),
     generateGeminiContent(promptPart2, {
-      systemInstruction: "Siz O'zbekiston oliy ta'lim tizimi professori. 2-qismni juda batafsil, to'liq hajmda va ilmiy tilda yozing.",
+      systemInstruction:
+        "Siz O'zbekiston oliy ta'lim tizimi professori. 2-qismni juda batafsil, to'liq hajmda va ilmiy tilda yozing.",
       temperature: 0.25,
       maxOutputTokens: 6000,
       timeoutMs: 50_000,
@@ -314,34 +322,48 @@ Faqat Markdown formatida, chuqur tahliliy tilda yozing.`;
   const estPages280 = (words / 280).toFixed(1);
 
   console.log(`[PASS] Generation Time: ${genDuration}s`);
-  console.log(`[PASS] Total Words: ${words.toLocaleString()} words (Requirement: >= 2,800 words for 10-15 pages)`);
+  console.log(
+    `[PASS] Total Words: ${words.toLocaleString()} words (Requirement: >= 2,800 words for 10-15 pages)`
+  );
   console.log(`[PASS] Total Characters: ${chars.toLocaleString()} chars`);
   console.log(`[PASS] Estimated A4 Pages (260 w/p): ${estPages260} pages`);
   console.log(`[PASS] Estimated A4 Pages (280 w/p): ${estPages280} pages`);
 
   // 2. Section uniqueness & non-duplication
   const jaccard = computeJaccardSimilarity(text1, text2);
-  console.log(`[PASS] Jaccard Similarity between Part 1 & Part 2: ${jaccard.toFixed(3)} (Threshold: < 0.40)`);
+  console.log(
+    `[PASS] Jaccard Similarity between Part 1 & Part 2: ${jaccard.toFixed(3)} (Threshold: < 0.40)`
+  );
 
   // 3. Topic Grounding check
   const lowerDoc = fullMarkdown.toLowerCase();
   const matchedKeywords = domain.expectedKeywords.filter((k) => lowerDoc.includes(k));
-  console.log(`[PASS] Topic Grounding: ${matchedKeywords.length}/${domain.expectedKeywords.length} core keywords matched:`, matchedKeywords.join(", "));
+  console.log(
+    `[PASS] Topic Grounding: ${matchedKeywords.length}/${domain.expectedKeywords.length} core keywords matched:`,
+    matchedKeywords.join(", ")
+  );
 
   // 4. Bibliography and Reference verification
-  const hasLexUz = lowerDoc.includes("lex.uz") || lowerDoc.includes("qonun") || lowerDoc.includes("farmon");
-  const hasEduUz = lowerDoc.includes("edu.uz") || lowerDoc.includes("vazirlik") || lowerDoc.includes("darslik");
-  console.log(`[PASS] Authentic GOST Bibliography: lex.uz/qonun present = ${hasLexUz}, edu.uz/darslik present = ${hasEduUz}`);
+  const hasLexUz =
+    lowerDoc.includes("lex.uz") || lowerDoc.includes("qonun") || lowerDoc.includes("farmon");
+  const hasEduUz =
+    lowerDoc.includes("edu.uz") || lowerDoc.includes("vazirlik") || lowerDoc.includes("darslik");
+  console.log(
+    `[PASS] Authentic GOST Bibliography: lex.uz/qonun present = ${hasLexUz}, edu.uz/darslik present = ${hasEduUz}`
+  );
 
   // 5. Special Uzbek Latin character integrity
   const hasO = fullMarkdown.includes("o‘") || fullMarkdown.includes("o'");
   const hasG = fullMarkdown.includes("g‘") || fullMarkdown.includes("g'");
   const hasSh = fullMarkdown.includes("sh") || fullMarkdown.includes("Sh");
   const hasCh = fullMarkdown.includes("ch") || fullMarkdown.includes("Ch");
-  console.log(`[PASS] Uzbek Latin Special Characters: o‘=${hasO}, g‘=${hasG}, sh=${hasSh}, ch=${hasCh}`);
+  console.log(
+    `[PASS] Uzbek Latin Special Characters: o‘=${hasO}, g‘=${hasG}, sh=${hasSh}, ch=${hasCh}`
+  );
 
   // 6. Comparative Table check
-  const hasTable = fullMarkdown.includes("|") && (fullMarkdown.includes("---") || fullMarkdown.includes(":-:"));
+  const hasTable =
+    fullMarkdown.includes("|") && (fullMarkdown.includes("---") || fullMarkdown.includes(":-:"));
   console.log(`[PASS] Empirical Comparative Table Present: ${hasTable}`);
 
   // 7. Actual File Export to Disk
@@ -355,12 +377,16 @@ Faqat Markdown formatida, chuqur tahliliy tilda yozing.`;
   fs.writeFileSync(docPath, wordHtml, "utf8");
   const docStats = fs.statSync(docPath);
   console.log(`[PASS] Exported Word (.doc): ${docPath}`);
-  console.log(`       Size: ${(docStats.size / 1024).toFixed(1)} KB (Non-empty: ${docStats.size > 10000})`);
+  console.log(
+    `       Size: ${(docStats.size / 1024).toFixed(1)} KB (Non-empty: ${docStats.size > 10000})`
+  );
 
   // Write PDF
   const pdfResult = await createActualPdf(domain.topic, fullMarkdown, pdfPath);
   console.log(`[PASS] Exported PDF (.pdf): ${pdfPath}`);
-  console.log(`       Pages: ${pdfResult.pageCount} pages, Size: ${(pdfResult.byteSize / 1024).toFixed(1)} KB`);
+  console.log(
+    `       Pages: ${pdfResult.pageCount} pages, Size: ${(pdfResult.byteSize / 1024).toFixed(1)} KB`
+  );
 
   return {
     domain: domain.domainName,
@@ -391,16 +417,18 @@ async function main() {
   console.log("\n======================================================");
   console.log("FINAL AUDIT SUMMARY ACROSS 3 DOMAINS");
   console.log("======================================================");
-  console.table(results.map(r => ({
-    Domain: r.domain,
-    "Word Count": r.words,
-    "Est. Pages": `${r.estPages280} - ${r.estPages260}`,
-    "PDF Pages": r.pdfPages,
-    "Jaccard Sim": r.jaccard.toFixed(3),
-    "Word File Size": `${r.docSizeKb} KB`,
-    "PDF File Size": `${r.pdfSizeKb} KB`,
-    "Duration": `${r.genDuration}s`
-  })));
+  console.table(
+    results.map((r) => ({
+      Domain: r.domain,
+      "Word Count": r.words,
+      "Est. Pages": `${r.estPages280} - ${r.estPages260}`,
+      "PDF Pages": r.pdfPages,
+      "Jaccard Sim": r.jaccard.toFixed(3),
+      "Word File Size": `${r.docSizeKb} KB`,
+      "PDF File Size": `${r.pdfSizeKb} KB`,
+      Duration: `${r.genDuration}s`,
+    }))
+  );
 }
 
 main().catch(console.error);

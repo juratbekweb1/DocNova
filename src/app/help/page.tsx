@@ -9,10 +9,7 @@ export default async function HelpPage() {
   const session = await getServerSession(authOptions);
 
   const content = (
-    <HelpSupportCenter
-      defaultName={session?.user?.name}
-      defaultEmail={session?.user?.email}
-    />
+    <HelpSupportCenter defaultName={session?.user?.name} defaultEmail={session?.user?.email} />
   );
 
   if (session?.user) {

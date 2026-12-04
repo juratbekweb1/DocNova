@@ -84,13 +84,17 @@ export function FeedbackWidget() {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`border-primary/40 bg-surface text-foreground hover:border-primary hover:bg-primary/10 z-40 flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold shadow-xl transition-all hover:scale-105 sm:px-4 sm:py-2.5 ${
-          isChatPage ? "fixed top-20 right-4 sm:top-24 sm:right-6" : "fixed bottom-5 left-5"
+        className={`border-primary/40 bg-surface/90 text-foreground hover:border-primary hover:bg-primary/10 z-40 flex cursor-pointer items-center gap-2 rounded-full border p-3 text-xs font-bold shadow-xl backdrop-blur transition-all hover:scale-105 sm:px-4 sm:py-2.5 ${
+          isChatPage
+            ? "fixed top-20 right-4 sm:top-24 sm:right-6"
+            : "fixed bottom-4 left-4 sm:bottom-5 sm:left-5"
         }`}
         title="Kamchilik yoki taklif bildirish"
+        aria-label="Fikr bildirish"
       >
         <MessageSquarePlus className="text-primary h-4 w-4" />
-        <span className={isChatPage ? "hidden sm:inline" : ""}>Fikr bildirish</span>
+        {/* Phones get a round icon button, so it does not cover the text under it. */}
+        <span className="hidden sm:inline">Fikr bildirish</span>
       </button>
 
       {/* Modal Overlay */}

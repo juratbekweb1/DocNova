@@ -42,8 +42,8 @@ function RegisterContent() {
       const result = await response.json();
 
       if (!response.ok) {
-        setError(result.error || "Registration failed");
-        throw new Error(result.error || "Registration failed");
+        setError(result.error || "Ro‘yxatdan o‘tishda xatolik");
+        throw new Error(result.error || "Ro‘yxatdan o‘tishda xatolik");
       }
 
       const loginResult = await signIn("credentials", {
@@ -60,7 +60,7 @@ function RegisterContent() {
 
       router.push("/login?registered=1");
     } catch (error) {
-      setError((error as Error).message || "Something went wrong. Please try again.");
+      setError((error as Error).message || "Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
       throw error;
     }
   };

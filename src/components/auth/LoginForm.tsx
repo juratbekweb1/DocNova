@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import { Mail, Smartphone } from "lucide-react";
 import { AuthCard } from "./AuthCard";
-import { KeyRound, Smartphone } from "lucide-react";
 import { InAppBrowserNotice } from "./InAppBrowserNotice";
+import { PasswordInput } from "./PasswordInput";
 
 export type LoginFormData = {
   email: string;
@@ -16,7 +19,34 @@ type LoginFormProps = {
   onForgotPassword?: (data?: unknown) => Promise<unknown> | void;
 };
 
-export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
+export function LoginForm({ onOAuthProviderClick, onLogin, onForgotPassword }: LoginFormProps) {
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEmailLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!onLogin) return;
+    if (!email.trim() || !password) {
+      setError("Email va parolni kiriting.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await onLogin({ email: email.trim(), password });
+      if (result && result.error) {
+        setError("Email yoki parol noto‘g‘ri.");
+      }
+    } catch {
+      setError("Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthCard>
       <div className="flex flex-col items-center justify-center pb-6 text-center">
@@ -25,10 +55,10 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
           <span className="bg-gilt absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full" />
         </div>
         <h2 className="font-display text-foreground text-[2rem] leading-tight">
-          Войти в свой аккаунт
+          Hisobingizga kiring
         </h2>
         <p className="text-foreground-secondary mt-2 text-sm">
-          Через Telegram — SMS не нужен, 30 секунд.
+          Telegram orqali — SMS kerak emas, 30 soniya.
         </p>
       </div>
 
@@ -42,7 +72,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
               1
             </div>
             <p className="text-foreground text-sm font-medium">
-              Откройте бота в Telegram
+              Telegram’da botni oching
               <span className="text-foreground-secondary mt-0.5 block text-xs font-normal">
                 @docnova_official_bot
               </span>
@@ -53,7 +83,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
               2
             </div>
             <p className="text-foreground text-sm font-medium">
-              Бот отправит вам 6-значный код и ссылку
+              Bot sizga kirish havolasini yuboradi
             </p>
           </div>
           <div className="flex items-start gap-3">
@@ -61,7 +91,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
               3
             </div>
             <p className="text-foreground text-sm font-medium">
-              Нажмите на ссылку — или введите код здесь
+              Havolani bosing — tizimga avtomatik kirasiz
             </p>
           </div>
         </div>
@@ -73,10 +103,10 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
           onClick={() => window.open("https://t.me/docnova_official_bot?start=login", "_blank")}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2AABEE] px-4 text-sm font-medium text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#229ED9] hover:shadow-md"
         >
-          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+          <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 0C5.372 0 0 5.373 0 12s5.372 12 12 12 12-5.373 12-12S18.628 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.411-.168.56-.505 1.24-.857 1.24-.341 0-.749-.311-1.229-.624l-3.32-2.19c-.439-.289-.92-.686-.06-1.52.215-.208 2.05-1.92 2.148-2.079.13-.217-.035-.195-.198-.088l-3.155 2.12c-.442.296-.856.44-1.296.43-.44-.01-1.045-.178-1.554-.343-.51-.166-1.125-.333-1.125-.76 0-.256.248-.567.564-.812 2.657-1.446 5.86-3.23 7.822-4.148 2.457-1.147 3.322-1.326 3.79-1.326.467 0 .848.165.98.508.131.341.05.908-.148 1.48z" />
           </svg>
-          Войти через Telegram
+          Telegram orqali kirish
         </button>
 
         <div className="relative py-2">
@@ -84,7 +114,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
             <div className="border-hairline w-full border-t" />
           </div>
           <div className="text-foreground-secondary relative flex justify-center text-xs">
-            <span className="bg-surface px-2">или</span>
+            <span className="bg-surface px-2">yoki</span>
           </div>
         </div>
 
@@ -93,7 +123,7 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
           onClick={() => onOAuthProviderClick && onOAuthProviderClick("google")}
           className="bg-surface text-foreground hover:bg-surface-elevated ring-border flex h-12 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium shadow-xs ring-1 transition-colors"
         >
-          <svg className="h-5 w-5" viewBox="0 0 24 24">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="#4285F4"
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -111,20 +141,88 @@ export function LoginForm({ onOAuthProviderClick }: LoginFormProps) {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          Войти через Google
+          Google orqali kirish
         </button>
 
-        <button
-          type="button"
-          className="text-foreground-secondary hover:text-foreground flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors"
-        >
-          <KeyRound className="h-4 w-4" />
-          Войти по коду учебного центра
-        </button>
+        {onLogin ? (
+          showEmailForm ? (
+            <form onSubmit={handleEmailLogin} className="space-y-3 pt-2" noValidate>
+              {error ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-400"
+                >
+                  {error}
+                </p>
+              ) : null}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="login-email"
+                  className="text-foreground-secondary block text-sm font-medium"
+                >
+                  Email
+                </label>
+                <input
+                  id="login-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="example@gmail.com"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-secondary/50 focus:border-primary focus:ring-primary/40 w-full rounded-xl border px-4 py-3 text-sm transition focus:ring-1 focus:outline-none"
+                />
+              </div>
+              <PasswordInput
+                id="login-password"
+                label="Parol"
+                value={password}
+                onChange={setPassword}
+                placeholder="Parolingiz"
+                autoComplete="current-password"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onForgotPassword?.()}
+                  className="text-primary hover:text-primary/80 text-xs font-medium"
+                >
+                  Parolni unutdingizmi?
+                </button>
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="bg-primary text-primary-foreground hover:bg-primary/90 h-12 w-full rounded-full px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {loading ? "Kirilmoqda..." : "Kirish"}
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowEmailForm(true)}
+              className="text-foreground-secondary hover:text-foreground flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors"
+            >
+              <Mail className="h-4 w-4" />
+              Email va parol bilan kirish
+            </button>
+          )
+        ) : null}
       </div>
 
-      <p className="text-foreground-secondary/70 mt-8 text-center text-xs">
-        Продолжая, вы соглашаетесь с условиями использования.
+      <p className="text-foreground-secondary mt-6 text-center text-sm">
+        Hisobingiz yo‘qmi?{" "}
+        <Link href="/register" className="text-primary hover:text-primary/80 font-semibold">
+          Ro‘yxatdan o‘tish
+        </Link>
+      </p>
+
+      <p className="text-foreground-secondary/70 mt-4 text-center text-xs">
+        Davom etish orqali siz{" "}
+        <Link href="/privacy" className="hover:text-foreground underline">
+          foydalanish shartlariga
+        </Link>{" "}
+        rozilik bildirasiz.
       </p>
     </AuthCard>
   );

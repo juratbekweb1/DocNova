@@ -1,8 +1,8 @@
 import { aiFairShareGate } from "@/lib/ai/fair-share";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { GoogleGenAI } from "@google/genai";
 import { authOptions } from "@/lib/auth-options";
+import { generateGeminiContent } from "@/lib/gemini";
 import { getUserSubscription, trackAIUsage } from "@/lib/limits";
 import { aiDemoRateLimiter } from "@/lib/security/rate-limiter";
 import {
@@ -17,31 +17,19 @@ import {
   type AcademicLanguage,
 } from "@/lib/academic/topic-fidelity";
 
-export const maxDuration = 60;
+// A 2-3 page work takes ~15-30 s; longer works (up to the 30-page preset) need minutes.
+export const maxDuration = 300;
 
-const GEMINI_TEXT_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
-const GEMINI_FALLBACK_TEXT_MODEL = "gemini-3.1-flash-lite-preview";
-const GEMINI_EMERGENCY_TEXT_MODEL = "gemini-3.5-flash";
+/** Model label for usage tracking when no model answered (the shared chain picks the model). */
+const UNRESOLVED_MODEL_LABEL = "gemini-auto";
 const MAX_CONCURRENT_TOPIC_GENERATIONS = 4;
-const WORK_TIMEOUT_MS = 25_000;
-const ROUTE_DEADLINE_BUFFER_MS = 53_000;
+const ROUTE_DEADLINE_BUFFER_MS = 280_000;
+/** Below this much time left, a retry cannot finish, so we stop trying. */
+const MIN_RETRY_BUDGET_MS = 20_000;
 
-function raceWithTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(new Error(`${label}_TIMEOUT`));
-    }, timeoutMs);
-    Promise.resolve(promise).then(
-      (val) => {
-        clearTimeout(timer);
-        resolve(val);
-      },
-      (err) => {
-        clearTimeout(timer);
-        reject(err);
-      }
-    );
-  });
+/** Roughly 15 s per page at measured Gemini speeds, plus fixed overhead. */
+function workTimeoutForPages(avgPages: number): number {
+  return Math.min(200_000, Math.max(40_000, Math.round(avgPages * 15_000) + 20_000));
 }
 
 interface TopicGenerationResult {
@@ -391,8 +379,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: firstIssue }, { status: 400 });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
+  if (!process.env.GEMINI_API_KEY?.trim()) {
     return NextResponse.json(
       { error: "GEMINI_API_KEY sozlanmagan. Server konfiguratsiyasini tekshiring." },
       { status: 503 }
@@ -414,7 +401,6 @@ export async function POST(request: NextRequest) {
   }
 
   const generateSingleTopicWithFidelity = async (
-    ai: GoogleGenAI,
     topic: ParsedTopic
   ): Promise<TopicGenerationResult> => {
     const effectivePages = topic.pageCount || pagesPerTopic;
@@ -423,8 +409,12 @@ export async function POST(request: NextRequest) {
       language === "auto"
         ? detectAcademicLanguage(`${topic.title}\n${topic.content}`, "uz")
         : language;
-    const minWordsRequired = Math.min(180, Math.max(40, Math.round(avgPages * 35)));
-    const maxOutputTokens = Math.min(16384, Math.max(4096, Math.round(avgPages * 850)));
+    // A page holds ~265 words; below ~150 words a page the work is too thin to hand in,
+    // so it is treated as off-target and re-asked once.
+    const minWordsRequired = Math.max(120, Math.round(avgPages * 150));
+    // ~3.2 tokens per Uzbek word at ~280 words a page, plus room for the model's thinking.
+    const maxOutputTokens = Math.min(32768, Math.max(4096, Math.round(avgPages * 900) + 2048));
+    const workTimeoutMs = workTimeoutForPages(avgPages);
 
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
@@ -436,11 +426,9 @@ export async function POST(request: NextRequest) {
       } | null;
     } = { value: null };
 
-    const invokeModelAttempt = async (
-      model: string,
-      temperature: number,
-      correctionNotes?: string
-    ) => {
+    // The shared helper walks the common model chain (skipping models that are
+    // cooling down after 429/503) and counts the tokens against the user's budget.
+    const invokeModelAttempt = async (temperature: number, correctionNotes?: string) => {
       const remainingBudgetMs = Math.max(
         4_000,
         ROUTE_DEADLINE_BUFFER_MS - (Date.now() - startedAt)
@@ -455,28 +443,21 @@ export async function POST(request: NextRequest) {
         correctionNotes,
       });
 
-      const response = await raceWithTimeout(
-        ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            temperature,
-            maxOutputTokens,
-            systemInstruction: buildSystemInstructionForLanguage(
-              topicLanguage,
-              effectivePages,
-              topic.title
-            ),
-          },
-        }),
-        Math.min(WORK_TIMEOUT_MS, remainingBudgetMs),
-        "GENERATE_WORK"
-      );
+      const response = await generateGeminiContent(prompt, {
+        temperature,
+        maxOutputTokens,
+        timeoutMs: Math.min(workTimeoutMs, remainingBudgetMs),
+        systemInstruction: buildSystemInstructionForLanguage(
+          topicLanguage,
+          effectivePages,
+          topic.title
+        ),
+      });
 
-      const text = (response?.text ?? "").trim();
-      totalInputTokens += response?.usageMetadata?.promptTokenCount ?? Math.ceil(prompt.length / 4);
-      totalOutputTokens +=
-        response?.usageMetadata?.candidatesTokenCount ?? Math.ceil(text.length / 4);
+      const text = (response.text ?? "").trim();
+      const model = response.modelUsed;
+      totalInputTokens += response.usage?.promptTokenCount ?? Math.ceil(prompt.length / 4);
+      totalOutputTokens += response.usage?.candidatesTokenCount ?? Math.ceil(text.length / 4);
 
       if (!text) {
         return null;
@@ -505,22 +486,23 @@ export async function POST(request: NextRequest) {
     try {
       let attempt1 = null as Awaited<ReturnType<typeof invokeModelAttempt>>;
       try {
-        attempt1 = await invokeModelAttempt(GEMINI_TEXT_MODEL, 0.25);
+        attempt1 = await invokeModelAttempt(0.25);
       } catch (primaryErr) {
+        // Every model in the chain failed (usually a 503 burst): wait briefly, try the chain once more.
         console.warn(`[GENERATE_WORK_PRIMARY_ERR] "${topic.title}":`, primaryErr);
-        const remainingMs = ROUTE_DEADLINE_BUFFER_MS - (Date.now() - startedAt);
-        if (remainingMs > 6_000) {
-          attempt1 = await invokeModelAttempt(GEMINI_FALLBACK_TEXT_MODEL, 0.2).catch(() => null);
-        }
-        if (!attempt1 && ROUTE_DEADLINE_BUFFER_MS - (Date.now() - startedAt) > 6_000) {
-          attempt1 = await invokeModelAttempt(GEMINI_EMERGENCY_TEXT_MODEL, 0.2).catch(() => null);
+        if (ROUTE_DEADLINE_BUFFER_MS - (Date.now() - startedAt) > MIN_RETRY_BUDGET_MS) {
+          await new Promise((resolve) => setTimeout(resolve, 3_000));
+          attempt1 = await invokeModelAttempt(0.2).catch((retryErr) => {
+            console.warn(`[GENERATE_WORK_RETRY_ERR] "${topic.title}":`, retryErr);
+            return null;
+          });
         }
       }
 
       // If output drifted off-topic, switched languages, or returned a tiny/stub response, self-correct
       if (attempt1 && !attempt1.evalResult.isOnTopic) {
         const remainingMs = ROUTE_DEADLINE_BUFFER_MS - (Date.now() - startedAt);
-        if (remainingMs > 6_000) {
+        if (remainingMs > MIN_RETRY_BUDGET_MS) {
           const issuesSummary = attempt1.evalResult.issues.join("; ");
           const missingList = [
             ...attempt1.evalResult.missingTitleKeywords,
@@ -537,7 +519,7 @@ export async function POST(request: NextRequest) {
             .join(". ");
 
           try {
-            await invokeModelAttempt(GEMINI_TEXT_MODEL, 0.12, correctionNotes);
+            await invokeModelAttempt(0.12, correctionNotes);
           } catch (retryErr) {
             console.warn(`[GENERATE_WORK_CORRECTION_ERR] "${topic.title}":`, retryErr);
           }
@@ -587,12 +569,10 @@ export async function POST(request: NextRequest) {
   };
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-
     const generatedResults = await runWithConcurrency<ParsedTopic, TopicGenerationResult>(
       topics,
       MAX_CONCURRENT_TOPIC_GENERATIONS,
-      (topic) => generateSingleTopicWithFidelity(ai, topic)
+      (topic) => generateSingleTopicWithFidelity(topic)
     );
 
     const totalInputTokens = generatedResults.reduce((acc, item) => acc + item.inputTokens, 0);
@@ -608,7 +588,7 @@ export async function POST(request: NextRequest) {
         ? Math.round(relevanceScores.reduce((a, b) => a + b, 0) / relevanceScores.length)
         : 0;
     const primaryUsedModel =
-      generatedResults.find((item) => !item.usedFallback)?.modelUsed || GEMINI_TEXT_MODEL;
+      generatedResults.find((item) => !item.usedFallback)?.modelUsed || UNRESOLVED_MODEL_LABEL;
 
     await trackAIUsage({
       userId,
@@ -642,7 +622,7 @@ export async function POST(request: NextRequest) {
       plan: userPlan,
       feature: "ACADEMIC_GENERATION",
       provider: "gemini",
-      model: GEMINI_TEXT_MODEL,
+      model: UNRESOLVED_MODEL_LABEL,
       status: "FAILED",
       requestDurationMs: Date.now() - startedAt,
       errorCode: "GENERATE_WORKS_ERROR",

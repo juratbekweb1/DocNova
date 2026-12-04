@@ -31,10 +31,7 @@ export class FallbackProvider implements IAIProvider {
     onChunk(result);
   }
 
-  async chat(
-    messages: AIProviderMessage[],
-    _options?: Record<string, unknown>
-  ): Promise<string> {
+  async chat(messages: AIProviderMessage[], _options?: Record<string, unknown>): Promise<string> {
     const last = messages[messages.length - 1];
     return this.complete(last?.content ?? "");
   }
@@ -77,7 +74,10 @@ function generateFromKeywords(input: string): GeneratedResume {
         bullets,
       },
     ],
-    skills: skills.length >= 3 ? skills : [...skills, "Project Management", "Team Leadership", "Communication"],
+    skills:
+      skills.length >= 3
+        ? skills
+        : [...skills, "Project Management", "Team Leadership", "Communication"],
   };
 }
 
@@ -104,9 +104,7 @@ function detectJobTitle(lower: string, original: string): string {
     if (pattern.test(lower)) return title;
   }
   // Try to extract a capitalized role phrase from the original text
-  const roleMatch = original.match(
-    /(?:as\s+(?:a\s+|an\s+)?)([\w\s]+?)(?:\s+for|\s+at|\s*[.,])/i
-  );
+  const roleMatch = original.match(/(?:as\s+(?:a\s+|an\s+)?)([\w\s]+?)(?:\s+for|\s+at|\s*[.,])/i);
   if (roleMatch) return toTitleCase(roleMatch[1].trim());
   return "Professional";
 }

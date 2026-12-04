@@ -6,7 +6,12 @@ export const bot = token ? new Bot(token) : null;
 /**
  * Send a document directly to the user's Telegram chat
  */
-export async function sendDocumentToTelegram(chatId: string, fileBuffer: Buffer, fileName: string, caption?: string) {
+export async function sendDocumentToTelegram(
+  chatId: string,
+  fileBuffer: Buffer,
+  fileName: string,
+  caption?: string
+) {
   if (!bot) return;
   try {
     const inputFile = new InputFile(fileBuffer, fileName);
@@ -35,21 +40,29 @@ export async function sendAdminSecurityAlert(title: string, details: string) {
 /**
  * Alerts admins and users upon successful Click/Payme transactions
  */
-export async function sendPaymentNotification(chatId: string | null, planName: string, amount: number) {
+export async function sendPaymentNotification(
+  chatId: string | null,
+  planName: string,
+  amount: number
+) {
   if (!bot) return;
-  
+
   const text = `✅ *Payment Successful*\n\nPlan: ${planName}\nAmount: ${amount} UZS\n\nThank you for using DocNova!`;
-  
+
   try {
     if (chatId) {
       // Notify the user if linked
       await bot.api.sendMessage(chatId, text, { parse_mode: "Markdown" });
     }
-    
+
     // Also notify admin
     const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
     if (adminChatId) {
-      await bot.api.sendMessage(adminChatId, `💰 *New Payment Received*\nPlan: ${planName}\nAmount: ${amount} UZS`, { parse_mode: "Markdown" });
+      await bot.api.sendMessage(
+        adminChatId,
+        `💰 *New Payment Received*\nPlan: ${planName}\nAmount: ${amount} UZS`,
+        { parse_mode: "Markdown" }
+      );
     }
   } catch (error) {
     console.error("[TELEGRAM_PAYMENT_NOTIFY_ERROR]", error);

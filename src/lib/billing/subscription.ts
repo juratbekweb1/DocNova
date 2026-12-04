@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PLAN_LIMITS } from "@/lib/limits";
 
 export type SubscriptionStatus = {
   isPremium: boolean;
@@ -9,7 +10,8 @@ export type SubscriptionStatus = {
 };
 
 const DEFAULT_FREE_PLAN_FEATURES = {
-  ai_usage_limit: 5,
+  ai_usage_limit: PLAN_LIMITS.FREE.chat,
+  limits: PLAN_LIMITS.FREE,
   templates_limit: 3,
   export_formats: ["txt"],
 };
@@ -136,7 +138,8 @@ export async function getUserSubscription(userId: string): Promise<SubscriptionS
         expiresAt: user.subscriptionEndDate,
         features: {
           isPremium: true,
-          ai_usage_limit: isPrem ? 500 : 200,
+          ai_usage_limit: PLAN_LIMITS[isPrem ? "PREMIUM" : "PRO"].chat,
+          limits: PLAN_LIMITS[isPrem ? "PREMIUM" : "PRO"],
           templates_limit: 999,
           export_formats: ["txt", "pdf", "docx"],
         },

@@ -2,6 +2,18 @@ import { NextResponse, NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { registerRateLimiter } from "@/lib/security/rate-limiter";
+import { z } from "zod";
+
+const registerSchema = z.object({
+  email: z.string().trim().email("To'g'ri email manzil kiriting").max(254),
+  name: z.string().trim().min(2, "Ism kamida 2 ta belgidan iborat bo'lsin").max(120),
+  password: z
+    .string()
+    .min(8, "Parol kamida 8 ta belgidan iborat bo'lsin")
+    .max(128, "Parol juda uzun"),
+  phone: z.string().max(32).optional(),
+  referralCode: z.string().max(100).optional(),
+});
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,14 +23,18 @@ export async function POST(request: NextRequest) {
       return rateLimitResponse;
     }
 
-    const { email, name, password, referralCode } = await request.json();
-
-    if (!email || !name || !password) {
+    const parsed = registerSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Email, name, and password are required" },
+        { error: parsed.error.issues[0]?.message ?? "Ma'lumotlar noto'g'ri kiritilgan" },
         { status: 400 }
       );
     }
+    // Login lower-cases the email before lookup, so it must be stored the same way.
+    const email = parsed.data.email.trim().toLowerCase();
+    const name = parsed.data.name.trim();
+    const { password, referralCode } = parsed.data;
+    const phone = parsed.data.phone?.trim() || null;
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
@@ -26,7 +42,10 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingUser) {
-      return NextResponse.json({ error: "User with this email already exists" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Bu email bilan hisob allaqachon mavjud" },
+        { status: 400 }
+      );
     }
 
     // Check optional referral
@@ -55,6 +74,7 @@ export async function POST(request: NextRequest) {
       data: {
         email,
         name,
+        phone,
         passwordHash: hashedPassword,
         academicTokens: initialTokens,
         organizations: {
@@ -90,7 +110,17 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ message: "User created successfully", user }, { status: 201 });
   } catch (error) {
+    // Two concurrent sign-ups with the same email: the unique index wins the race.
+    if ((error as { code?: string })?.code === "P2002") {
+      return NextResponse.json(
+        { error: "Bu email bilan hisob allaqachon mavjud" },
+        { status: 400 }
+      );
+    }
     console.error("Registration error:", error);
-    return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Xatolik yuz berdi. Qaytadan urinib ko'ring." },
+      { status: 500 }
+    );
   }
 }

@@ -1066,8 +1066,22 @@ section {
   .animate-nova-breathe,
   .nova-card,
   .aurora-a,
-  .aurora-b {
+  .aurora-b,
+  .animate-doc-float {
     animation: none !important;
+  }
+
+  /* Frosted spec sheet: mobile Chrome/WebView paints backdrop-filter on a
+     floating element as stray white/grey bands across the section, so phones
+     get a solid sheet instead of glass. */
+  .paper-sheet {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transform: none !important;
+    background: linear-gradient(160deg, oklch(0.99 0.006 280), oklch(0.96 0.015 280));
+  }
+  .dark .paper-sheet {
+    background: linear-gradient(160deg, oklch(0.27 0.055 278), oklch(0.21 0.045 270));
   }
 
   /* Keep the orbiting edge on phones, just slower (cheap: one conic layer) */

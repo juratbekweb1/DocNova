@@ -32,43 +32,36 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 export const metadata: Metadata = {
   metadataBase: new URL("https://docnova.uz"),
   title: {
-    default: "DocNova | AI yordamida Rezyume va Intervyu tayyorlash",
+    default: "DocNova | AI yordamida kurs ishi, referat va diplom ishi",
     template: "%s | DocNova",
   },
   description:
-    "DocNova bilan aqlli rezyume yarating, ATS formatlash, va AI yordamida intervyularga (Mock Test) tayyorgarlik ko'ring. Uzb/Rus tillarida yordam beradi.",
+    "DocNova OTM talablariga mos kurs ishi, diplom ishi (BMI), referat, mustaqil ish va prezentatsiyalarni titul varag‘i, mundarija va adabiyotlar ro‘yxati bilan Word va PDF formatida tayyorlaydi.",
   keywords: [
-    "rezyume builder",
-    "AI resume",
-    "ATS resume",
-    "mock test",
-    "intervyu tayyorgarlik",
-    "karyera yordamchisi",
+    "kurs ishi",
+    "referat",
+    "mustaqil ish",
+    "diplom ishi",
+    "BMI",
+    "prezentatsiya",
+    "amaliy ish",
+    "AI akademik yordamchi",
   ],
   authors: [{ name: "DocNova Team" }],
   openGraph: {
-    title: "DocNova | AI yordamida Rezyume va Intervyu",
+    title: "DocNova | AI yordamida kurs ishi, referat va diplom ishi",
     description:
-      "DocNova bilan aqlli rezyume yarating, ATS formatlash, va AI yordamida intervyularga tayyorgarlik ko'ring.",
+      "Kurs ishidan diplomgacha — daqiqalarda. OTM talablariga mos akademik ishlar Word va PDF formatida.",
     url: "https://docnova.uz",
     siteName: "DocNova",
+    locale: "uz_UZ",
     type: "website",
-    images: [
-      {
-        url: "https://docnova.uz/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "DocNova Platformasi",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "DocNova | AI Karyera Yordamchisi",
-    description: "O'z karyerangizni DocNova bilan boshlang.",
-    images: ["https://docnova.uz/og-image.jpg"],
+    title: "DocNova | Akademik hujjatlar uchun sun’iy intellekt",
+    description: "Kurs ishi, referat, BMI va prezentatsiyalar — daqiqalarda.",
   },
-  alternates: { canonical: "https://docnova.uz" },
 };
 
 export const viewport: Viewport = {

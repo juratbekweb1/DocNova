@@ -7,8 +7,8 @@ type OAuthButtonsProps = {
 };
 
 const providers = [
-  { id: "google", label: "Continue with Google" },
-  { id: "github", label: "Continue with GitHub" },
+  { id: "google", label: "Google orqali davom etish" },
+  { id: "github", label: "GitHub orqali davom etish" },
 ];
 
 export function OAuthButtons({ onProviderClick }: OAuthButtonsProps) {
@@ -19,7 +19,7 @@ export function OAuthButtons({ onProviderClick }: OAuthButtonsProps) {
           key={provider.id}
           type="button"
           onClick={() => onProviderClick(provider.id)}
-          className="premium-button flex w-full items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 py-3 text-sm font-medium text-foreground transition-all hover:border-primary/30 hover:bg-surface-elevated hover:scale-[1.02]"
+          className="premium-button border-border bg-surface text-foreground hover:border-primary/30 hover:bg-surface-elevated flex w-full items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition-all hover:scale-[1.02]"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: index * 0.1 }}

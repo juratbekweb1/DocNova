@@ -1,3 +1,4 @@
+export const maxDuration = 60;
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -129,7 +130,7 @@ Return ONLY a valid JSON object strictly matching this schema:
         const geminiRes = await generateGeminiJson<Record<string, unknown>>(prompt, {
           temperature: 0.2,
           maxOutputTokens: 2048,
-          timeoutMs: 3_500,
+          timeoutMs: 25_000,
           maxRetries: 0,
           systemInstruction:
             "You are a certified senior linguistic examiner. Return ONLY a valid JSON object strictly matching the schema with authentic Uzbek feedback.",
@@ -197,7 +198,7 @@ Return ONLY a valid JSON object strictly matching this schema:
 
     if (userId) {
       try {
-        await deductUserAiCredit(userId);
+        // Rubric scoring needs no AI, so it is not charged.
         await trackAIUsage({
           userId,
           plan,

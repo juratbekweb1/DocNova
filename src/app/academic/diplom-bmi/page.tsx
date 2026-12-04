@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -250,6 +252,7 @@ const markdownComponents = {
 };
 
 export default function DiplomBmiPage() {
+  const router = useRouter();
   const { toast } = useToast();
   const documentRef = useRef<HTMLDivElement>(null);
   const resultPreviewRef = useRef<HTMLDivElement>(null);
@@ -369,7 +372,7 @@ export default function DiplomBmiPage() {
     }, 1100);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 50_000);
+    const timeoutId = setTimeout(() => controller.abort(), 295_000);
 
     try {
       const res = await fetch("/api/ai/academic", {
@@ -394,7 +397,7 @@ export default function DiplomBmiPage() {
               "BMI / Diplom ishi tayyorlash uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {
@@ -966,10 +969,10 @@ export default function DiplomBmiPage() {
                 <label className="text-foreground-secondary mb-1.5 block text-xs font-semibold">
                   {image
                     ? "Rasmdagi har bir mavzu uchun necha betdan yozilsin? (Pages per topic in the image)"
-                    : "Kutilayotgan hajm (Sahifalar soni: 50 — 500 betgacha)"}
+                    : "Kutilayotgan hajm (Sahifalar soni: 40 — 80 bet)"}
                 </label>
                 <div className="mb-2 flex flex-wrap gap-1.5">
-                  {["50", "70", "100", "150", "200", "300"].map((cnt) => (
+                  {["40", "50", "60", "70", "80"].map((cnt) => (
                     <button
                       key={cnt}
                       type="button"
@@ -986,12 +989,12 @@ export default function DiplomBmiPage() {
                 </div>
                 <input
                   type="number"
-                  min={10}
-                  max={500}
+                  min={40}
+                  max={80}
                   name="pageCount"
                   value={formData.pageCount}
                   onChange={handleChange}
-                  placeholder="Yoki ixtiyoriy sahifa sonini kiriting (masalan: 120, 250, 300)..."
+                  placeholder="Yoki 40 dan 80 gacha ixtiyoriy sahifa soni (masalan: 65)..."
                   className="border-border bg-background text-foreground w-full rounded-xl border px-3.5 py-2 text-xs focus:border-amber-400 focus:outline-none sm:text-sm"
                 />
               </div>

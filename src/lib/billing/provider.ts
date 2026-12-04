@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { SubscriptionTier } from "@prisma/client";
 import crypto from "crypto";
+import { PLAN_LIMITS } from "@/lib/limits";
 import { resolveTokenPackByAmount, calcCustomTokenPrice } from "./token-packs";
 
 export interface CheckoutSessionOptions {
@@ -181,7 +182,8 @@ export async function fulfillPaymentTransaction(
           aiDailyLimit: planMeta.aiDailyLimit,
           features: {
             isPremium: true,
-            ai_usage_limit: planMeta.planSlug === "premium" ? 500 : 200,
+            ai_usage_limit: PLAN_LIMITS[planMeta.planTier].chat,
+            limits: PLAN_LIMITS[planMeta.planTier],
             templates_limit: 999,
             export_formats: ["txt", "pdf", "docx"],
           },

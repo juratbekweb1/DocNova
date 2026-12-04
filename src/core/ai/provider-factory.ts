@@ -35,7 +35,10 @@ class ResilientProvider implements IAIProvider {
         await this.gemini.stream(prompt, onChunk, options);
         return;
       } catch (err) {
-        console.warn("GeminiProvider stream failed, seamlessly falling back to FallbackProvider:", err);
+        console.warn(
+          "GeminiProvider stream failed, seamlessly falling back to FallbackProvider:",
+          err
+        );
       }
     }
     return this.fallback.stream(prompt, onChunk, options);
@@ -47,7 +50,10 @@ class ResilientProvider implements IAIProvider {
         const res = await this.gemini.chat(messages, options);
         if (res && res.trim().length > 0) return res;
       } catch (err) {
-        console.warn("GeminiProvider chat failed, seamlessly falling back to FallbackProvider:", err);
+        console.warn(
+          "GeminiProvider chat failed, seamlessly falling back to FallbackProvider:",
+          err
+        );
       }
     }
     return this.fallback.chat(messages, options);

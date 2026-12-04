@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -287,6 +289,7 @@ const GENERATION_STEPS = [
 ];
 
 export default function CourseworkGenerator() {
+  const router = useRouter();
   const { toast } = useToast();
   const documentRef = useRef<HTMLDivElement>(null);
 
@@ -453,7 +456,7 @@ export default function CourseworkGenerator() {
     }, 1300);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 48_000);
+    const timeoutId = setTimeout(() => controller.abort(), 295_000);
 
     try {
       const res = await fetch("/api/academic/coursework/generate", {
@@ -474,7 +477,7 @@ export default function CourseworkGenerator() {
             description: "Kurs ishi yaratish uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 
@@ -587,7 +590,7 @@ export default function CourseworkGenerator() {
             description: "Kurs ishi rejasini shakllantirish uchun profilingizga kiring.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
 
@@ -724,7 +727,7 @@ export default function CourseworkGenerator() {
     }, 1300);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 48_000);
+    const timeoutId = setTimeout(() => controller.abort(), 295_000);
 
     try {
       const res = await fetch("/api/academic/coursework/generate", {
@@ -1001,8 +1004,8 @@ export default function CourseworkGenerator() {
             <div className="flex items-center gap-1">
               <input
                 type="number"
-                min={1}
-                max={500}
+                min={10}
+                max={40}
                 value={formData.pageCount}
                 onFocus={() => setIsCustomPageCount(true)}
                 onChange={(e) => handleCustomPageCountChange(e.target.value)}
@@ -1422,16 +1425,15 @@ export default function CourseworkGenerator() {
                     <label className="text-foreground mb-1.5 block text-xs font-bold">
                       {image
                         ? "Rasmdagi har bir mavzu uchun necha betdan yozilsin? (Pages per topic in the image)"
-                        : "Hajm (sahifalar soni: 1 — 500 betgacha)"}
+                        : "Hajm (sahifalar soni: 10 — 40 bet)"}
                     </label>
                     <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
                       {[
                         { cnt: "15", label: "15 bet" },
+                        { cnt: "19", label: "19 bet" },
                         { cnt: "25", label: "25 bet" },
-                        { cnt: "50", label: "50 bet" },
-                        { cnt: "100", label: "100 bet" },
-                        { cnt: "200", label: "200 bet" },
-                        { cnt: "300", label: "300 bet" },
+                        { cnt: "30", label: "30 bet" },
+                        { cnt: "40", label: "40 bet" },
                       ].map((item) => (
                         <button
                           key={item.cnt}
@@ -1451,11 +1453,11 @@ export default function CourseworkGenerator() {
                       ))}
                       <input
                         type="number"
-                        min={1}
-                        max={500}
+                        min={10}
+                        max={40}
                         value={
                           isCustomPageCount ||
-                          !["15", "25", "50", "100", "200", "300"].includes(formData.pageCount)
+                          !["15", "19", "25", "30", "40"].includes(formData.pageCount)
                             ? formData.pageCount
                             : ""
                         }
@@ -1466,7 +1468,7 @@ export default function CourseworkGenerator() {
                         title="O'zingiz xohlagan sahifalar sonini kiriting (1 dan 500 gacha)"
                         className={`col-span-3 min-h-[42px] w-full rounded-xl border px-3 text-center text-base font-bold transition-all focus:outline-none sm:max-w-[160px] sm:text-xs ${
                           isCustomPageCount ||
-                          (!["15", "25", "50", "100", "200", "300"].includes(formData.pageCount) &&
+                          (!["15", "19", "25", "30", "40"].includes(formData.pageCount) &&
                             formData.pageCount !== "")
                             ? "border-primary bg-primary/10 text-primary ring-primary/40 ring-1"
                             : "bg-surface-elevated border-border text-foreground hover:border-primary/50 focus:border-primary"

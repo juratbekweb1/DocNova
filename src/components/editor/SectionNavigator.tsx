@@ -7,35 +7,39 @@ interface SectionNavigatorProps {
   onSelectSection: (id: string) => void;
 }
 
-export function SectionNavigator({ sections, activeSectionId, onSelectSection }: SectionNavigatorProps) {
+export function SectionNavigator({
+  sections,
+  activeSectionId,
+  onSelectSection,
+}: SectionNavigatorProps) {
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-white/10">
-        <h2 className="text-sm font-semibold text-white uppercase tracking-wider">Sections</h2>
+    <div className="flex h-full flex-col">
+      <div className="border-b border-white/10 p-4">
+        <h2 className="text-sm font-semibold tracking-wider text-white uppercase">Sections</h2>
       </div>
-      
-      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+
+      <div className="flex-1 space-y-1 overflow-y-auto p-2">
         {/* We would wrap this in DragDropContext eventually for reordering */}
         {sections.map((section) => (
           <button
             key={section.id}
             onClick={() => onSelectSection(section.id)}
-            className={`w-full flex items-center justify-between p-2 rounded-md text-sm transition-colors text-left ${
-              activeSectionId === section.id 
-                ? "bg-cyan-500/10 text-cyan-400 font-medium" 
+            className={`flex w-full items-center justify-between rounded-md p-2 text-left text-sm transition-colors ${
+              activeSectionId === section.id
+                ? "bg-cyan-500/10 font-medium text-cyan-400"
                 : "text-slate-400 hover:bg-slate-800 hover:text-white"
             }`}
           >
             <div className="flex items-center gap-2">
               <span className="text-xs uppercase">{section.title || section.type}</span>
             </div>
-            <GripVertical className="h-3 w-3 opacity-50 cursor-grab hover:opacity-100" />
+            <GripVertical className="h-3 w-3 cursor-grab opacity-50 hover:opacity-100" />
           </button>
         ))}
       </div>
 
-      <div className="p-4 border-t border-white/10">
-        <button className="flex items-center gap-2 w-full justify-center rounded-md border border-dashed border-white/20 py-2 text-xs font-medium text-slate-400 hover:border-cyan-500/50 hover:text-cyan-400 transition-colors">
+      <div className="border-t border-white/10 p-4">
+        <button className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-white/20 py-2 text-xs font-medium text-slate-400 transition-colors hover:border-cyan-500/50 hover:text-cyan-400">
           <Plus className="h-3 w-3" /> Add Section
         </button>
       </div>

@@ -34,9 +34,19 @@ function isAllowedOrigin(request: NextRequest): boolean {
   const check = origin ?? referer ?? "";
   if (!check) return false;
 
-  // Allow same-origin and configured app URL
-  const allowed = [appUrl, "http://localhost:3000", "https://localhost:3000"].filter(Boolean);
-  return allowed.some((u) => check.startsWith(u));
+  // Compare whole origins: a prefix test let "https://docnova.uz.evil.com" through,
+  // and localhost has no business being trusted in production.
+  const originOf = (value: string) => {
+    try {
+      return new URL(value).origin;
+    } catch {
+      return null;
+    }
+  };
+  // Without a configured app URL (local/self-hosted runs) only localhost is trusted.
+  const allowed = appUrl ? [originOf(appUrl)] : ["http://localhost:3000", "https://localhost:3000"];
+  const requestOrigin = originOf(check);
+  return requestOrigin !== null && allowed.includes(requestOrigin);
 }
 
 // ---------------------------------------------------------------------------

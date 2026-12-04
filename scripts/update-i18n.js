@@ -1,8 +1,15 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const filePath = path.join(__dirname, '..', 'src', 'components', 'providers', 'language-provider.tsx');
-let content = fs.readFileSync(filePath, 'utf-8');
+const filePath = path.join(
+  __dirname,
+  "..",
+  "src",
+  "components",
+  "providers",
+  "language-provider.tsx"
+);
+let content = fs.readFileSync(filePath, "utf-8");
 
 const newKeys = {
   uz: `    // Admin Panel & Nav
@@ -267,12 +274,12 @@ const newKeys = {
     hubCopilotTitle: "Nova AI Kariyer Asistanı",
     hubCopilotDesc: "Kariyer ve özgeçmiş için akıllı asistan. Gerçek zamanlı sohbet edin, değerli ipuçları ve rehberlik alın.",
     hubMockTestTitle: "AI Deneme Sınavı ve Dil Merkezi",
-    hubMockTestDesc: "İngilizce ve Rusça sektörel mülakat testleri. Dilbilgisi ve mantık analiziyle zayıf yönlerinizi güçlendirin.",`
+    hubMockTestDesc: "İngilizce ve Rusça sektörel mülakat testleri. Dilbilgisi ve mantık analiziyle zayıf yönlerinizi güçlendirin.",`,
 };
 
 // Insert new keys after "filterGrammar: ...," in each section
 for (const [lang, block] of Object.entries(newKeys)) {
-  const markerRegex = new RegExp(`(${lang}:\\s*\\{[\\s\\S]*?filterGrammar:[^,]+,)(\\s*)`, 'm');
+  const markerRegex = new RegExp(`(${lang}:\\s*\\{[\\s\\S]*?filterGrammar:[^,]+,)(\\s*)`, "m");
   if (markerRegex.test(content)) {
     content = content.replace(markerRegex, `$1\n${block}\n$2`);
     console.log(`Successfully inserted keys for ${lang}`);
@@ -330,5 +337,5 @@ const newProvider = `export function LanguageProvider({
 
 content = content.replace(oldProviderRegex, newProvider);
 
-fs.writeFileSync(filePath, content, 'utf-8');
-console.log('language-provider.tsx updated successfully!');
+fs.writeFileSync(filePath, content, "utf-8");
+console.log("language-provider.tsx updated successfully!");

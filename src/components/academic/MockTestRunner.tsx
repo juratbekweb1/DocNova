@@ -174,9 +174,9 @@ export function MockTestRunner({ mockData, accentColor = "blue" }: MockTestRunne
     setIsEvaluating(true);
     setTimerActive(false);
 
-    // Fail-fast AbortController with 6.0s maximum client wait budget
+    // The server gives Gemini up to 25s before falling back to rubric scoring.
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 35_000);
 
     try {
       const res = await fetch("/api/ai/language-test", {

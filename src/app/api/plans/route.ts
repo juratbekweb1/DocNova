@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { PLAN_LIMITS, planTierFromSlug } from "@/lib/limits";
 
 const FALLBACK_PLANS = [
   {
@@ -10,7 +11,7 @@ const FALLBACK_PLANS = [
     priceMonthly: 0,
     priceYearly: 0,
     features: ["Basic features"],
-    limits: { dailyAiCount: 5 },
+    limits: PLAN_LIMITS.FREE,
   },
   {
     id: "plan_pro",
@@ -20,7 +21,7 @@ const FALLBACK_PLANS = [
     priceMonthly: 39000,
     priceYearly: 374000,
     features: ["Pro features"],
-    limits: { dailyAiCount: 50 },
+    limits: PLAN_LIMITS.PRO,
   },
   {
     id: "plan_premium",
@@ -30,7 +31,7 @@ const FALLBACK_PLANS = [
     priceMonthly: 69000,
     priceYearly: 662000,
     features: ["Everything"],
-    limits: { dailyAiCount: 9999 },
+    limits: PLAN_LIMITS.PREMIUM,
   },
 ];
 
@@ -64,7 +65,9 @@ export async function GET() {
       return p;
     });
 
-    const result = !plans || plans.length === 0 ? FALLBACK_PLANS : plans;
+    // Quotas always come from PLAN_LIMITS, never from the Plan row.
+    const withLimits = plans.map((p) => ({ ...p, limits: PLAN_LIMITS[planTierFromSlug(p.slug)] }));
+    const result = withLimits.length === 0 ? FALLBACK_PLANS : withLimits;
     cachedPlans = result;
     cachedPlansAt = Date.now();
 

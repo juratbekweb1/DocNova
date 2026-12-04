@@ -411,7 +411,9 @@ export function HelpSupportCenter({
           {/* Recent User Tickets */}
           <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Sizning so&apos;nggi murojaatlaringiz</h3>
+              <h3 className="text-base font-bold text-white">
+                Sizning so&apos;nggi murojaatlaringiz
+              </h3>
               <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-300">
                 {tickets.length} ta
               </span>
@@ -440,9 +442,7 @@ export function HelpSupportCenter({
                         Yetkazildi
                       </span>
                     </div>
-                    {t.subject && (
-                      <div className="mt-1 font-semibold text-white">{t.subject}</div>
-                    )}
+                    {t.subject && <div className="mt-1 font-semibold text-white">{t.subject}</div>}
                     <p className="mt-1 line-clamp-2 text-slate-300">{t.message}</p>
                     <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
                       <span>ID: #{t.id.slice(-6).toUpperCase()}</span>

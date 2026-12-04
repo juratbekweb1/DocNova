@@ -15,10 +15,10 @@ export function AuthFooter({ prompt, linkHref, linkLabel }: AuthFooterProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3 }}
-      className="mt-6 text-center text-sm text-foreground-secondary"
+      className="text-foreground-secondary mt-6 text-center text-sm"
     >
       {prompt}{" "}
-      <a href={linkHref} className="font-semibold text-primary transition hover:text-primary/80">
+      <a href={linkHref} className="text-primary hover:text-primary/80 font-semibold transition">
         {linkLabel}
       </a>
     </motion.p>

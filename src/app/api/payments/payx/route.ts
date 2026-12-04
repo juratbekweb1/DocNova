@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { fulfillPaymentTransaction, cancelPaymentTransaction } from "@/lib/billing/provider";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
       req.headers.get("x-secret-key");
     const providedToken = authHeader?.replace(/^Bearer\s+/i, "").trim();
 
-    if (!providedToken || providedToken !== configuredSecret) {
+    if (!verifySharedSecret(providedToken, configuredSecret)) {
       return NextResponse.json(
         { error: "Invalid webhook credentials or signature", code: "UNAUTHORIZED" },
         { status: 401 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
-import { PLAN_LIMITS, getAllUserSectionLimits } from "@/lib/limits";
+import { PLAN_LIMITS, getAllUserSectionLimits, resolveActiveTier } from "@/lib/limits";
 
 export async function GET() {
   try {
@@ -16,8 +16,7 @@ export async function GET() {
         where: { id: session.user.id },
         select: {
           plan: true,
-          dailyAiCount: true,
-          lastRequestDate: true,
+          subscriptionEndDate: true,
           academicTokens: true,
         },
       }),
@@ -28,23 +27,24 @@ export async function GET() {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const plan = user.plan || "FREE";
+    // Same rule and counter as checkUserLimit(userId, "chat"): monthly, from AIUsage.
+    const plan = resolveActiveTier(user.plan, user.subscriptionEndDate);
     const limits = PLAN_LIMITS[plan];
-
     const now = new Date();
-    const lastReq = new Date(user.lastRequestDate);
-    const isSameDay =
-      now.getFullYear() === lastReq.getFullYear() &&
-      now.getMonth() === lastReq.getMonth() &&
-      now.getDate() === lastReq.getDate();
-
-    const currentDailyAiCount = isSameDay ? user.dailyAiCount : 0;
+    const chatUsed = await prisma.aIUsage.count({
+      where: {
+        userId: session.user.id,
+        feature: "CHAT",
+        status: "SUCCESS",
+        createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), 1) },
+      },
+    });
 
     return NextResponse.json({
       plan,
-      usage: currentDailyAiCount,
+      usage: chatUsed,
       limit: limits.chat,
-      remaining: Math.max(0, limits.chat - currentDailyAiCount),
+      remaining: Math.max(0, limits.chat - chatUsed),
       academicTokens: Math.max(0, user.academicTokens ?? 3),
       sections,
     });

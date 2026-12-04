@@ -63,7 +63,9 @@ describe("api response branches", () => {
     const response = errorResponse(zodError);
 
     expect(response.status).toBe(400);
-    expect((getPayload(response) as { error: { code: string } }).error.code).toBe("VALIDATION_ERROR");
+    expect((getPayload(response) as { error: { code: string } }).error.code).toBe(
+      "VALIDATION_ERROR"
+    );
   });
 
   it("uses the success response helper", () => {

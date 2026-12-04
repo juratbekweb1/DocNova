@@ -24,9 +24,9 @@ describe("auth config", () => {
     expect(providerIds).toContain("github");
 
     // Check Google provider authorization parameters for seamless 1-click account selection
-    const googleProvider = authConfig.providers.find(
-      (p: { id: string }) => p.id === "google"
-    ) as { options?: { authorization?: { params?: Record<string, string> } } };
+    const googleProvider = authConfig.providers.find((p: { id: string }) => p.id === "google") as {
+      options?: { authorization?: { params?: Record<string, string> } };
+    };
     expect(googleProvider?.options?.authorization?.params?.prompt).toBe("select_account");
     expect(googleProvider?.options?.authorization?.params?.access_type).toBe("offline");
     expect(googleProvider?.options?.authorization?.params?.response_type).toBe("code");

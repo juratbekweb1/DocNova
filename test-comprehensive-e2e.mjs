@@ -19,9 +19,15 @@ try {
   const infoRes = await fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`);
   const info = await infoRes.json();
   assert.strictEqual(info.ok, true, "Telegram getWebhookInfo must return ok: true");
-  assert.strictEqual(info.result.url, "https://www.docnova.uz/api/telegram/docnova-ai/webhook", "Webhook URL must match production");
+  assert.strictEqual(
+    info.result.url,
+    "https://www.docnova.uz/api/telegram/docnova-ai/webhook",
+    "Webhook URL must match production"
+  );
   assert.strictEqual(info.result.pending_update_count >= 0, true, "Pending update count valid");
-  console.log(`[PASS] Telegram Webhook Active on Production: https://www.docnova.uz/api/telegram/docnova-ai/webhook`);
+  console.log(
+    `[PASS] Telegram Webhook Active on Production: https://www.docnova.uz/api/telegram/docnova-ai/webhook`
+  );
 } catch (e) {
   console.error(`[FAIL] Webhook verification failed:`, e.message);
   process.exit(1);
@@ -35,8 +41,14 @@ try {
     body: JSON.stringify({ update_id: 12345, message: { text: "malicious" } }),
   });
   // Without secret header, Grammy must reject with 401 Unauthorized
-  assert.strictEqual(spoofRes.status, 401, "Production webhook MUST reject requests without secret token");
-  console.log(`[PASS] Security: Webhook rejects unauthenticated/spoofed calls (Status: 401 Unauthorized)`);
+  assert.strictEqual(
+    spoofRes.status,
+    401,
+    "Production webhook MUST reject requests without secret token"
+  );
+  console.log(
+    `[PASS] Security: Webhook rejects unauthenticated/spoofed calls (Status: 401 Unauthorized)`
+  );
 } catch (e) {
   console.error(`[FAIL] Spoof test failed:`, e.message);
   process.exit(1);
@@ -45,8 +57,14 @@ try {
 // 3. Security Test: Setup-Webhook Endpoint Requires Admin Authorization
 try {
   const setupRes = await fetch("https://www.docnova.uz/api/telegram/docnova-ai/setup-webhook");
-  assert.strictEqual(setupRes.status, 403, "Setup-webhook route MUST reject anonymous calls with 403 Forbidden");
-  console.log(`[PASS] Security: Setup-webhook endpoint is strictly protected (Status: 403 Forbidden)`);
+  assert.strictEqual(
+    setupRes.status,
+    403,
+    "Setup-webhook route MUST reject anonymous calls with 403 Forbidden"
+  );
+  console.log(
+    `[PASS] Security: Setup-webhook endpoint is strictly protected (Status: 403 Forbidden)`
+  );
 } catch (e) {
   console.error(`[FAIL] Setup route protection test failed:`, e.message);
   process.exit(1);
@@ -57,8 +75,13 @@ try {
   const connectRes = await fetch("https://www.docnova.uz/telegram/connect");
   assert.strictEqual(connectRes.status, 200, "Connect page must respond with 200 OK");
   const text = await connectRes.text();
-  assert.ok(text.includes("Telegram") || text.includes("DocNova"), "Connect page renders DocNova UI");
-  console.log(`[PASS] Web Connect Page Live: https://www.docnova.uz/telegram/connect (Status: 200 OK)`);
+  assert.ok(
+    text.includes("Telegram") || text.includes("DocNova"),
+    "Connect page renders DocNova UI"
+  );
+  console.log(
+    `[PASS] Web Connect Page Live: https://www.docnova.uz/telegram/connect (Status: 200 OK)`
+  );
 } catch (e) {
   console.error(`[FAIL] Connect page failed:`, e.message);
   process.exit(1);
@@ -71,14 +94,26 @@ function markdownToWordHtml(markdown) {
   html = html.replace(/((?:\|[^\n]+\|\r?\n)+)/g, (match) => {
     const lines = match.trim().split(/\r?\n/).filter(Boolean);
     if (lines.length < 2) return match;
-    const headers = lines[0].split("|").slice(1, -1).map((s) => s.trim());
-    const rows = lines.slice(2).map((l) => l.split("|").slice(1, -1).map((s) => s.trim()));
+    const headers = lines[0]
+      .split("|")
+      .slice(1, -1)
+      .map((s) => s.trim());
+    const rows = lines.slice(2).map((l) =>
+      l
+        .split("|")
+        .slice(1, -1)
+        .map((s) => s.trim())
+    );
     let tableHtml = "<table><thead><tr>";
-    headers.forEach((h) => { tableHtml += `<th>${h}</th>`; });
+    headers.forEach((h) => {
+      tableHtml += `<th>${h}</th>`;
+    });
     tableHtml += "</tr></thead><tbody>";
     rows.forEach((r) => {
       tableHtml += "<tr>";
-      r.forEach((c) => { tableHtml += `<td>${c}</td>`; });
+      r.forEach((c) => {
+        tableHtml += `<td>${c}</td>`;
+      });
       tableHtml += "</tr>";
     });
     tableHtml += "</tbody></table>";
@@ -134,7 +169,9 @@ assert.ok(str.includes("G'aniyev Jo'rabek"), "Uzbek names preserved");
 assert.ok(str.includes("Times New Roman"), "MOVSO font preserved");
 assert.ok(str.includes("margin: 3.0cm 1.5cm 2.0cm 2.5cm"), "GOST margins preserved");
 assert.ok(str.includes("<table>"), "Table structure preserved");
-console.log(`[PASS] Word .doc Generation & Uzbek Typography Standards Verified (${buf.length} bytes)`);
+console.log(
+  `[PASS] Word .doc Generation & Uzbek Typography Standards Verified (${buf.length} bytes)`
+);
 
 // 6. Old Reporting Bot Isolation Check
 const oldBotRoute = fs.readFileSync("src/app/api/telegram/webhook/route.ts", "utf-8");
@@ -147,9 +184,15 @@ console.log(`[PASS] Old Reporting Bot (@docnova_official_bot) 100% Intact & Unto
 
 // 7. Atomic Token Consumption & Multi-Tenant Isolation
 const connectRoute = fs.readFileSync("src/app/api/telegram/docnova-ai/connect/route.ts", "utf-8");
-assert.ok(connectRoute.includes("prisma.verificationToken.deleteMany"), "Token must be atomically consumed");
+assert.ok(
+  connectRoute.includes("prisma.verificationToken.deleteMany"),
+  "Token must be atomically consumed"
+);
 assert.ok(connectRoute.includes("expires: { gte: new Date() }"), "Token expiry check present");
-assert.ok(connectRoute.includes("telegramId: null"), "Unlinks prior user on same telegramId for clean tenant isolation");
+assert.ok(
+  connectRoute.includes("telegramId: null"),
+  "Unlinks prior user on same telegramId for clean tenant isolation"
+);
 console.log(`[PASS] Replay Protection & Multi-Tenant User Isolation Verified`);
 
 // 8. Shared Limits & AI Tracking Integration

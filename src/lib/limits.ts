@@ -45,6 +45,29 @@ export const PLAN_LIMITS = {
   },
 };
 
+/**
+ * PLAN_LIMITS is the single source of truth for plan quotas (monthly, counted
+ * from the AIUsage table). Billing, the plans API and the usage widget all read
+ * from here, so change a number only in this object.
+ */
+export type PlanTier = keyof typeof PLAN_LIMITS;
+
+/** Maps a Plan.slug ("free" | "pro" | "premium") to its PLAN_LIMITS tier. */
+export function planTierFromSlug(slug: string | null | undefined): PlanTier {
+  if (slug === "premium") return "PREMIUM";
+  if (slug === "pro") return "PRO";
+  return "FREE";
+}
+
+/** A paid tier counts only while its subscription has not expired. */
+export function resolveActiveTier(
+  plan: PlanTier | null | undefined,
+  subscriptionEndDate: Date | string | null | undefined
+): PlanTier {
+  const isExpired = subscriptionEndDate ? new Date(subscriptionEndDate) < new Date() : false;
+  return isExpired ? "FREE" : (plan ?? "FREE");
+}
+
 export interface LimitCheckResult {
   allowed: boolean;
   limitExceeded: boolean;
@@ -121,10 +144,7 @@ export async function checkUserLimit(
     };
   }
 
-  const isExpired = user.subscriptionEndDate
-    ? new Date(user.subscriptionEndDate) < new Date()
-    : false;
-  const plan = isExpired ? SubscriptionTier.FREE : user.plan || SubscriptionTier.FREE;
+  const plan = resolveActiveTier(user.plan, user.subscriptionEndDate);
   const limits = PLAN_LIMITS[plan];
 
   const now = new Date();
@@ -478,8 +498,7 @@ export async function deductUserAiCredit(userId: string, featureType?: FeatureTy
       now.getMonth() === lastReq.getMonth() &&
       now.getDate() === lastReq.getDate();
 
-    const isExpired = user.subscriptionEndDate ? new Date(user.subscriptionEndDate) < now : false;
-    const activePlan = isExpired ? SubscriptionTier.FREE : user.plan || SubscriptionTier.FREE;
+    const activePlan = resolveActiveTier(user.plan, user.subscriptionEndDate);
 
     let shouldDecrementToken = false;
     if (featureType === "coursework") {

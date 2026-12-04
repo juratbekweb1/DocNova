@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { GoogleGenAI, Type } from "@google/genai";
 import { authOptions } from "@/lib/auth-options";
+import { CANDIDATE_MODELS } from "@/lib/gemini";
 import { getUserSubscription, trackAIUsage } from "@/lib/limits";
 import { aiDemoRateLimiter } from "@/lib/security/rate-limiter";
 import {
@@ -18,13 +19,20 @@ import {
 
 export const maxDuration = 60;
 
-const GEMINI_VISION_MODEL =
-  process.env.GEMINI_VISION_MODEL?.trim() ||
-  process.env.GEMINI_MODEL?.trim() ||
-  "gemini-3.1-flash-lite-preview";
-const GEMINI_VISION_FALLBACK_MODEL = "gemini-3.1-flash-lite";
-const GEMINI_VISION_TERTIARY_MODEL = "gemini-3.5-flash";
-const GEMINI_VISION_EMERGENCY_MODEL = "gemini-flash-latest";
+// Same model chain as the rest of the student section first, then older vision models
+// as a last resort. Every model here reads images.
+const VISION_CANDIDATE_MODELS = Array.from(
+  new Set(
+    [
+      process.env.GEMINI_VISION_MODEL?.trim(),
+      ...CANDIDATE_MODELS,
+      "gemini-3.1-flash-lite-preview",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-latest",
+    ].filter((model): model is string => Boolean(model))
+  )
+);
+const GEMINI_VISION_MODEL = VISION_CANDIDATE_MODELS[0];
 const PARSE_TIMEOUT_MS = 38_000;
 
 function raceWithTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -203,14 +211,7 @@ export async function POST(request: NextRequest) {
         "PARSE_TOPICS"
       );
 
-    const candidateModels = Array.from(
-      new Set([
-        GEMINI_VISION_MODEL,
-        GEMINI_VISION_FALLBACK_MODEL,
-        GEMINI_VISION_TERTIARY_MODEL,
-        GEMINI_VISION_EMERGENCY_MODEL,
-      ])
-    );
+    const candidateModels = VISION_CANDIDATE_MODELS;
 
     let modelUsed = GEMINI_VISION_MODEL;
     let response;

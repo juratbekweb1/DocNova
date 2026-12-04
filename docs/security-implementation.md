@@ -3,6 +3,7 @@
 ## Premium-Level Security Features
 
 ### 1. Rate Limiting
+
 - **Auth endpoints**: 5 requests per 15 minutes
 - **Registration**: 3 requests per hour
 - **Password reset**: 3 requests per hour
@@ -11,6 +12,7 @@
 - Standard rate limit headers (X-RateLimit-*)
 
 ### 2. Account Lockout Protection
+
 - **Max failed attempts**: 5 attempts
 - **Lockout duration**: 30 minutes
 - Automatic lockout after failed attempts
@@ -18,12 +20,14 @@
 - Security event logging for lockouts
 
 ### 3. Enhanced Session Security
+
 - JWT-based sessions
 - 30-day session max age
 - Secure session configuration
 - Session cleanup on logout
 
 ### 4. Security Headers (Middleware)
+
 - X-Frame-Options: DENY (clickjacking protection)
 - X-Content-Type-Options: nosniff (MIME sniffing protection)
 - X-XSS-Protection: 1; mode=block (XSS filter)
@@ -34,6 +38,7 @@
 - Server information removal (X-Powered-By, Server)
 
 ### 5. CSRF Protection
+
 - Cryptographically secure CSRF tokens
 - HttpOnly, Secure, SameSite cookies
 - Constant-time token comparison (timing attack prevention)
@@ -41,6 +46,7 @@
 - 24-hour token expiration
 
 ### 6. Password Security
+
 - **Bcrypt hashing**: Cost factor 12 (premium security)
 - Minimum 8 characters
 - Requires uppercase, lowercase, number, special character
@@ -48,7 +54,9 @@
 - No password reuse tracking (ready for implementation)
 
 ### 7. Security Event Logging
+
 All security events are logged to the database:
+
 - LOGIN_SUCCESS
 - LOGIN_FAILED
 - ACCOUNT_LOCKED
@@ -56,7 +64,9 @@ All security events are logged to the database:
 - ACCOUNT_CREATED
 
 ### 8. Database Schema
+
 Security-related fields in User model:
+
 - `failedLoginAttempts`: Counter for failed logins
 - `lockedUntil`: Account lockout expiration
 - `SecurityEvent` model for audit trail
@@ -64,6 +74,7 @@ Security-related fields in User model:
 ## Implementation Files
 
 ### Core Security Files
+
 - `src/lib/security/rate-limiter.ts` - Rate limiting implementation
 - `src/lib/security/account-lockout.ts` - Account lockout mechanism
 - `src/lib/security/security-headers.ts` - Security header utilities
@@ -72,6 +83,7 @@ Security-related fields in User model:
 - `src/middleware.ts` - Global security middleware
 
 ### Integration Points
+
 - `src/auth.ts` - Enhanced authentication with lockout checks
 - `src/app/api/register/route.ts` - Rate-limited registration
 - `src/app/api/auth/[...nextauth]/route.ts` - Rate-limited auth endpoints
@@ -116,6 +128,7 @@ Security-related fields in User model:
 ## Compliance
 
 This implementation follows:
+
 - OWASP Top 10 guidelines
 - NIST password guidelines
 - GDPR data protection principles

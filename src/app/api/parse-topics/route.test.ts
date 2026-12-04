@@ -32,6 +32,32 @@ vi.mock("@google/genai", () => ({
   },
 }));
 
+// generate-works goes through the shared helper; route its calls into the same
+// mock so each test can queue Gemini responses in one place.
+vi.mock("@/lib/gemini", () => ({
+  CANDIDATE_MODELS: ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"],
+  generateGeminiContent: async (
+    prompt: string,
+    options: { temperature?: number; maxOutputTokens?: number; systemInstruction?: string }
+  ) => {
+    const response = await mockGenerateContent({
+      model: "gemini-3.5-flash",
+      contents: prompt,
+      config: {
+        temperature: options.temperature,
+        maxOutputTokens: options.maxOutputTokens,
+        systemInstruction: options.systemInstruction,
+      },
+    });
+    if (!response) throw new Error("No queued Gemini response");
+    return {
+      text: response.text,
+      modelUsed: "gemini-3.5-flash",
+      usage: response.usageMetadata,
+    };
+  },
+}));
+
 vi.mock("next-auth", () => ({
   getServerSession: mockGetServerSession,
 }));
@@ -177,7 +203,7 @@ describe("POST /api/parse-topics", () => {
 
     expect(mockGenerateContent).toHaveBeenCalledTimes(1);
     const callArg = mockGenerateContent.mock.calls[0][0];
-    expect(callArg.model).toBe("gemini-3.1-flash-lite-preview");
+    expect(callArg.model).toBe("gemini-3.5-flash");
     expect(callArg.contents[0]).toEqual({
       inlineData: {
         mimeType: "image/png",
@@ -187,7 +213,7 @@ describe("POST /api/parse-topics", () => {
     expect(callArg.config.responseMimeType).toBe("application/json");
     expect(mockTrackAIUsage).toHaveBeenCalledWith(
       expect.objectContaining({
-        model: "gemini-3.1-flash-lite-preview",
+        model: "gemini-3.5-flash",
         status: "SUCCESS",
         inputTokens: 256,
         outputTokens: 512,
@@ -339,8 +365,8 @@ describe("POST /api/parse-topics", () => {
 
     expect(res.status).toBe(200);
     expect(mockGenerateContent).toHaveBeenCalledTimes(2);
-    expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3.1-flash-lite-preview");
-    expect(mockGenerateContent.mock.calls[1][0].model).toBe("gemini-3.1-flash-lite");
+    expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3.5-flash");
+    expect(mockGenerateContent.mock.calls[1][0].model).toBe("gemini-3.5-flash-lite");
     expect(json.topics).toEqual([
       { title: "1. Termodinamikaning birinchi qonuni", content: "Q = dU + A" },
     ]);
@@ -375,8 +401,8 @@ describe("POST /api/parse-topics", () => {
 
       expect(res.status).toBe(200);
       expect(mockGenerateContent).toHaveBeenCalledTimes(2);
-      expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3.1-flash-lite-preview");
-      expect(mockGenerateContent.mock.calls[1][0].model).toBe("gemini-3.1-flash-lite");
+      expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3.5-flash");
+      expect(mockGenerateContent.mock.calls[1][0].model).toBe("gemini-3.5-flash-lite");
       expect(json.topics).toEqual([{ title: "1. DNK replikatsiyasi", content: "" }]);
     } finally {
       vi.useRealTimers();
@@ -538,7 +564,7 @@ describe("POST /api/academic/topics/generate-works", () => {
     }
   });
 
-  it("generates a 2-3 page Mustaqil ish for each topic using gemini-2.5-flash", async () => {
+  it("generates a 2-3 page Mustaqil ish for each topic through the shared Gemini chain", async () => {
     const topic1RealisticText = `## Reja
 1. Raqamli iqtisodiyot asoslari va raqamlashtirish mohiyati
 2. O'zbekistonda raqamli infratuzilma rivojlanishi
@@ -606,12 +632,14 @@ Bozor tahlili shuni ko'rsatadiki, elektron tijorat rivoji milliy iqtisodiyotning
         content: expect.stringContaining("Ikkinchi mavzu bo'yicha to'liq 2-3 bet mustaqil ish"),
       },
     ]);
-    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
-    expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3.1-flash-lite");
+    // Each ~100-word answer is too short for 2-3 pages, so each topic is re-asked once;
+    // the re-asks fail here and the AI text is still kept (never the template).
+    expect(mockGenerateContent).toHaveBeenCalledTimes(4);
+    expect(mockGenerateContent.mock.calls[2][0].config.temperature).toBe(0.12);
     expect(mockTrackAIUsage).toHaveBeenCalledWith(
       expect.objectContaining({
         feature: "ACADEMIC_GENERATION",
-        model: "gemini-3.1-flash-lite",
+        model: "gemini-3.5-flash",
         status: "SUCCESS",
         inputTokens: 310,
         outputTokens: 1850,
@@ -662,6 +690,43 @@ Amir Temur davri merosi bugungi milliy davlatchilik taraqqiyotida muhim tarixiy 
     expect(json.works[0].content).toBe(amirTemurText);
     expect(json.works[1].content).toContain("## Reja");
     expect(json.works[1].content).toContain("2. Temuriylar renessansi");
+  });
+
+  it("retries the whole model chain once after a 503 burst instead of returning the template", async () => {
+    vi.useFakeTimers();
+    try {
+      const atomText = `## Reja
+1. Atom tuzilishi va elektron qobiqlar
+
+### Kirish
+Atom tuzilishi mavzusi atom yadrosi, proton va neytronlar hamda elektron qobiqlarning joylashuvini o'rganadi. Atom tuzilishi kimyoviy bog'lanish va moddalarning xossalarini tushuntirishda asosiy o'rin tutadi.
+
+### Xulosa
+Atom tuzilishi haqidagi bilimlar zamonaviy kimyo va fizikaning poydevoridir.`;
+      mockGenerateContent
+        .mockRejectedValueOnce(new Error("All candidate Gemini models failed: 503"))
+        .mockResolvedValueOnce({ text: atomText });
+
+      const req = new NextRequest("http://localhost:3000/api/academic/topics/generate-works", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subject: "Kimyo",
+          topics: [{ title: "1. Atom tuzilishi", content: "" }],
+        }),
+      });
+
+      const resPromise = generateWorksPost(req);
+      await vi.advanceTimersByTimeAsync(3_500);
+      const res = await resPromise;
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.usedFallbackCount).toBe(0);
+      expect(json.works[0].content).toBe(atomText);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("returns 400 when topics array is empty", async () => {
@@ -771,7 +836,7 @@ Samarali monopoliya tahlili bozor raqobatini himoya qilish, iste'molchilar manfa
     expect(res.status).toBe(200);
     expect(json.pagesPerTopic).toBe("8");
     expect(json.pageCounts).toEqual(["5", "12"]);
-    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(4);
     expect(mockGenerateContent.mock.calls[0][0].contents).toContain("5 A4 betlik");
     expect(mockGenerateContent.mock.calls[1][0].contents).toContain("12 A4 betlik");
     expect(mockGenerateContent.mock.calls[1][0].config.maxOutputTokens).toBeGreaterThan(2500);
@@ -792,7 +857,7 @@ Samarali monopoliya tahlili bozor raqobatini himoya qilish, iste'molchilar manfa
     expect(mockGenerateContent).not.toHaveBeenCalled();
   });
 
-  it("scales maxOutputTokens up to 16384 for 15-page topics in generate-works", async () => {
+  it("scales maxOutputTokens with page count for 15-page topics in generate-works", async () => {
     const investText = `## Reja
 1. Investitsiya siyosati va tahlil metodologiyasi
 2. O'zbekistonda investitsiya muhitini yaxshilash yo'llari
@@ -827,7 +892,7 @@ Olib borilgan chuqur tahlil shuni tasdiqlaydiki, izchil investitsiya siyosati sa
 
     const res = await generateWorksPost(req);
     expect(res.status).toBe(200);
-    expect(mockGenerateContent.mock.calls[0][0].config.maxOutputTokens).toBe(12750);
+    expect(mockGenerateContent.mock.calls[0][0].config.maxOutputTokens).toBe(15548);
   });
 
   it("self-corrects when Attempt 1 drifts to an unrelated domain and succeeds cleanly on Attempt 2", async () => {
