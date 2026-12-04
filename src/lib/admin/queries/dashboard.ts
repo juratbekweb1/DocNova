@@ -196,18 +196,18 @@ async function loadSeries(range: DateRange): Promise<DashboardSeries> {
   const [users, revenue, ai] = await Promise.all([
     prisma.$queryRaw<DailyRow[]>`
       SELECT ${day} AS day, COUNT(*)::bigint AS value
-      FROM "User"
+      FROM "public"."User"
       WHERE "deletedAt" IS NULL AND "createdAt" >= ${start} AND "createdAt" < ${end}
       GROUP BY 1`,
     prisma.$queryRaw<DailyRow[]>`
       SELECT ${day} AS day, COALESCE(SUM("amount"), 0)::float8 AS value
-      FROM "Transaction"
+      FROM "public"."Transaction"
       WHERE "status" IN (${paidList}) AND "createdAt" >= ${start} AND "createdAt" < ${end}
       GROUP BY 1`,
     prisma.$queryRaw<Array<{ day: string; requests: bigint; cost: number | null }>>`
       SELECT ${day} AS day, COUNT(*)::bigint AS requests,
              COALESCE(SUM("estimatedCostUsd"), 0)::float8 AS cost
-      FROM "AIUsage"
+      FROM "public"."AIUsage"
       WHERE "createdAt" >= ${start} AND "createdAt" < ${end}
       GROUP BY 1`,
   ]);

@@ -111,7 +111,7 @@ async function loadRevenue(range: DateRange): Promise<RevenueOverview> {
     prisma.$queryRaw<Array<{ day: string; value: number | null }>>`
       SELECT to_char("createdAt" + interval '5 hours', 'YYYY-MM-DD') AS day,
              COALESCE(SUM("amount"), 0)::float8 AS value
-      FROM "Transaction"
+      FROM "public"."Transaction"
       WHERE "status" IN (${Prisma.join(PAID)}) AND "createdAt" >= ${start} AND "createdAt" < ${end}
       GROUP BY 1`,
   ]);

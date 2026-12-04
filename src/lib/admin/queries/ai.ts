@@ -131,7 +131,7 @@ async function loadLatency(range: DateRange): Promise<LatencyRow[]> {
     SELECT "model",
            percentile_cont(0.5) WITHIN GROUP (ORDER BY "requestDurationMs")::float8 AS p50,
            percentile_cont(0.95) WITHIN GROUP (ORDER BY "requestDurationMs")::float8 AS p95
-    FROM "AIUsage"
+    FROM "public"."AIUsage"
     WHERE "status" = 'SUCCESS' AND "requestDurationMs" > 0
       AND "createdAt" >= ${start} AND "createdAt" < ${end}
     GROUP BY GROUPING SETS (("model"), ())`;
@@ -255,7 +255,7 @@ async function loadSeries(range: DateRange): Promise<AiSeries> {
            COUNT(*)::bigint AS requests,
            COUNT(*) FILTER (WHERE "status" <> 'SUCCESS')::bigint AS failed,
            COALESCE(SUM("estimatedCostUsd"), 0)::float8 AS cost
-    FROM "AIUsage"
+    FROM "public"."AIUsage"
     WHERE "createdAt" >= ${start} AND "createdAt" < ${end}
     GROUP BY 1`;
   return {
