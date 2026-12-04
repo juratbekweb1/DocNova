@@ -16,24 +16,24 @@ export default async function AdminResumesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-foreground text-3xl font-bold tracking-tight">Documents</h2>
-        <p className="text-foreground-secondary">Review documents created by users.</p>
+        <h2 className="text-foreground text-3xl font-bold tracking-tight">Yaratilgan hujjatlar</h2>
+        <p className="text-foreground-secondary">Foydalanuvchilar yaratgan hujjatlar.</p>
       </div>
 
       <Card className="bg-surface border-border">
         <CardHeader>
-          <CardTitle>Recent Documents</CardTitle>
+          <CardTitle>So&apos;nggi hujjatlar</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-elevated text-foreground-secondary text-xs uppercase">
                 <tr>
-                  <th className="px-4 py-3">Title</th>
-                  <th className="px-4 py-3">Owner</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Updated</th>
+                  <th className="px-4 py-3">Nomi</th>
+                  <th className="px-4 py-3">Egasi</th>
+                  <th className="px-4 py-3">Turi</th>
+                  <th className="px-4 py-3">Holati</th>
+                  <th className="px-4 py-3">Yangilangan</th>
                 </tr>
               </thead>
               <tbody>
@@ -44,19 +44,19 @@ export default async function AdminResumesPage() {
                   >
                     <td className="px-4 py-4 font-medium">{document.title}</td>
                     <td className="text-foreground-secondary px-4 py-4">
-                      {document.user.name || document.user.email || "Unknown"}
+                      {document.user.name || document.user.email || "Noma'lum"}
                     </td>
                     <td className="px-4 py-4">{document.type.replace("_", " ")}</td>
                     <td className="px-4 py-4">{document.status}</td>
                     <td className="text-foreground-secondary px-4 py-4">
-                      {document.updatedAt.toLocaleDateString()}
+                      {document.updatedAt.toLocaleDateString("uz-UZ")}
                     </td>
                   </tr>
                 ))}
                 {documents.length === 0 && (
                   <tr>
                     <td colSpan={5} className="text-foreground-muted px-4 py-8 text-center">
-                      No documents found.
+                      Hozircha hujjatlar yo&apos;q.
                     </td>
                   </tr>
                 )}

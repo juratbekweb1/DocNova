@@ -60,9 +60,9 @@ export default async function AdminPricingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-foreground text-3xl font-bold tracking-tight">Pricing Engine</h2>
+        <h2 className="text-foreground text-3xl font-bold tracking-tight">Tariflar va narxlar</h2>
         <p className="text-foreground-secondary">
-          Manage subscription tiers, limits, and prices dynamically.
+          Obuna tariflari, limitlar va narxlarni boshqaring.
         </p>
       </div>
 
@@ -76,7 +76,7 @@ export default async function AdminPricingPage() {
         {plans.map((plan) => (
           <Card key={plan.id} className="bg-surface border-border flex flex-col">
             <CardHeader>
-              <CardTitle className="text-xl capitalize">{plan.name} Plan</CardTitle>
+              <CardTitle className="text-xl capitalize">{plan.name} tarifi</CardTitle>
             </CardHeader>
             <form action={updatePlan} className="flex flex-1 flex-col">
               <fieldset disabled={!canManage} className="flex flex-1 flex-col">
@@ -85,7 +85,7 @@ export default async function AdminPricingPage() {
 
                   <div>
                     <label className="text-foreground text-sm font-medium">
-                      Monthly Price (UZS)
+                      Oylik narx (so&apos;m)
                     </label>
                     <input
                       name="priceMonthly"
@@ -97,7 +97,7 @@ export default async function AdminPricingPage() {
 
                   <div>
                     <label className="text-foreground text-sm font-medium">
-                      Yearly Price (UZS)
+                      Yillik narx (so&apos;m)
                     </label>
                     <input
                       name="priceYearly"
@@ -108,7 +108,7 @@ export default async function AdminPricingPage() {
                   </div>
 
                   <div>
-                    <label className="text-foreground text-sm font-medium">AI Daily Limit</label>
+                    <label className="text-foreground text-sm font-medium">Kunlik AI limiti</label>
                     <input
                       name="aiDailyLimit"
                       type="number"
@@ -116,13 +116,13 @@ export default async function AdminPricingPage() {
                       className="bg-background border-border focus:border-primary mt-1 w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
                     />
                     <p className="text-foreground-muted mt-1 text-xs">
-                      Set to 0 for unlimited or strictly enforced otherwise.
+                      0 — cheksiz. Boshqa son kiritilsa, kunlik limit qat&apos;iy qo&apos;llanadi.
                     </p>
                   </div>
                 </CardContent>
                 <CardFooter className="border-border border-t pt-4">
                   <Button type="submit" className="bg-primary hover:bg-primary/90 w-full">
-                    Save Changes
+                    O&apos;zgarishlarni saqlash
                   </Button>
                 </CardFooter>
               </fieldset>

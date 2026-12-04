@@ -85,7 +85,7 @@ export default async function AdminUsersPage() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-foreground text-3xl font-extrabold tracking-tight">
-            Foydalanuvchilarni Boshqarish (User Management)
+            Foydalanuvchilarni boshqarish
           </h1>
           <p className="text-foreground-secondary mt-1">
             Barcha ro&apos;yxatdan o&apos;tgan foydalanuvchilar, Google OAuth profillari, tariflar
