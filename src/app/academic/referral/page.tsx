@@ -99,7 +99,7 @@ export default function AcademicReferralPage() {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             {/* Left: How it works */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className="min-w-0 space-y-6 lg:col-span-7">
               <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
                 Qanday qilib bepul tokenlar yig&apos;iladi?
               </h2>
@@ -153,14 +153,16 @@ export default function AcademicReferralPage() {
                   Sizning shaxsiy referal havolangiz
                 </label>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <div className="flex flex-1 items-center rounded-xl border border-slate-300 bg-white/90 px-3.5 py-2.5 font-mono text-xs text-slate-800 shadow-inner sm:text-sm dark:border-slate-700 dark:bg-slate-900/90 dark:text-emerald-300">
-                    <span className="truncate">{referralUrl}</span>
+                  <div className="flex min-w-0 flex-1 items-center rounded-xl border border-slate-300 bg-white/90 px-3.5 py-2.5 font-mono text-xs text-slate-800 shadow-inner sm:text-sm dark:border-slate-700 dark:bg-slate-900/90 dark:text-emerald-300">
+                    <span className="truncate" title={referralUrl}>
+                      {referralUrl}
+                    </span>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-500 active:scale-95 sm:text-sm"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-500 active:scale-95 sm:text-sm"
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     <span>{copied ? "Nusxalandi!" : "Nusxalash"}</span>
@@ -180,7 +182,7 @@ export default function AcademicReferralPage() {
             </div>
 
             {/* Right: Visual 3D Showcase */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6 text-center backdrop-blur-md lg:col-span-5">
+            <div className="flex min-w-0 flex-col items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6 text-center backdrop-blur-md lg:col-span-5">
               <div className="relative mb-4 flex h-24 w-24 items-center justify-center rounded-3xl border border-emerald-400/40 bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 text-white shadow-2xl shadow-emerald-500/40">
                 <Gift className="h-12 w-12 animate-pulse" />
                 <span className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950 shadow-md">
