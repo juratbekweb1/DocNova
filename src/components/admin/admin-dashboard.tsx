@@ -95,7 +95,12 @@ export function AdminDashboard() {
   const [language, setLanguage] = useState<Language>("uz");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [stats, setStats] = useState<AdminStats>({ totalUsers: 0, totalResumes: 0, activeUsers: 0, premiumUsers: 0 });
+  const [stats, setStats] = useState<AdminStats>({
+    totalUsers: 0,
+    totalResumes: 0,
+    activeUsers: 0,
+    premiumUsers: 0,
+  });
   const [recentUsers, setRecentUsers] = useState<RecentUser[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -135,10 +140,30 @@ export function AdminDashboard() {
   ];
 
   const statsData = [
-    { label: t.totalUsers, value: loading ? "..." : stats.totalUsers.toLocaleString(), icon: Users, color: "from-blue-500 to-primary" },
-    { label: t.totalResumes, value: loading ? "..." : stats.totalResumes.toLocaleString(), icon: FileText, color: "from-purple-500 to-pink-500" },
-    { label: t.activeUsers, value: loading ? "..." : stats.activeUsers.toLocaleString(), icon: BarChart3, color: "from-green-500 to-primary" },
-    { label: t.premiumUsers, value: loading ? "..." : stats.premiumUsers.toLocaleString(), icon: Shield, color: "from-orange-500 to-red-500" },
+    {
+      label: t.totalUsers,
+      value: loading ? "..." : stats.totalUsers.toLocaleString(),
+      icon: Users,
+      color: "from-blue-500 to-primary",
+    },
+    {
+      label: t.totalResumes,
+      value: loading ? "..." : stats.totalResumes.toLocaleString(),
+      icon: FileText,
+      color: "from-purple-500 to-pink-500",
+    },
+    {
+      label: t.activeUsers,
+      value: loading ? "..." : stats.activeUsers.toLocaleString(),
+      icon: BarChart3,
+      color: "from-green-500 to-primary",
+    },
+    {
+      label: t.premiumUsers,
+      value: loading ? "..." : stats.premiumUsers.toLocaleString(),
+      icon: Shield,
+      color: "from-orange-500 to-red-500",
+    },
   ];
 
   const handleLogout = () => {
@@ -146,25 +171,25 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background min-h-screen">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform bg-surface/95 backdrop-blur-xl border-r border-border transition-transform duration-300 ${
+        className={`bg-surface/95 border-border fixed inset-y-0 left-0 z-50 w-64 transform border-r backdrop-blur-xl transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="border-border flex items-center justify-between border-b px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-blue-600">
-                <Shield className="h-6 w-6 text-foreground" />
+              <div className="from-primary flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br to-blue-600">
+                <Shield className="text-foreground h-6 w-6" />
               </div>
-              <span className="text-xl font-bold text-foreground">DocNova</span>
+              <span className="text-foreground text-xl font-bold">DocNova</span>
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-foreground-secondary hover:text-foreground"
+              className="text-foreground-secondary hover:text-foreground md:hidden"
             >
               <X className="h-6 w-6" />
             </button>
@@ -178,7 +203,7 @@ export function AdminDashboard() {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 ${
                   item.active
-                    ? "bg-gradient-to-r from-primary/20 to-blue-500/20 text-primary shadow-lg shadow-primary/10"
+                    ? "from-primary/20 text-primary shadow-primary/10 bg-gradient-to-r to-blue-500/20 shadow-lg"
                     : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
                 }`}
               >
@@ -189,22 +214,22 @@ export function AdminDashboard() {
           </nav>
 
           {/* User Info & Logout */}
-          <div className="border-t border-border p-4">
-            <div className="flex items-center gap-3 rounded-xl bg-surface-elevated p-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-600 text-foreground font-semibold">
+          <div className="border-border border-t p-4">
+            <div className="bg-surface-elevated flex items-center gap-3 rounded-xl p-3">
+              <div className="from-primary text-foreground flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br to-blue-600 font-semibold">
                 {session?.user?.name?.[0] || "A"}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
+              <div className="min-w-0 flex-1">
+                <p className="text-foreground truncate text-sm font-medium">
                   {session?.user?.name || "Admin"}
                 </p>
-                <p className="text-xs text-foreground-secondary truncate">{session?.user?.email}</p>
+                <p className="text-foreground-secondary truncate text-xs">{session?.user?.email}</p>
               </div>
             </div>
             <Button
               onClick={handleLogout}
               variant="ghost"
-              className="mt-2 w-full justify-start text-foreground-secondary hover:text-foreground hover:bg-surface-elevated"
+              className="text-foreground-secondary hover:text-foreground hover:bg-surface-elevated mt-2 w-full justify-start"
             >
               <LogOut className="mr-2 h-4 w-4" />
               {t.logout}
@@ -216,23 +241,23 @@ export function AdminDashboard() {
       {/* Main Content */}
       <div className="md:ml-64">
         {/* Header */}
-        <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-xl">
+        <header className="border-border bg-surface/80 sticky top-0 z-40 border-b backdrop-blur-xl">
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="md:hidden text-foreground-secondary hover:text-foreground"
+                className="text-foreground-secondary hover:text-foreground md:hidden"
               >
                 <Menu className="h-6 w-6" />
               </button>
-              <h1 className="text-2xl font-bold text-foreground">{t.dashboard}</h1>
+              <h1 className="text-foreground text-2xl font-bold">{t.dashboard}</h1>
             </div>
 
             {/* Language Selector */}
             <div className="relative">
               <button
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-2 rounded-xl bg-surface-elevated px-4 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-surface-elevated hover:scale-105"
+                className="bg-surface-elevated text-foreground hover:bg-surface-elevated flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105"
               >
                 <Globe className="h-4 w-4" />
                 <span>{languages.find((l) => l.code === language)?.flag}</span>
@@ -244,7 +269,7 @@ export function AdminDashboard() {
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="absolute right-0 mt-2 w-48 rounded-xl bg-surface border border-border shadow-2xl overflow-hidden"
+                  className="bg-surface border-border absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border shadow-2xl"
                 >
                   {languages.map((lang) => (
                     <button
@@ -272,7 +297,7 @@ export function AdminDashboard() {
         {/* Dashboard Content */}
         <main className="p-6">
           {/* Stats Grid */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+          <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {statsData.map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -280,16 +305,23 @@ export function AdminDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card variant="premium" className="relative overflow-hidden p-6 hover:scale-105 transition-all duration-300">
+                <Card
+                  variant="premium"
+                  className="relative overflow-hidden p-6 transition-all duration-300 hover:scale-105"
+                >
                   <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-10`} />
                   <div className="relative">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-medium text-foreground-secondary">{stat.label}</p>
-                        <p className="mt-2 text-3xl font-bold text-foreground">{stat.value}</p>
+                        <p className="text-foreground-secondary text-sm font-medium">
+                          {stat.label}
+                        </p>
+                        <p className="text-foreground mt-2 text-3xl font-bold">{stat.value}</p>
                       </div>
-                      <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}>
-                        <stat.icon className="h-6 w-6 text-foreground" />
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}
+                      >
+                        <stat.icon className="text-foreground h-6 w-6" />
                       </div>
                     </div>
                   </div>
@@ -304,27 +336,31 @@ export function AdminDashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Card className="border-border bg-surface/80 backdrop-blur-xl p-6">
-              <h3 className="text-xl font-semibold text-foreground mb-4">{t.recentUsers}</h3>
+            <Card className="border-border bg-surface/80 p-6 backdrop-blur-xl">
+              <h3 className="text-foreground mb-4 text-xl font-semibold">{t.recentUsers}</h3>
               <div className="space-y-3">
-                {recentUsers.length > 0 ? recentUsers.map((user) => (
-                  <div
-                    key={user.id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-surface-elevated p-4 hover:bg-surface-elevated transition-colors duration-200"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-600 text-foreground font-semibold">
-                        {user.name[0] || "U"}
+                {recentUsers.length > 0 ? (
+                  recentUsers.map((user) => (
+                    <div
+                      key={user.id}
+                      className="border-border bg-surface-elevated hover:bg-surface-elevated flex items-center justify-between rounded-xl border p-4 transition-colors duration-200"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="from-primary text-foreground flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br to-blue-600 font-semibold">
+                          {user.name[0] || "U"}
+                        </div>
+                        <div>
+                          <p className="text-foreground text-sm font-medium">{user.name}</p>
+                          <p className="text-foreground-secondary text-xs">{user.email}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{user.name}</p>
-                        <p className="text-xs text-foreground-secondary">{user.email}</p>
-                      </div>
+                      <span className="text-foreground-secondary text-xs">{user.createdAt}</span>
                     </div>
-                    <span className="text-xs text-foreground-secondary">{user.createdAt}</span>
-                  </div>
-                )) : (
-                  <p className="text-foreground-secondary text-center py-8">Hozircha foydalanuvchilar yo&apos;q</p>
+                  ))
+                ) : (
+                  <p className="text-foreground-secondary py-8 text-center">
+                    Hozircha foydalanuvchilar yo&apos;q
+                  </p>
                 )}
               </div>
             </Card>

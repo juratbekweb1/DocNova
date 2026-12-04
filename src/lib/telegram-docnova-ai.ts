@@ -384,8 +384,7 @@ export function markdownToWordHtml(markdown: string): string {
 
   const flushTable = () => {
     if (tableRows.length === 0) return;
-    let tableHtml =
-      "<table><thead><tr>";
+    let tableHtml = "<table><thead><tr>";
     const headers = tableRows[0];
     headers.forEach((h) => {
       tableHtml += `<th>${formatInlineMd(h)}</th>`;

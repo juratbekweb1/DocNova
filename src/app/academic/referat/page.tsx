@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useState, useRef, useMemo } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -45,6 +47,7 @@ const REFERAT_PROGRESS_STEPS = [
 ];
 
 export default function AcademicReferatPage() {
+  const router = useRouter();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -128,7 +131,7 @@ export default function AcademicReferatPage() {
     }, 1800);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 45_000);
+    const timeoutId = setTimeout(() => controller.abort(), 240_000);
 
     try {
       const res = await fetch("/api/ai/academic", {
@@ -152,7 +155,7 @@ export default function AcademicReferatPage() {
             description: "Referat tayyorlash uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {
@@ -602,18 +605,15 @@ export default function AcademicReferatPage() {
                 <label className="text-foreground-secondary mb-1.5 block text-xs font-semibold">
                   {image
                     ? "Rasmdagi har bir mavzu uchun necha betdan yozilsin? (Pages per topic in the image)"
-                    : "Kutilayotgan hajm (Sahifalar soni: 1 — 500 betgacha)"}
+                    : "Kutilayotgan hajm (Sahifalar soni: 5 — 30 bet)"}
                 </label>
                 <div className="mb-2 grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap">
                   {[
                     { label: "5 bet", val: "3-5 bet (Qisqa hisobot)" },
-                    { label: "10 bet", val: "5-8 bet (Klassik)" },
+                    { label: "8 bet", val: "5-8 bet (Klassik)" },
                     { label: "15 bet", val: "10-15 bet (Kengaytirilgan)" },
+                    { label: "20 bet", val: "20 bet" },
                     { label: "30 bet", val: "30 bet" },
-                    { label: "50 bet", val: "50 bet" },
-                    { label: "100 bet", val: "100 bet" },
-                    { label: "200 bet", val: "200 bet" },
-                    { label: "300 bet", val: "300 bet" },
                   ].map((preset) => (
                     <button
                       key={preset.label}
@@ -634,7 +634,7 @@ export default function AcademicReferatPage() {
                   name="length"
                   value={formData.length}
                   onChange={handleChange}
-                  placeholder="Yoki o'zingiz xohlagan sahifa sonini yozing (masalan: 75 bet, 150 bet)..."
+                  placeholder="Yoki o'zingiz xohlagan sahifa sonini yozing (5 dan 30 gacha, masalan: 12 bet)..."
                   className="border-border bg-background text-foreground min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-base focus:border-emerald-400 focus:outline-none sm:text-sm"
                 />
               </div>

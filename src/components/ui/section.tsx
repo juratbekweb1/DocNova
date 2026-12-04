@@ -23,8 +23,7 @@ const sectionVariants = cva("w-full", {
 });
 
 export interface SectionProps
-  extends React.HTMLAttributes<HTMLElement>,
-    VariantProps<typeof sectionVariants> {}
+  extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof sectionVariants> {}
 
 const Section = React.forwardRef<HTMLElement, SectionProps>(
   ({ className, spacing, background, ...props }, ref) => {

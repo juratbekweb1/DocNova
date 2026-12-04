@@ -5,7 +5,12 @@ import { LiveEditorDemo, ResumePreview } from "./live-editor-demo";
 // motion/react needs mocking in jsdom
 vi.mock("motion/react", () => ({
   motion: {
-    div: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement> & { children?: React.ReactNode }) => <div {...props}>{children}</div>,
+    div: ({
+      children,
+      ...props
+    }: React.HTMLAttributes<HTMLDivElement> & { children?: React.ReactNode }) => (
+      <div {...props}>{children}</div>
+    ),
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
@@ -60,9 +65,13 @@ describe("LiveEditorDemo", () => {
     render(<LiveEditorDemo />);
 
     const summaryInput = screen.getByLabelText(/professional summary/i);
-    fireEvent.change(summaryInput, { target: { value: "React developer with 5 years of experience." } });
+    fireEvent.change(summaryInput, {
+      target: { value: "React developer with 5 years of experience." },
+    });
 
-    expect(screen.getByTestId("preview-summary")).toHaveTextContent("React developer with 5 years of experience.");
+    expect(screen.getByTestId("preview-summary")).toHaveTextContent(
+      "React developer with 5 years of experience."
+    );
   });
 
   it("calls onFieldChange callback when fields change", () => {
@@ -72,9 +81,7 @@ describe("LiveEditorDemo", () => {
     const nameInput = screen.getByLabelText(/full name/i);
     fireEvent.change(nameInput, { target: { value: "New Name" } });
 
-    expect(onFieldChange).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "New Name" })
-    );
+    expect(onFieldChange).toHaveBeenCalledWith(expect.objectContaining({ name: "New Name" }));
   });
 
   it("displays generated skills when generatedData is provided", () => {

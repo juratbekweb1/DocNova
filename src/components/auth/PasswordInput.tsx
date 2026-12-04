@@ -26,7 +26,7 @@ export function PasswordInput({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-foreground-secondary">
+      <label htmlFor={id} className="text-foreground-secondary block text-sm font-medium">
         {label}
       </label>
       <div className="relative">
@@ -39,7 +39,7 @@ export function PasswordInput({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`w-full rounded-xl border bg-surface px-4 py-3 pr-12 text-sm text-foreground transition placeholder:text-foreground-secondary/50 focus:ring-1 focus:outline-none ${
+          className={`bg-surface text-foreground placeholder:text-foreground-secondary/50 w-full rounded-xl border px-4 py-3 pr-12 text-sm transition focus:ring-1 focus:outline-none ${
             error
               ? "border-red-400/80 focus:border-red-400 focus:ring-red-400/40"
               : "border-border focus:border-primary focus:ring-primary/40"
@@ -48,11 +48,11 @@ export function PasswordInput({
         <motion.button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? "Hide password" : "Show password"}
-          className="absolute inset-y-0 right-3 inline-flex items-center text-xs font-medium text-foreground-secondary transition hover:text-foreground"
+          aria-label={visible ? "Parolni yashirish" : "Parolni ko‘rsatish"}
+          className="text-foreground-secondary hover:text-foreground absolute inset-y-0 right-3 inline-flex items-center text-xs font-medium transition"
           whileTap={{ scale: 0.95 }}
         >
-          {visible ? "Hide" : "Show"}
+          {visible ? "Yashirish" : "Ko‘rsatish"}
         </motion.button>
       </div>
       {error ? (

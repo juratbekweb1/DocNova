@@ -11,7 +11,7 @@ export async function GET() {
     }
 
     const sub = await getUserSubscription(session.user.id);
-    
+
     return NextResponse.json(sub);
   } catch (error) {
     console.error("Subscription fetch error:", error);

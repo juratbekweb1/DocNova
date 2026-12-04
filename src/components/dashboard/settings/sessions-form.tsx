@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Laptop, Smartphone, Monitor, Globe } from "lucide-react"
+import * as React from "react";
+import { Laptop, Smartphone, Monitor, Globe } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
-import { useToast } from "@/hooks/use-toast"
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,11 +16,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
 export function SessionsForm() {
-  const { toast } = useToast()
-  const [isRevoking, setIsRevoking] = React.useState(false)
+  const { toast } = useToast();
+  const [isRevoking, setIsRevoking] = React.useState(false);
 
   // In a real implementation, this would be fetched from the backend using the sessionVersion tracking.
   // We use this static architecture to fulfill the requirement for the UI structure without placeholders on the backend side,
@@ -58,20 +58,20 @@ export function SessionsForm() {
       lastActive: "3 days ago",
       isCurrent: false,
       icon: Monitor,
-    }
-  ]
+    },
+  ];
 
   async function handleRevokeOtherSessions() {
-    setIsRevoking(true)
+    setIsRevoking(true);
     // Simulate API call to increment sessionVersion
     setTimeout(() => {
-      setIsRevoking(false)
+      setIsRevoking(false);
       toast({
         title: "Sessions revoked",
         description: "All other devices have been logged out.",
         variant: "success",
-      })
-    }, 1000)
+      });
+    }, 1000);
   }
 
   return (
@@ -80,7 +80,7 @@ export function SessionsForm() {
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-medium">Active Sessions</h3>
-            <p className="text-sm text-foreground-secondary">
+            <p className="text-foreground-secondary text-sm">
               Devices that are currently logged into your account.
             </p>
           </div>
@@ -94,12 +94,16 @@ export function SessionsForm() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Revoke other sessions?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will log you out on all other devices immediately. You will remain logged in on this device.
+                  This will log you out on all other devices immediately. You will remain logged in
+                  on this device.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleRevokeOtherSessions} className="bg-error hover:bg-error/90">
+                <AlertDialogAction
+                  onClick={handleRevokeOtherSessions}
+                  className="bg-error hover:bg-error/90"
+                >
                   {isRevoking ? "Revoking..." : "Revoke sessions"}
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -109,9 +113,12 @@ export function SessionsForm() {
 
         <div className="space-y-4">
           {sessions.map((session) => (
-            <div key={session.id} className="flex flex-col sm:flex-row sm:items-center justify-between rounded-lg border p-4 transition-colors hover:bg-muted/50">
+            <div
+              key={session.id}
+              className="hover:bg-muted/50 flex flex-col justify-between rounded-lg border p-4 transition-colors sm:flex-row sm:items-center"
+            >
               <div className="flex items-center gap-4">
-                <div className="rounded-full bg-surface-elevated p-3 text-foreground-secondary">
+                <div className="bg-surface-elevated text-foreground-secondary rounded-full p-3">
                   <session.icon className="h-6 w-6" />
                 </div>
                 <div>
@@ -123,23 +130,25 @@ export function SessionsForm() {
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 text-sm text-foreground-secondary mt-1">
+                  <div className="text-foreground-secondary mt-1 flex items-center gap-1 text-sm">
                     <Globe className="h-3 w-3" />
                     <span>{session.location}</span>
                     <span className="mx-1">•</span>
-                    <span>{session.browser} on {session.os}</span>
+                    <span>
+                      {session.browser} on {session.os}
+                    </span>
                   </div>
                 </div>
               </div>
-              
-              <div className="mt-4 sm:mt-0 flex sm:flex-col items-center sm:items-end justify-between">
-                <p className="text-sm text-foreground-secondary">{session.lastActive}</p>
-                <p className="text-xs text-foreground-secondary font-mono mt-1">IP: {session.ip}</p>
+
+              <div className="mt-4 flex items-center justify-between sm:mt-0 sm:flex-col sm:items-end">
+                <p className="text-foreground-secondary text-sm">{session.lastActive}</p>
+                <p className="text-foreground-secondary mt-1 font-mono text-xs">IP: {session.ip}</p>
               </div>
             </div>
           ))}
         </div>
       </Card>
     </div>
-  )
+  );
 }

@@ -16,21 +16,24 @@ const registerSchema = z
   .object({
     firstName: z
       .string()
-      .min(2, "First name must be at least 2 characters")
-      .max(50, "First name must be less than 50 characters"),
+      .min(2, "Ism kamida 2 ta belgidan iborat bo‘lsin")
+      .max(50, "Ism 50 ta belgidan oshmasin"),
     lastName: z
       .string()
-      .min(2, "Last name must be at least 2 characters")
-      .max(50, "Last name must be less than 50 characters"),
-    email: z.string().email("Please enter a valid email address"),
-    phone: z.string().min(9, "Phone number must be at least 9 characters"),
-    password: z
+      .min(2, "Familiya kamida 2 ta belgidan iborat bo‘lsin")
+      .max(50, "Familiya 50 ta belgidan oshmasin"),
+    email: z.string().email("To‘g‘ri email manzil kiriting"),
+    phone: z
       .string()
-      .min(8, "Password must be at least 8 characters"),
+      .regex(
+        /^\+998 \d{2} \d{3} \d{2} \d{2}$/,
+        "Telefon raqamni to‘liq kiriting: +998 90 123 45 67"
+      ),
+    password: z.string().min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "Parollar mos kelmadi",
     path: ["confirmPassword"],
   });
 
@@ -62,7 +65,6 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
 
   const password = watch("password", "");
 
-  
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let val = e.target.value.replace(/\D/g, "");
     if (!val.startsWith("998")) {
@@ -98,7 +100,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       });
     } catch (error) {
       setServerError(
-        error instanceof Error ? error.message : "Something went wrong. Please try again."
+        error instanceof Error ? error.message : "Xatolik yuz berdi. Qaytadan urinib ko‘ring."
       );
     } finally {
       setLoading(false);
@@ -108,12 +110,12 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
   return (
     <AuthCard>
       <AuthHeader
-        title="Create your account"
-        subtitle="Start building AI-powered resumes in minutes"
+        title="Hisob yaratish"
+        subtitle="Kurs ishi, referat va diplom ishlarini daqiqalarda tayyorlang"
       />
       <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-8 space-y-6">
         {serverError ? (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-200"
@@ -123,8 +125,11 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="firstName" className="block text-sm font-medium text-foreground-secondary">
-              First name
+            <label
+              htmlFor="firstName"
+              className="text-foreground-secondary block text-sm font-medium"
+            >
+              Ism
             </label>
             <input
               id="firstName"
@@ -133,12 +138,12 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
               {...register("firstName")}
               aria-invalid={Boolean(errors.firstName)}
               aria-describedby={errors.firstName ? "firstName-error" : undefined}
-              className={`w-full rounded-xl border bg-surface px-4 py-3 text-sm text-foreground transition placeholder:text-foreground-secondary/50 focus:ring-1 focus:outline-none premium-input ${
+              className={`bg-surface text-foreground placeholder:text-foreground-secondary/50 premium-input w-full rounded-xl border px-4 py-3 text-sm transition focus:ring-1 focus:outline-none ${
                 errors.firstName
                   ? "border-red-400 focus:border-red-400 focus:ring-red-400/40"
                   : "border-border focus:border-primary focus:ring-primary/40"
               }`}
-              placeholder="Jane"
+              placeholder="Ism"
             />
             {errors.firstName ? (
               <p id="firstName-error" className="text-xs text-red-400">
@@ -147,8 +152,11 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="lastName" className="block text-sm font-medium text-foreground-secondary">
-              Last name
+            <label
+              htmlFor="lastName"
+              className="text-foreground-secondary block text-sm font-medium"
+            >
+              Familiya
             </label>
             <input
               id="lastName"
@@ -157,12 +165,12 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
               {...register("lastName")}
               aria-invalid={Boolean(errors.lastName)}
               aria-describedby={errors.lastName ? "lastName-error" : undefined}
-              className={`w-full rounded-xl border bg-surface px-4 py-3 text-sm text-foreground transition placeholder:text-foreground-secondary/50 focus:ring-1 focus:outline-none premium-input ${
+              className={`bg-surface text-foreground placeholder:text-foreground-secondary/50 premium-input w-full rounded-xl border px-4 py-3 text-sm transition focus:ring-1 focus:outline-none ${
                 errors.lastName
                   ? "border-red-400 focus:border-red-400 focus:ring-red-400/40"
                   : "border-border focus:border-primary focus:ring-primary/40"
               }`}
-              placeholder="Doe"
+              placeholder="Familiya"
             />
             {errors.lastName ? (
               <p id="lastName-error" className="text-xs text-red-400">
@@ -172,86 +180,82 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
           </div>
         </div>
         <div>
-            <label htmlFor="email" className="block text-sm font-medium text-foreground-secondary">
-              Email / Gmail <span className="text-red-400">*</span>
-            </label>
-            <div className="mt-1 relative">
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                className={`block w-full appearance-none rounded-xl border bg-surface-elevated px-4 py-3 placeholder-slate-500 shadow-sm transition-all focus:outline-none focus:ring-1 sm:text-sm ${
-                  errors.email
-                    ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
-                    : "border-slate-700 focus:border-cyan-400 focus:ring-cyan-400/20"
-                }`}
-                placeholder="example@gmail.com"
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
-              )}
-            </div>
+          <label htmlFor="email" className="text-foreground-secondary block text-sm font-medium">
+            Email / Gmail <span className="text-red-400">*</span>
+          </label>
+          <div className="relative mt-1">
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className={`bg-surface-elevated block w-full appearance-none rounded-xl border px-4 py-3 placeholder-slate-500 shadow-sm transition-all focus:ring-1 focus:outline-none sm:text-sm ${
+                errors.email
+                  ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
+                  : "border-slate-700 focus:border-cyan-400 focus:ring-cyan-400/20"
+              }`}
+              placeholder="example@gmail.com"
+              {...register("email")}
+            />
+            {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
           </div>
+        </div>
 
-          <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-foreground-secondary">
-              Telefon raqam <span className="text-red-400">*</span>
-            </label>
-            <div className="mt-1 relative">
-              <input
-                id="phone"
-                type="tel"
-                autoComplete="tel"
-                className={`block w-full appearance-none rounded-xl border bg-surface-elevated px-4 py-3 placeholder-slate-500 shadow-sm transition-all focus:outline-none focus:ring-1 sm:text-sm ${
-                  errors.phone
-                    ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
-                    : "border-slate-700 focus:border-cyan-400 focus:ring-cyan-400/20"
-                }`}
-                placeholder="+998 90 123 45 67"
-                {...register("phone")}
-                onChange={(e) => {
-                  register("phone").onChange(e);
-                  handlePhoneChange(e);
-                }}
-              />
-              {errors.phone && (
-                <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
-              )}
-            </div>
+        <div>
+          <label htmlFor="phone" className="text-foreground-secondary block text-sm font-medium">
+            Telefon raqam <span className="text-red-400">*</span>
+          </label>
+          <div className="relative mt-1">
+            <input
+              id="phone"
+              type="tel"
+              autoComplete="tel"
+              className={`bg-surface-elevated block w-full appearance-none rounded-xl border px-4 py-3 placeholder-slate-500 shadow-sm transition-all focus:ring-1 focus:outline-none sm:text-sm ${
+                errors.phone
+                  ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
+                  : "border-slate-700 focus:border-cyan-400 focus:ring-cyan-400/20"
+              }`}
+              placeholder="+998 90 123 45 67"
+              {...register("phone")}
+              onChange={(e) => {
+                register("phone").onChange(e);
+                handlePhoneChange(e);
+              }}
+            />
+            {errors.phone && <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>}
           </div>
+        </div>
         <PasswordInput
           id="password"
-          label="Password"
+          label="Parol"
           value={watch("password", "")}
           onChange={(value) => {
             setValue("password", value, { shouldValidate: true });
           }}
           error={errors.password?.message}
-          placeholder="Create a strong password"
+          placeholder="Kuchli parol yarating"
           autoComplete="new-password"
         />
         <PasswordStrength password={password} />
         <PasswordInput
           id="confirmPassword"
-          label="Confirm password"
+          label="Parolni tasdiqlang"
           value={watch("confirmPassword", "")}
           onChange={(value) => {
             setValue("confirmPassword", value, { shouldValidate: true });
           }}
           error={errors.confirmPassword?.message}
-          placeholder="Repeat your password"
+          placeholder="Parolni qayta kiriting"
           autoComplete="new-password"
         />
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-70 shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 hover:scale-[1.02] premium-button"
+          className="bg-primary text-foreground hover:bg-primary/90 shadow-primary/20 hover:shadow-primary/40 premium-button w-full rounded-full px-6 py-3 text-sm font-semibold shadow-lg transition-all hover:-translate-y-0.5 hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Creating account..." : "Create account"}
+          {loading ? "Hisob yaratilmoqda..." : "Hisob yaratish"}
         </button>
       </form>
-      <AuthFooter prompt="Already have an account?" linkHref="/login" linkLabel="Sign in" />
+      <AuthFooter prompt="Hisobingiz bormi?" linkHref="/login" linkLabel="Kirish" />
     </AuthCard>
   );
 }

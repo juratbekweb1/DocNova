@@ -2,15 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { docnovaAiBot } from "@/lib/telegram-docnova-ai";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
 export async function GET(req: NextRequest) {
   try {
     // 1. Strict Authentication: Must be SUPER_ADMIN / ADMIN or present the secure admin key
     const url = new URL(req.url);
     const adminKey = req.headers.get("x-admin-key") || url.searchParams.get("adminKey");
-    const isSecretAuthorized = Boolean(
-      process.env.DOCNOVA_AI_BOT_SECRET && adminKey === process.env.DOCNOVA_AI_BOT_SECRET
-    );
+    const isSecretAuthorized = verifySharedSecret(adminKey, process.env.DOCNOVA_AI_BOT_SECRET);
 
     const session = await getServerSession(authOptions).catch(() => null);
     const isSessionAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "ADMIN";

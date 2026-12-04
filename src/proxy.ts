@@ -10,9 +10,25 @@ const hasUpstashConfig =
   !!process.env.UPSTASH_REDIS_REST_URL && !!process.env.UPSTASH_REDIS_REST_TOKEN;
 
 // Upstash rate limiters
-const _upstashAuthRateLimit = hasUpstashConfig
-  ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(5, "1 m") })
+const AUTH_LIMIT_PER_MINUTE = 10;
+const upstashAuthRateLimit = hasUpstashConfig
+  ? new Ratelimit({
+      redis: Redis.fromEnv(),
+      limiter: Ratelimit.slidingWindow(AUTH_LIMIT_PER_MINUTE, "1 m"),
+    })
   : null;
+
+/**
+ * Credential-guessing and email-flooding targets. Throttled per IP (never per session:
+ * whoever hits these is signed out). The rest of /api/auth/* (session, csrf, OAuth
+ * callbacks) stays unthrottled so sign-in never breaks.
+ */
+const SENSITIVE_AUTH_POSTS = new Set([
+  "/api/auth/callback/credentials",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+  "/api/register",
+]);
 
 const upstashAiRateLimit = hasUpstashConfig
   ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(60, "1 m") })
@@ -82,7 +98,15 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     let success = true;
 
     try {
-      if (path.startsWith("/api/auth/") || path.startsWith("/api/payments/")) {
+      if (request.method === "POST" && SENSITIVE_AUTH_POSTS.has(path)) {
+        if (upstashAuthRateLimit) {
+          const result = await upstashAuthRateLimit.limit(`auth_ip_${ip}`);
+          success = result.success;
+        } else {
+          const result = memoryRateLimit(`auth_ip_${ip}`, AUTH_LIMIT_PER_MINUTE, 60000);
+          success = result.success;
+        }
+      } else if (path.startsWith("/api/auth/") || path.startsWith("/api/payments/")) {
         // Never block authentication / OAuth callbacks or payment webhooks
         success = true;
       } else if (

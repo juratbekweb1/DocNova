@@ -55,10 +55,7 @@ export function CSRFProtectionMiddleware(request: NextRequest): NextResponse | n
   }
 
   if (!validateCSRFToken(request)) {
-    return NextResponse.json(
-      { error: "Invalid CSRF token" },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: "Invalid CSRF token" }, { status: 403 });
   }
 
   return null;

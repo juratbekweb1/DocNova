@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -28,6 +30,7 @@ import { downloadAcademicDocx } from "@/lib/docx-download-client";
 import { QuickTokenModal } from "@/components/academic/quick-token-modal";
 
 export default function AcademicExamPrepPage() {
+  const router = useRouter();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -138,7 +141,7 @@ export default function AcademicExamPrepPage() {
               "Imtihon materiallarini tayyorlash uchun profilingizga kiring yoki ro'yxatdan o'ting.",
             variant: "destructive",
           });
-          window.location.href = `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`;
+          router.push(`/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {

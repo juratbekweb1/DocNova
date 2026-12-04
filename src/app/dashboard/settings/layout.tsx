@@ -2,35 +2,35 @@ import { SettingsNav } from "@/components/layout/settings-nav";
 
 const sidebarNavItems = [
   {
-    title: "Profile",
+    title: "Profil",
     href: "/dashboard/settings/profile",
   },
   {
-    title: "Account",
+    title: "Hisob",
     href: "/dashboard/settings/account",
   },
   {
-    title: "Security & 2FA",
+    title: "Xavfsizlik va 2FA",
     href: "/dashboard/settings/security",
   },
   {
-    title: "Appearance",
+    title: "Ko‘rinish",
     href: "/dashboard/settings/appearance",
   },
   {
-    title: "Language",
+    title: "Til",
     href: "/dashboard/settings/language",
   },
   {
-    title: "Notifications",
+    title: "Bildirishnomalar",
     href: "/dashboard/settings/notifications",
   },
   {
-    title: "Privacy",
+    title: "Maxfiylik",
     href: "/dashboard/settings/privacy",
   },
   {
-    title: "Sessions",
+    title: "Seanslar",
     href: "/dashboard/settings/sessions",
   },
 ];
@@ -43,9 +43,11 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
   return (
     <div className="mx-auto w-full max-w-7xl flex-1 p-6 md:p-8 lg:p-12">
       <div className="mb-10 space-y-0.5">
-        <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Settings</h2>
-        <p className="mt-2 text-lg font-light text-slate-400">
-          Manage your account settings, preferences, and security.
+        <h2 className="text-foreground text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Sozlamalar
+        </h2>
+        <p className="text-foreground-secondary mt-2 text-lg font-light">
+          Hisob, afzalliklar va xavfsizlik sozlamalarini boshqaring.
         </p>
       </div>
 
@@ -54,7 +56,7 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
           <SettingsNav items={sidebarNavItems} />
         </aside>
         <div className="flex-1 lg:max-w-3xl">
-          <div className="bg-surface rounded-[24px] border border-white/5 p-6 shadow-xl sm:p-10">
+          <div className="bg-surface border-border rounded-[24px] border p-6 shadow-xl sm:p-10">
             {children}
           </div>
         </div>

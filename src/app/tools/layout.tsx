@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Bepul asboblar",
+  title: { default: "Bepul asboblar", template: "%s | DocNova" },
   description:
     "PDF birlashtirish, PDF siqish, PDF dan Word ga, so‘z hisoblagich va boshqa bepul onlayn asboblar.",
 };

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { getDetailedAiReport, sendAiReportToTelegram } from "@/lib/telegram-ai-report";
+import { verifySharedSecret } from "@/lib/security/internal-secret";
 
 // Vercel cron: "0 18 * * *" UTC == 23:00 Tashkent (UTC+5)
 // Also supports authenticated SUPER_ADMIN / ADMIN manual trigger and ?force=true
@@ -13,10 +14,10 @@ async function handleDailyReport(req: Request) {
     const secretParam = url.searchParams.get("secret");
     const authHeader = req.headers.get("authorization");
 
+    const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
     const hasValidCronSecret =
-      Boolean(process.env.CRON_SECRET) &&
-      (authHeader === `Bearer ${process.env.CRON_SECRET}` ||
-        secretParam === process.env.CRON_SECRET);
+      verifySharedSecret(bearer, process.env.CRON_SECRET) ||
+      verifySharedSecret(secretParam, process.env.CRON_SECRET);
 
     let isAuthorizedAdmin = false;
     if (!hasValidCronSecret) {

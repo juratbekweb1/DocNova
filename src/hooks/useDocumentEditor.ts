@@ -27,34 +27,43 @@ export function useDocumentEditor(initialDocument: FullDocument) {
     }
   }, 1000);
 
-  const debouncedSaveSection = useDebounce(async (sectionId: string, content: Prisma.InputJsonValue) => {
-    try {
-      setIsSaving(true);
-      await updateSection(sectionId, content);
-      setLastSaved(new Date());
-    } catch (e) {
-      console.error("Failed to save section", e);
-    } finally {
-      setIsSaving(false);
-    }
-  }, 1000);
+  const debouncedSaveSection = useDebounce(
+    async (sectionId: string, content: Prisma.InputJsonValue) => {
+      try {
+        setIsSaving(true);
+        await updateSection(sectionId, content);
+        setLastSaved(new Date());
+      } catch (e) {
+        console.error("Failed to save section", e);
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    1000
+  );
 
-  const updateTitle = useCallback((newTitle: string) => {
-    setDocument((prev) => ({ ...prev, title: newTitle }));
-    debouncedSaveTitle(document.id, newTitle);
-  }, [document.id, debouncedSaveTitle]);
+  const updateTitle = useCallback(
+    (newTitle: string) => {
+      setDocument((prev) => ({ ...prev, title: newTitle }));
+      debouncedSaveTitle(document.id, newTitle);
+    },
+    [document.id, debouncedSaveTitle]
+  );
 
-  const updateSectionContent = useCallback((sectionId: string, content: Prisma.InputJsonValue) => {
-    setDocument((prev) => ({
-      ...prev,
-      sections: prev.sections.map((sec) => 
-        sec.id === sectionId ? { ...sec, content: content as Prisma.JsonValue } : sec
-      )
-    }));
-    debouncedSaveSection(sectionId, content);
-  }, [debouncedSaveSection]);
+  const updateSectionContent = useCallback(
+    (sectionId: string, content: Prisma.InputJsonValue) => {
+      setDocument((prev) => ({
+        ...prev,
+        sections: prev.sections.map((sec) =>
+          sec.id === sectionId ? { ...sec, content: content as Prisma.JsonValue } : sec
+        ),
+      }));
+      debouncedSaveSection(sectionId, content);
+    },
+    [debouncedSaveSection]
+  );
 
-  const activeSection = document.sections.find(s => s.id === activeSectionId);
+  const activeSection = document.sections.find((s) => s.id === activeSectionId);
 
   return {
     document,

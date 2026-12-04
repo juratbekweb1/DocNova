@@ -12,12 +12,12 @@ export async function POST() {
 
     await prisma.user.update({
       where: { email: session.user.email },
-      data: { 
+      data: {
         isTelegramLinked: false,
         telegramId: null,
         telegramUsername: null,
         telegramChatId: null,
-        telegramLinkToken: null
+        telegramLinkToken: null,
       },
     });
 

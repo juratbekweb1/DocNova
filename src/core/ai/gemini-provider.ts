@@ -37,11 +37,7 @@ export class GeminiProvider implements IAIProvider {
           "AI_TIMEOUT"
         );
       }
-      throw new AppError(
-        "AI xizmatiga ulanishda xatolik yuz berdi.",
-        503,
-        "AI_CONNECTION_ERROR"
-      );
+      throw new AppError("AI xizmatiga ulanishda xatolik yuz berdi.", 503, "AI_CONNECTION_ERROR");
     } finally {
       clearTimeout(timeoutId);
     }
@@ -65,20 +61,12 @@ export class GeminiProvider implements IAIProvider {
     try {
       json = await response.json();
     } catch {
-      throw new AppError(
-        "Javobni qayta ishlashda xatolik yuz berdi.",
-        502,
-        "AI_PARSE_ERROR"
-      );
+      throw new AppError("Javobni qayta ishlashda xatolik yuz berdi.", 502, "AI_PARSE_ERROR");
     }
 
     const text = extractGeminiText(json);
     if (!text) {
-      throw new AppError(
-        "Javobni qayta ishlashda xatolik yuz berdi.",
-        502,
-        "AI_EMPTY_RESPONSE"
-      );
+      throw new AppError("Javobni qayta ishlashda xatolik yuz berdi.", 502, "AI_EMPTY_RESPONSE");
     }
 
     return text;
@@ -94,13 +82,13 @@ export class GeminiProvider implements IAIProvider {
     onChunk(result);
   }
 
-  async chat(
-    messages: AIProviderMessage[],
-    _options?: Record<string, unknown>
-  ): Promise<string> {
+  async chat(messages: AIProviderMessage[], _options?: Record<string, unknown>): Promise<string> {
     // Build a single prompt from the message history
     const prompt = messages
-      .map((m) => `${m.role === "system" ? "System" : m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`)
+      .map(
+        (m) =>
+          `${m.role === "system" ? "System" : m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`
+      )
       .join("\n\n");
     return this.complete(prompt);
   }
@@ -121,11 +109,7 @@ function extractGeminiText(json: unknown): string | null {
   if (candidates.length === 0) return null;
 
   const first = candidates[0];
-  if (
-    typeof first !== "object" ||
-    first === null ||
-    !("content" in first)
-  ) {
+  if (typeof first !== "object" || first === null || !("content" in first)) {
     return null;
   }
 

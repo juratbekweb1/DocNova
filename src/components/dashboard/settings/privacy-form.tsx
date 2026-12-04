@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import * as z from "zod"
-import { Download } from "lucide-react"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Download } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -14,38 +14,38 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Switch } from "@/components/ui/switch"
-import { useToast } from "@/hooks/use-toast"
-import { Card } from "@/components/ui/card"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+} from "@/components/ui/form";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
+import { Card } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const privacyFormSchema = z.object({
   profile_visibility: z.enum(["public", "private"]),
   analytics_preferences: z.boolean().default(true).optional(),
-})
+});
 
-type PrivacyFormValues = z.infer<typeof privacyFormSchema>
+type PrivacyFormValues = z.infer<typeof privacyFormSchema>;
 
 const defaultValues: Partial<PrivacyFormValues> = {
   profile_visibility: "private",
   analytics_preferences: true,
-}
+};
 
 export function PrivacyForm() {
-  const { toast } = useToast()
+  const { toast } = useToast();
 
   const form = useForm<PrivacyFormValues>({
     resolver: zodResolver(privacyFormSchema),
     defaultValues,
-  })
+  });
 
   function onSubmit(_data: PrivacyFormValues) {
     toast({
       title: "Privacy settings updated",
       description: "Your privacy preferences have been saved.",
       variant: "success",
-    })
+    });
   }
 
   return (
@@ -65,7 +65,7 @@ export function PrivacyForm() {
                       defaultValue={field.value}
                       className="flex flex-col space-y-1"
                     >
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-y-0 space-x-3">
                         <FormControl>
                           <RadioGroupItem value="public" />
                         </FormControl>
@@ -73,7 +73,7 @@ export function PrivacyForm() {
                           Public - Anyone can view your profile
                         </FormLabel>
                       </FormItem>
-                      <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-y-0 space-x-3">
                         <FormControl>
                           <RadioGroupItem value="private" />
                         </FormControl>
@@ -87,8 +87,8 @@ export function PrivacyForm() {
                 </FormItem>
               )}
             />
-            
-            <div className="h-px w-full bg-border" />
+
+            <div className="bg-border h-px w-full" />
 
             <FormField
               control={form.control}
@@ -96,18 +96,13 @@ export function PrivacyForm() {
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">
-                      Data Analytics
-                    </FormLabel>
+                    <FormLabel className="text-base">Data Analytics</FormLabel>
                     <FormDescription>
                       Allow DocNova to collect anonymous usage data to improve our services.
                     </FormDescription>
                   </div>
                   <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </FormItem>
               )}
@@ -120,26 +115,29 @@ export function PrivacyForm() {
 
       <Card className="p-6">
         <div className="mb-6 flex items-start gap-4">
-          <div className="rounded-full bg-primary/10 p-3 text-primary">
+          <div className="bg-primary/10 text-primary rounded-full p-3">
             <Download className="h-6 w-6" />
           </div>
           <div>
             <h3 className="text-lg font-medium">Data Export</h3>
-            <p className="text-sm text-foreground-secondary">
+            <p className="text-foreground-secondary text-sm">
               Request a copy of your personal data stored on DocNova.
             </p>
           </div>
         </div>
-        <Button variant="outline" onClick={() => {
-          toast({
-            title: "Data export requested",
-            description: "We will email you a link to download your data within 24 hours.",
-          })
-        }}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            toast({
+              title: "Data export requested",
+              description: "We will email you a link to download your data within 24 hours.",
+            });
+          }}
+        >
           <Download className="mr-2 h-4 w-4" />
           Request Data Export
         </Button>
       </Card>
     </div>
-  )
+  );
 }

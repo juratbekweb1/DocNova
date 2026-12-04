@@ -8,10 +8,9 @@ export function isIOS(): boolean {
   if (typeof window === "undefined" || !window.navigator) return false;
   const ua = window.navigator.userAgent || "";
   const platform = window.navigator.platform || "";
-  
+
   return (
-    /iPad|iPhone|iPod/.test(ua) ||
-    (platform === "MacIntel" && window.navigator.maxTouchPoints > 1)
+    /iPad|iPhone|iPod/.test(ua) || (platform === "MacIntel" && window.navigator.maxTouchPoints > 1)
   );
 }
 

@@ -74,8 +74,8 @@ export default async function VerifyDocumentPage({ params, searchParams }: Verif
                     DocNova AI Akademik Sertifikati
                   </h1>
                   <p className="text-foreground-secondary mt-1 text-xs sm:text-sm">
-                    Ushbu hujjat DocNova AI intellektual akademik platformasi orqali O&apos;zbekiston
-                    OTM va GOST standartlariga muvofiq shakllantirilgan.
+                    Ushbu hujjat DocNova AI intellektual akademik platformasi orqali
+                    O&apos;zbekiston OTM va GOST standartlariga muvofiq shakllantirilgan.
                   </p>
                 </div>
               </div>
@@ -174,8 +174,8 @@ export default async function VerifyDocumentPage({ params, searchParams }: Verif
             </h1>
             <p className="text-foreground-secondary mx-auto mb-6 max-w-md text-xs sm:text-sm">
               Kiritilgan <strong>{decodeURIComponent(code)}</strong> raqamli verifikatsiya kodi
-              bo&apos;yicha ma&apos;lumot topilmadi. QR-kod to&apos;g&apos;ri skanerlanganiga ishonch
-              hosil qiling.
+              bo&apos;yicha ma&apos;lumot topilmadi. QR-kod to&apos;g&apos;ri skanerlanganiga
+              ishonch hosil qiling.
             </p>
             <Link
               href="/academic"

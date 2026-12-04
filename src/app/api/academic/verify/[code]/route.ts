@@ -3,10 +3,7 @@ import { verifyDocumentByCode } from "@/lib/academic-docx-exporter";
 
 export const runtime = "nodejs";
 
-export async function GET(
-  req: NextRequest,
-  context: { params: Promise<{ code: string }> }
-) {
+export async function GET(req: NextRequest, context: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await context.params;
     const compactParam = req.nextUrl.searchParams.get("d");

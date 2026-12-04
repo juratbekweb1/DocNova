@@ -9,14 +9,43 @@ function parseDocumentSections(markdown) {
   if (!markdown) return sections;
 
   const patterns = [
-    { key: "titul", label: "📄 Titul / Muqova varag'i", regex: /^(?:#+\s*(?:TITUL|MUQOVA|ТИТУЛ|МУҚОВА))/im },
-    { key: "mundarija", label: "📑 Mundarija / Reja", regex: /^(?:#+\s*(?:MUNDARIJA|REJA|МУНДАРИЖА|РЕЖА|ПЛАН|СОДЕРЖАНИЕ))/im },
+    {
+      key: "titul",
+      label: "📄 Titul / Muqova varag'i",
+      regex: /^(?:#+\s*(?:TITUL|MUQOVA|ТИТУЛ|МУҚОВА))/im,
+    },
+    {
+      key: "mundarija",
+      label: "📑 Mundarija / Reja",
+      regex: /^(?:#+\s*(?:MUNDARIJA|REJA|МУНДАРИЖА|РЕЖА|ПЛАН|СОДЕРЖАНИЕ))/im,
+    },
     { key: "kirish", label: "🎯 Kirish qismi", regex: /^(?:#+\s*(?:KIRISH|КИРИШ|ВВЕДЕНИЕ))/im },
-    { key: "bob1", label: "1️⃣ 1-bob (Nazariy asoslar)", regex: /^(?:#+\s*(?:I\s*BOB|1[-.]?\s*BOB|I\s*БОБ|1[-.]?\s*БОБ|ГЛАВА\s*1|РАЗДЕЛ\s*1))/im },
-    { key: "bob2", label: "2️⃣ 2-bob (Amaliy / Tahlil)", regex: /^(?:#+\s*(?:II\s*BOB|2[-.]?\s*BOB|II\s*БОБ|2[-.]?\s*БОБ|ГЛАВА\s*2|РАЗДЕЛ\s*2))/im },
-    { key: "bob3", label: "3️⃣ 3-bob (Taklif va tavsiyalar)", regex: /^(?:#+\s*(?:III\s*BOB|3[-.]?\s*BOB|III\s*БОБ|3[-.]?\s*БОБ|ГЛАВА\s*3|РАЗДЕЛ\s*3))/im },
-    { key: "xulosa", label: "🏁 Xulosa va tavsiyalar", regex: /^(?:#+\s*(?:XULOSA|ХУЛОСА|ЗАКЛЮЧЕНИЕ))/im },
-    { key: "adabiyot", label: "📚 Foydalanilgan adabiyotlar", regex: /^(?:#+\s*(?:FOYDALANILGAN\s+ADABIYOTLAR|ADABIYOTLAR|АДАБИЁТЛАР|СПИСОК\s+ЛИТЕРАТУРЫ))/im },
+    {
+      key: "bob1",
+      label: "1️⃣ 1-bob (Nazariy asoslar)",
+      regex: /^(?:#+\s*(?:I\s*BOB|1[-.]?\s*BOB|I\s*БОБ|1[-.]?\s*БОБ|ГЛАВА\s*1|РАЗДЕЛ\s*1))/im,
+    },
+    {
+      key: "bob2",
+      label: "2️⃣ 2-bob (Amaliy / Tahlil)",
+      regex: /^(?:#+\s*(?:II\s*BOB|2[-.]?\s*BOB|II\s*БОБ|2[-.]?\s*БОБ|ГЛАВА\s*2|РАЗДЕЛ\s*2))/im,
+    },
+    {
+      key: "bob3",
+      label: "3️⃣ 3-bob (Taklif va tavsiyalar)",
+      regex: /^(?:#+\s*(?:III\s*BOB|3[-.]?\s*BOB|III\s*БОБ|3[-.]?\s*БОБ|ГЛАВА\s*3|РАЗДЕЛ\s*3))/im,
+    },
+    {
+      key: "xulosa",
+      label: "🏁 Xulosa va tavsiyalar",
+      regex: /^(?:#+\s*(?:XULOSA|ХУЛОСА|ЗАКЛЮЧЕНИЕ))/im,
+    },
+    {
+      key: "adabiyot",
+      label: "📚 Foydalanilgan adabiyotlar",
+      regex:
+        /^(?:#+\s*(?:FOYDALANILGAN\s+ADABIYOTLAR|ADABIYOTLAR|АДАБИЁТЛАР|СПИСОК\s+ЛИТЕРАТУРЫ))/im,
+    },
   ];
 
   const lines = markdown.split(/\r?\n/);
@@ -122,7 +151,9 @@ assert.ok(updatedDoc.includes("YANGILANGAN"), "Updated content must be present")
 assert.ok(updatedDoc.includes("# KIRISH"), "Kirish must remain preserved");
 assert.ok(updatedDoc.includes("# III BOB"), "III BOB must remain preserved");
 assert.ok(updatedDoc.includes("# XULOSA"), "Xulosa must remain preserved");
-console.log("[PASS] Isolated Section Splicing: replaced 2-bob cleanly while preserving all other 7 sections.");
+console.log(
+  "[PASS] Isolated Section Splicing: replaced 2-bob cleanly while preserving all other 7 sections."
+);
 
 // Test 3: Inline Keyboard & 64-byte Telegram limit check
 const inlineKeyboardTest = [
@@ -173,7 +204,9 @@ for (const btn of inlineKeyboardTest) {
     `Button '${btn.text}' callback_data '${btn.callback_data}' exceeds Telegram limit (${byteLength} > 64)`
   );
 }
-console.log(`[PASS] Inline Keyboards: all ${inlineKeyboardTest.length} buttons comply with Telegram 64-byte callback_data safety limit.`);
+console.log(
+  `[PASS] Inline Keyboards: all ${inlineKeyboardTest.length} buttons comply with Telegram 64-byte callback_data safety limit.`
+);
 
 // Test 4: Verify Old Reporting Bot is Untouched
 const oldBotToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -182,7 +215,9 @@ assert.ok(
   !inlineKeyboardTest.some((b) => b.callback_data.includes("admin_")),
   "DocNova AI User Bot must not leak into admin reporting bot"
 );
-console.log("[PASS] Strict Isolation: Old reporting bot @docnova_official_bot is 100% untouched and preserved.");
+console.log(
+  "[PASS] Strict Isolation: Old reporting bot @docnova_official_bot is 100% untouched and preserved."
+);
 
 // Test 5: Verify Source Files Existence and Clean Exports
 const filesToCheck = [
@@ -197,6 +232,8 @@ for (const file of filesToCheck) {
   const content = fs.readFileSync(file, "utf8");
   assert.ok(!/\bTODO\b/i.test(content), `File ${file} must not contain unfinished TODOs`);
 }
-console.log(`[PASS] Codebase Integrity: All ${filesToCheck.length} required files exist with complete implementations.`);
+console.log(
+  `[PASS] Codebase Integrity: All ${filesToCheck.length} required files exist with complete implementations.`
+);
 
 console.log("=== ALL ACADEMIC EDITING & VERSION CONTROL AUDIT TESTS PASSED SUCCESSFULLY ===");

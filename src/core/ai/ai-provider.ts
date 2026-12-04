@@ -22,7 +22,11 @@ export interface IAIProvider {
   /**
    * Streaming completion for real-time UI updates
    */
-  stream(prompt: string, onChunk: (chunk: string) => void, options?: Record<string, unknown>): Promise<void>;
+  stream(
+    prompt: string,
+    onChunk: (chunk: string) => void,
+    options?: Record<string, unknown>
+  ): Promise<void>;
 
   /**
    * Multi-turn chat completion

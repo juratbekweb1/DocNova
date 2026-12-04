@@ -203,7 +203,9 @@ async function saveNewDocumentVersionGuarded(params) {
         where: { token: lockKey },
       });
       if (!lock || lock.identifier !== `job_${params.jobId}`) {
-        throw new Error("JOB_SUPERSEDED: Lock was preempted by another job. Version write aborted.");
+        throw new Error(
+          "JOB_SUPERSEDED: Lock was preempted by another job. Version write aborted."
+        );
       }
     }
 
@@ -276,8 +278,16 @@ async function runAudit() {
     const rejected = attempts.filter((a) => !a.acquired);
 
     console.log(`Results: ${acquired.length} acquired, ${rejected.length} rejected`);
-    assert.strictEqual(acquired.length, 1, "Exactly ONE of 10 concurrent requests must acquire the lock");
-    assert.strictEqual(rejected.length, 9, "Exactly 9 of 10 concurrent requests must be rejected with BUSY/LOCKED");
+    assert.strictEqual(
+      acquired.length,
+      1,
+      "Exactly ONE of 10 concurrent requests must acquire the lock"
+    );
+    assert.strictEqual(
+      rejected.length,
+      9,
+      "Exactly 9 of 10 concurrent requests must be rejected with BUSY/LOCKED"
+    );
 
     for (const rej of rejected) {
       assert.ok(["BUSY", "LOCKED"].includes(rej.reason), "Rejected reason must be BUSY or LOCKED");
@@ -429,7 +439,9 @@ async function runAudit() {
     console.log("[PASS] Test 4: Transactional Fencing Token (Stale Overwrite Prevention) Verified");
   }
 
-  console.log("\n--- TEST 5: Webhook Idempotency State Machine (PROCESSING -> COMPLETED -> RETRY) ---");
+  console.log(
+    "\n--- TEST 5: Webhook Idempotency State Machine (PROCESSING -> COMPLETED -> RETRY) ---"
+  );
   {
     // Step 1: First attempt
     const claim1 = await claimTelegramUpdate(testUpdateId);

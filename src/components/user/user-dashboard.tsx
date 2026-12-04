@@ -131,9 +131,24 @@ export function UserDashboard() {
   ];
 
   const statsData = [
-    { label: t.totalResumes, value: loading ? "..." : stats.totalResumes.toString(), icon: FileText, color: "from-primary to-blue-500" },
-    { label: t.drafts, value: loading ? "..." : stats.drafts.toString(), icon: Clock, color: "from-orange-500 to-red-500" },
-    { label: t.published, value: loading ? "..." : stats.published.toString(), icon: Star, color: "from-green-500 to-primary" },
+    {
+      label: t.totalResumes,
+      value: loading ? "..." : stats.totalResumes.toString(),
+      icon: FileText,
+      color: "from-primary to-blue-500",
+    },
+    {
+      label: t.drafts,
+      value: loading ? "..." : stats.drafts.toString(),
+      icon: Clock,
+      color: "from-orange-500 to-red-500",
+    },
+    {
+      label: t.published,
+      value: loading ? "..." : stats.published.toString(),
+      icon: Star,
+      color: "from-green-500 to-primary",
+    },
   ];
 
   const handleLogout = () => {
@@ -151,25 +166,25 @@ export function UserDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background min-h-screen">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform bg-surface/95 backdrop-blur-xl border-r border-border transition-transform duration-300 ${
+        className={`bg-surface/95 border-border fixed inset-y-0 left-0 z-50 w-64 transform border-r backdrop-blur-xl transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="border-border flex items-center justify-between border-b px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-blue-600">
-                <FileText className="h-6 w-6 text-foreground" />
+              <div className="from-primary flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br to-blue-600">
+                <FileText className="text-foreground h-6 w-6" />
               </div>
-              <span className="text-xl font-bold text-foreground">DocNova</span>
+              <span className="text-foreground text-xl font-bold">DocNova</span>
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-foreground-secondary hover:text-foreground"
+              className="text-foreground-secondary hover:text-foreground md:hidden"
             >
               <X className="h-6 w-6" />
             </button>
@@ -183,7 +198,7 @@ export function UserDashboard() {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 ${
                   item.active
-                    ? "bg-gradient-to-r from-primary/20 to-blue-500/20 text-primary shadow-lg shadow-primary/10"
+                    ? "from-primary/20 text-primary shadow-primary/10 bg-gradient-to-r to-blue-500/20 shadow-lg"
                     : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
                 }`}
               >
@@ -194,22 +209,22 @@ export function UserDashboard() {
           </nav>
 
           {/* User Info & Logout */}
-          <div className="border-t border-border p-4">
-            <div className="flex items-center gap-3 rounded-xl bg-surface-elevated p-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-blue-600 text-foreground font-semibold">
+          <div className="border-border border-t p-4">
+            <div className="bg-surface-elevated flex items-center gap-3 rounded-xl p-3">
+              <div className="from-primary text-foreground flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br to-blue-600 font-semibold">
                 {session?.user?.name?.[0] || "U"}
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
+              <div className="min-w-0 flex-1">
+                <p className="text-foreground truncate text-sm font-medium">
                   {session?.user?.name || "User"}
                 </p>
-                <p className="text-xs text-foreground-secondary truncate">{session?.user?.email}</p>
+                <p className="text-foreground-secondary truncate text-xs">{session?.user?.email}</p>
               </div>
             </div>
             <Button
               onClick={handleLogout}
               variant="ghost"
-              className="mt-2 w-full justify-start text-foreground-secondary hover:text-foreground hover:bg-surface-elevated"
+              className="text-foreground-secondary hover:text-foreground hover:bg-surface-elevated mt-2 w-full justify-start"
             >
               <LogOut className="mr-2 h-4 w-4" />
               {t.logout}
@@ -221,23 +236,23 @@ export function UserDashboard() {
       {/* Main Content */}
       <div className="md:ml-64">
         {/* Header */}
-        <header className="sticky top-0 z-40 border-b border-border bg-surface/80 backdrop-blur-xl">
+        <header className="border-border bg-surface/80 sticky top-0 z-40 border-b backdrop-blur-xl">
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="md:hidden text-foreground-secondary hover:text-foreground"
+                className="text-foreground-secondary hover:text-foreground md:hidden"
               >
                 <Menu className="h-6 w-6" />
               </button>
-              <h1 className="text-2xl font-bold text-foreground">{t.dashboard}</h1>
+              <h1 className="text-foreground text-2xl font-bold">{t.dashboard}</h1>
             </div>
 
             {/* Language Selector */}
             <div className="relative">
               <button
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-2 rounded-xl bg-surface-elevated px-4 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:bg-surface-elevated hover:scale-105"
+                className="bg-surface-elevated text-foreground hover:bg-surface-elevated flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105"
               >
                 <Globe className="h-4 w-4" />
                 <span>{languages.find((l) => l.code === language)?.flag}</span>
@@ -249,7 +264,7 @@ export function UserDashboard() {
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="absolute right-0 mt-2 w-48 rounded-xl bg-surface border border-border shadow-2xl overflow-hidden"
+                  className="bg-surface border-border absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border shadow-2xl"
                 >
                   {languages.map((lang) => (
                     <button
@@ -277,7 +292,7 @@ export function UserDashboard() {
         {/* Dashboard Content */}
         <main className="p-6">
           {/* Stats Grid */}
-          <div className="grid gap-6 md:grid-cols-3 mb-8">
+          <div className="mb-8 grid gap-6 md:grid-cols-3">
             {statsData.map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -285,16 +300,23 @@ export function UserDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <Card variant="premium" className="relative overflow-hidden p-6 hover:scale-105 transition-all duration-300">
+                <Card
+                  variant="premium"
+                  className="relative overflow-hidden p-6 transition-all duration-300 hover:scale-105"
+                >
                   <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-10`} />
                   <div className="relative">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-medium text-foreground-secondary">{stat.label}</p>
-                        <p className="mt-2 text-3xl font-bold text-foreground">{stat.value}</p>
+                        <p className="text-foreground-secondary text-sm font-medium">
+                          {stat.label}
+                        </p>
+                        <p className="text-foreground mt-2 text-3xl font-bold">{stat.value}</p>
                       </div>
-                      <div className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}>
-                        <stat.icon className="h-6 w-6 text-foreground" />
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} shadow-lg`}
+                      >
+                        <stat.icon className="text-foreground h-6 w-6" />
                       </div>
                     </div>
                   </div>
@@ -327,46 +349,49 @@ export function UserDashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
           >
-            <Card className="border-border bg-surface/80 backdrop-blur-xl p-6">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-foreground">{t.recentResumes}</h3>
-                <Button
-                  variant="ghost"
-                  className="text-primary hover:text-primary"
-                >
+            <Card className="border-border bg-surface/80 p-6 backdrop-blur-xl">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-foreground text-xl font-semibold">{t.recentResumes}</h3>
+                <Button variant="ghost" className="text-primary hover:text-primary">
                   {t.viewAll}
                 </Button>
               </div>
               <div className="space-y-3">
-                {recentResumes.length > 0 ? recentResumes.map((resume) => (
-                  <div
-                    key={resume.id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-surface-elevated p-4 hover:bg-surface-elevated transition-all duration-200 hover:scale-[1.02] cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-blue-600/20 border border-primary/30">
-                        <FileText className="h-6 w-6 text-primary" />
+                {recentResumes.length > 0 ? (
+                  recentResumes.map((resume) => (
+                    <div
+                      key={resume.id}
+                      className="border-border bg-surface-elevated hover:bg-surface-elevated flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-all duration-200 hover:scale-[1.02]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="from-primary/20 border-primary/30 flex h-12 w-12 items-center justify-center rounded-xl border bg-gradient-to-br to-blue-600/20">
+                          <FileText className="text-primary h-6 w-6" />
+                        </div>
+                        <div>
+                          <p className="text-foreground text-sm font-medium">{resume.title}</p>
+                          <p className="text-foreground-secondary text-xs">{resume.updated}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{resume.title}</p>
-                        <p className="text-xs text-foreground-secondary">{resume.updated}</p>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs ${getStatusColor(resume.status)}`}
+                        >
+                          {getStatusText(resume.status)}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-foreground-secondary hover:text-foreground"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs px-3 py-1 rounded-full ${getStatusColor(resume.status)}`}>
-                        {getStatusText(resume.status)}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-foreground-secondary hover:text-foreground"
-                      >
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                )) : (
-                  <p className="text-foreground-secondary text-center py-8">Hozircha rezyume yo&apos;q</p>
+                  ))
+                ) : (
+                  <p className="text-foreground-secondary py-8 text-center">
+                    Hozircha rezyume yo&apos;q
+                  </p>
                 )}
               </div>
             </Card>

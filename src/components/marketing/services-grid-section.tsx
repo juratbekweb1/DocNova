@@ -271,17 +271,22 @@ function ModuleCard({
           )}
         >
           <div className="flex flex-col">
-            <TiltIcon>
-              <Icon className="h-5 w-5" strokeWidth={1.7} />
-            </TiltIcon>
-            <h3
-              className={cn(
-                "font-display text-foreground mt-5 leading-[1.1] tracking-[-0.01em]",
-                module.featured ? "text-[2rem] sm:text-[2.5rem]" : "text-[1.625rem]"
-              )}
-            >
-              {module.title}
-            </h3>
+            {/* Phones: icon and title share a row, so the stack of cards stays short. */}
+            <div className="flex items-center gap-4 sm:block">
+              <TiltIcon>
+                <Icon className="h-5 w-5" strokeWidth={1.7} />
+              </TiltIcon>
+              <h3
+                className={cn(
+                  "font-display text-foreground leading-[1.1] tracking-[-0.01em] sm:mt-5",
+                  module.featured
+                    ? "text-[1.75rem] sm:text-[2.5rem]"
+                    : "text-[1.5rem] sm:text-[1.625rem]"
+                )}
+              >
+                {module.title}
+              </h3>
+            </div>
             <p className="text-foreground-secondary mt-3 text-[0.9375rem] leading-relaxed">
               {module.description}
             </p>
@@ -430,15 +435,20 @@ export function ServicesGridSection() {
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
+          // "Talabalar uchun (7 ta bo‘lim)" → name + a small count badge, so the label fits on one line on phones.
+          const parts = tab.label.match(/^(.*?)\s*\((\d+)[^)]*\)\s*$/);
+          const name = parts ? parts[1] : tab.label;
+          const count = parts?.[2];
           return (
             <button
               key={tab.id}
               type="button"
               role="tab"
               aria-selected={active}
+              aria-label={tab.label}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative flex-1 rounded-xl px-3 py-2 text-[12px] leading-tight font-medium transition-colors sm:flex-none sm:rounded-full sm:px-5 sm:text-[13px] sm:whitespace-nowrap",
+                "relative flex-1 rounded-xl px-3 py-2.5 text-[13px] leading-tight font-medium whitespace-nowrap transition-colors sm:flex-none sm:rounded-full sm:px-5",
                 active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
               )}
             >
@@ -449,7 +459,20 @@ export function ServicesGridSection() {
                   transition={{ type: "spring", stiffness: 420, damping: 36 }}
                 />
               )}
-              <span className="relative">{tab.label}</span>
+              <span className="relative inline-flex items-center justify-center gap-2">
+                {name}
+                {count && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "rounded-full px-1.5 py-px font-mono text-[10px] tabular-nums transition-colors",
+                      active ? "bg-primary/15 text-primary" : "bg-foreground/10"
+                    )}
+                  >
+                    {count}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}

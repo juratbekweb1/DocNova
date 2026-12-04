@@ -10,6 +10,6 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
   } catch (_error) {
     notFound();
   }
-  
+
   return <DocumentEditorClient initialDocument={document} />;
 }

@@ -236,11 +236,11 @@ export function CreationModeSelector({
         <UrlImageModeSync />
       </Suspense>
       {/* Ikki xil hujjat yaratish yo'li tanlovi (3-bo'lim talabi) */}
-      <div>
+      <div className="@container">
         <label className="text-foreground-secondary mb-1.5 block text-xs font-bold">
           Yaratish usulini tanlang
         </label>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-3">
           <button
             type="button"
             onClick={() => setMode("scratch")}

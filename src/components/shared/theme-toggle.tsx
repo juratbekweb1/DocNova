@@ -16,9 +16,7 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return (
-      <div className="h-10 w-10 rounded-xl border border-border bg-surface" />
-    );
+    return <div className="border-border bg-surface h-10 w-10 rounded-xl border" />;
   }
 
   const isDark = theme === "dark";
@@ -26,7 +24,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary shadow-sm transition-all hover:bg-border/50 hover:text-foreground"
+      className="border-border bg-surface text-foreground-secondary hover:bg-border/50 hover:text-foreground relative flex h-10 w-10 items-center justify-center rounded-xl border shadow-sm transition-all"
       aria-label="Toggle theme"
     >
       <motion.div

@@ -9,7 +9,7 @@ type RememberMeProps = {
 
 export function RememberMe({ checked, onChange }: RememberMeProps) {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="flex items-center gap-2"
@@ -23,11 +23,11 @@ export function RememberMe({ checked, onChange }: RememberMeProps) {
           className="sr-only"
         />
         <motion.div
-          animate={{ 
+          animate={{
             backgroundColor: checked ? "#22D3EE" : "rgba(255, 255, 255, 0.1)",
-            borderColor: checked ? "#22D3EE" : "rgba(255, 255, 255, 0.2)"
+            borderColor: checked ? "#22D3EE" : "rgba(255, 255, 255, 0.2)",
           }}
-          className="h-4 w-4 rounded border flex items-center justify-center"
+          className="flex h-4 w-4 items-center justify-center rounded border"
         >
           <motion.svg
             animate={{ scale: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
@@ -47,7 +47,10 @@ export function RememberMe({ checked, onChange }: RememberMeProps) {
           </motion.svg>
         </motion.div>
       </div>
-      <label htmlFor="rememberMe" className="text-sm text-foreground-secondary cursor-pointer hover:text-foreground transition-colors">
+      <label
+        htmlFor="rememberMe"
+        className="text-foreground-secondary hover:text-foreground cursor-pointer text-sm transition-colors"
+      >
         Remember me
       </label>
     </motion.div>

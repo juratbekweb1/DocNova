@@ -14,15 +14,15 @@ export enum DocumentStatus {
   ARCHIVED = "ARCHIVED",
 }
 
-export type SectionType = 
-  | "personal_info" 
-  | "experience" 
-  | "education" 
-  | "skills" 
-  | "projects" 
-  | "certificates" 
-  | "languages" 
-  | "summary" 
+export type SectionType =
+  | "personal_info"
+  | "experience"
+  | "education"
+  | "skills"
+  | "projects"
+  | "certificates"
+  | "languages"
+  | "summary"
   | "custom";
 
 export interface SectionContent<T = Record<string, unknown>> {
