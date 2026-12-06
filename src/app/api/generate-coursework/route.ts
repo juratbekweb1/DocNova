@@ -1500,7 +1500,9 @@ Oliy ta'lim muassasalari va soha tashkilotlari uchun quyidagi amaliy tavsiyalar 
     });
   }
 
-  return applyAiSectionsToPages(pages.slice(0, targetPages), aiChapters);
+  // Never cut the layout down to targetPages: below 11 pages the chapters, conclusion and
+  // references do not fit, and slicing silently dropped them from short referats.
+  return applyAiSectionsToPages(pages, aiChapters);
 }
 
 const MIN_AI_SECTION_WORDS = 80;
