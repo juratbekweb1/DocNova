@@ -26,7 +26,6 @@ const VISION_CANDIDATE_MODELS = Array.from(
     [
       process.env.GEMINI_VISION_MODEL?.trim(),
       ...CANDIDATE_MODELS,
-      "gemini-3.1-flash-lite-preview",
       "gemini-3.1-flash-lite",
       "gemini-flash-latest",
     ].filter((model): model is string => Boolean(model))

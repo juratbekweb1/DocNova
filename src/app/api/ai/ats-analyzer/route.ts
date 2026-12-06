@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
-import { getGeminiModel } from "@/lib/ai/gemini";
+import { CANDIDATE_MODELS, getGeminiModel } from "@/lib/ai/gemini";
 import { checkUserLimit, trackAIUsage } from "@/lib/limits";
 import { z } from "zod";
 import xss from "xss";
@@ -106,13 +106,7 @@ ${jobDescription || "None provided. Analyze for general best practices."}
     let inputTokens = 0;
     let outputTokens = 0;
 
-    const candidateModels = [
-      process.env.GEMINI_MODEL,
-      "gemini-1.5-flash",
-      "gemini-2.0-flash",
-      "gemini-1.5-pro",
-      "gemini-pro",
-    ].filter(Boolean) as string[];
+    const candidateModels = CANDIDATE_MODELS;
 
     for (const modelName of candidateModels) {
       try {

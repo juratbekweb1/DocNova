@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { checkUserLimit, trackAIUsage } from "@/lib/limits";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
-import { getGeminiModel } from "@/lib/ai/gemini";
+import { CANDIDATE_MODELS, getGeminiModel } from "@/lib/ai/gemini";
 import { AI_PROMPTS } from "@/lib/ai/prompts";
 import { prisma } from "@/lib/prisma";
 
@@ -49,13 +49,7 @@ export async function POST(req: Request) {
     let outputTokens = 0;
 
     // Supported candidate models to try in order
-    const candidateModels = [
-      process.env.GEMINI_MODEL,
-      "gemini-1.5-flash",
-      "gemini-2.0-flash",
-      "gemini-1.5-pro",
-      "gemini-pro",
-    ].filter(Boolean) as string[];
+    const candidateModels = CANDIDATE_MODELS;
 
     let success = false;
     const prompt = `${AI_PROMPTS.NOVA_SYSTEM}\n\nUser: ${message}`;

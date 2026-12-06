@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { SubscriptionTier } from "@prisma/client";
 import { ensureDailyTelegramReportSent } from "@/lib/telegram-ai-report";
+import { estimateGeminiCostUsd } from "@/lib/ai/pricing";
 
 export type FeatureType =
   | "chat"
@@ -368,7 +369,7 @@ export async function trackAIUsage({
   plan,
   feature,
   provider = "gemini",
-  model = process.env.GEMINI_MODEL || "gemini-1.5-flash",
+  model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
   status,
   inputTokens = 0,
   outputTokens = 0,
@@ -389,10 +390,8 @@ export async function trackAIUsage({
 }): Promise<string | null> {
   try {
     const totalTokens = inputTokens + outputTokens;
-    // Centralized cost (approx $0.075 / 1M input, $0.3 / 1M output for flash, example)
-    const inputCost = (inputTokens / 1_000_000) * 0.075;
-    const outputCost = (outputTokens / 1_000_000) * 0.3;
-    const estimatedCostUsd = inputCost + outputCost;
+    // Per-model Gemini list price (src/lib/ai/pricing.ts).
+    const estimatedCostUsd = estimateGeminiCostUsd(model, inputTokens, outputTokens);
 
     const record = await prisma.aIUsage.create({
       data: {

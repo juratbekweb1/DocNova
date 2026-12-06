@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminActor } from "@/lib/admin/authz";
 import { parseDateRange } from "@/lib/admin/date-range";
-import { AI_COST_FORMULA, getAiData, type UsageBucket } from "@/lib/admin/queries/ai";
+import { getAiData, type UsageBucket } from "@/lib/admin/queries/ai";
 import { AdminShell } from "@/components/admin/control-center/admin-shell";
 import { RangeFilter } from "@/components/admin/control-center/range-filter";
 import { EmptyState, KpiCard, Panel, SectionError } from "@/components/admin/control-center/panel";
@@ -117,10 +117,10 @@ export default async function SuperAdminAiPage({
         </header>
 
         <p className="rounded-xl border border-amber-400/20 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-100/80">
-          Xarajat taxminiy: har bir so&apos;rov modeldan qat&apos;i nazar bir xil narxda yoziladi ($
-          {AI_COST_FORMULA.inputPerMillionUsd} / 1M input, ${AI_COST_FORMULA.outputPerMillionUsd} /
-          1M output token). Tokenlar soni so&apos;rovlarning o&apos;zidan olinadi. Haqiqiy hisobni
-          Google Cloud billingda tekshiring.
+          Xarajat taxminiy: har bir so&apos;rov o&apos;z modelining Google narxi bilan yoziladi
+          (masalan, 3.5 Flash-Lite: $0.30 / 1M input, $2.50 / 1M output token). 7-dekabrgacha
+          yozilgan so&apos;rovlar eski, juda past narxda hisoblangan. Haqiqiy hisobni Google Cloud
+          billingda tekshiring.
         </p>
 
         {overview.ok ? (

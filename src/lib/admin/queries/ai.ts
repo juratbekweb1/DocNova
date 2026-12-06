@@ -6,12 +6,10 @@ import { fillDays, type DailyPoint, type Section } from "@/lib/admin/queries/das
 /**
  * Gemini usage, reliability and cost for SUPER_ADMIN, from AIUsage rows only.
  *
- * Cost is AIUsage.estimatedCostUsd as trackAIUsage() writes it: one flat rate for every model
- * (AI_COST_FORMULA below). Token counts are recorded per request, so they are exact as far as the
+ * Cost is AIUsage.estimatedCostUsd as trackAIUsage() writes it, at each model's Gemini list price
+ * (src/lib/ai/pricing.ts); rows written before 2026-12-07 used a flat, too-low rate. Token counts are recorded per request, so they are exact as far as the
  * callers report them; the dollar figure is an estimate and the page says so.
  */
-
-export const AI_COST_FORMULA = { inputPerMillionUsd: 0.075, outputPerMillionUsd: 0.3 } as const;
 
 async function section<T>(name: string, load: () => Promise<T>): Promise<Section<T>> {
   try {

@@ -1,13 +1,5 @@
-import { getGeminiModel } from "./gemini";
+import { CANDIDATE_MODELS, getGeminiModel } from "./gemini";
 import { AI_PROMPTS } from "./prompts";
-
-const CANDIDATE_MODELS = [
-  process.env.GEMINI_MODEL,
-  "gemini-1.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-pro",
-  "gemini-pro",
-].filter(Boolean) as string[];
 
 async function generateWithFallback(prompt: string): Promise<string> {
   for (const modelName of CANDIDATE_MODELS) {

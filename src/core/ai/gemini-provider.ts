@@ -1,9 +1,9 @@
 import type { IAIProvider, AIProviderMessage } from "./ai-provider";
 import { AppError } from "@/core/shared/errors";
 import { PromptLibrary } from "./prompt-library";
+import { CANDIDATE_MODELS } from "@/lib/gemini";
 
-const GEMINI_API_BASE =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const TIMEOUT_MS = 60_000;
 
 export class GeminiProvider implements IAIProvider {
@@ -11,15 +11,35 @@ export class GeminiProvider implements IAIProvider {
 
   constructor(private readonly apiKey: string) {}
 
-  async complete(prompt: string, _options?: Record<string, unknown>): Promise<string> {
+  /** Tries the shared model chain in order; a retired or failing model falls through to the next. */
+  async complete(prompt: string, options?: Record<string, unknown>): Promise<string> {
+    let lastError: unknown;
+    for (const model of CANDIDATE_MODELS) {
+      try {
+        return await this.completeWith(model, prompt, options);
+      } catch (err) {
+        // Rate limits apply to the whole key, so another model will not help.
+        if (err instanceof AppError && err.code === "AI_RATE_LIMIT") throw err;
+        lastError = err;
+      }
+    }
+    throw lastError;
+  }
+
+  private async completeWith(
+    model: string,
+    prompt: string,
+    _options?: Record<string, unknown>
+  ): Promise<string> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     let response: Response;
     try {
-      response = await fetch(`${GEMINI_API_BASE}?key=${this.apiKey}`, {
+      response = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // Header, not ?key=: a key in the URL ends up in logs.
+        headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {

@@ -11,14 +11,20 @@ import {
 } from "@/lib/ai/fair-share";
 
 /**
- * Supported Gemini candidate models with automatic failover
+ * Primary model: stable, and about 3x cheaper than 3.8 Flash once its price doubles on
+ * 2027-01-01 (see src/lib/ai/pricing.ts). gemini-3.5-flash is left out on purpose: Google
+ * routes it to gemini-3.6-flash, billed at 3.8 Flash rates.
  */
-export const CANDIDATE_MODELS: string[] = [
-  process.env.GEMINI_MODEL,
-  "gemini-3.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
-].filter(Boolean) as string[];
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+/** Models tried in order: GEMINI_MODEL from the environment first, then the stable chain. */
+export const CANDIDATE_MODELS: string[] = Array.from(
+  new Set(
+    [process.env.GEMINI_MODEL?.trim(), DEFAULT_GEMINI_MODEL, "gemini-3.8-flash"].filter(
+      (model): model is string => Boolean(model)
+    )
+  )
+);
 
 export function getGenAI(customApiKey?: string): GoogleGenerativeAI {
   const key = (customApiKey || process.env.GEMINI_API_KEY || "").trim();
@@ -237,7 +243,7 @@ export const rateLimiter = new GeminiRateLimiter();
  * Returns a generative model instance for a specific model name.
  * Provides backwards compatibility for existing imports across the codebase.
  */
-export const getGeminiModel = (modelName: string = "gemini-1.5-flash"): GenerativeModel => {
+export const getGeminiModel = (modelName: string = CANDIDATE_MODELS[0]): GenerativeModel => {
   return genAI.getGenerativeModel({ model: modelName });
 };
 
