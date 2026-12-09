@@ -484,7 +484,7 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. onlayn to'lov orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
           setIsTokenModalOpen(true);
           setCurrentStep(1);
@@ -597,7 +597,7 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. onlayn to'lov orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
           setIsTokenModalOpen(true);
           toast({
@@ -751,7 +751,7 @@ export default function CourseworkGenerator() {
         if (res.status === 403 || data.requireUpgrade) {
           const quotaMsg =
             data.upgradeMessage ||
-            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. PayX orqali token sotib oling.";
+            "Kurs ishi yaratish bo'yicha bepul limitingiz tugadi. onlayn to'lov orqali token sotib oling.";
           setUpgradeErrorMsg(quotaMsg);
           setIsTokenModalOpen(true);
           setLoading(false);
@@ -2243,7 +2243,7 @@ export default function CourseworkGenerator() {
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
         customTitle="Akademik Tokenlarni To'ldirish ⚡"
-        customMessage="Kurs ishi yaratish uchun hisobingizda token yetarli emas. Sahifani tark etmasdan 10 soniyada PayX orqali to'ldiring."
+        customMessage="Kurs ishi yaratish uchun hisobingizda token yetarli emas. Sahifani tark etmasdan 10 soniyada onlayn to'lov orqali to'ldiring."
       />
 
       {/* Official Antiplagiat Certificate Modal */}

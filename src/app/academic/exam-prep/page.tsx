@@ -775,7 +775,7 @@ export default function AcademicExamPrepPage() {
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
         customTitle="Imtihon va Test Tokeni ⚡"
-        customMessage="Imtihon savol-javoblarini shakllantirish uchun tokeningiz yetarli emas. Sahifadan chiqmasdan PayX orqali to'ldiring."
+        customMessage="Imtihon savol-javoblarini shakllantirish uchun tokeningiz yetarli emas. Sahifadan chiqmasdan onlayn to'lov orqali to'ldiring."
       />
     </div>
   );

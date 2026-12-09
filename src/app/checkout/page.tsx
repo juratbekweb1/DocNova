@@ -19,7 +19,6 @@ function CheckoutContent() {
   const [expiry, setExpiry] = useState("");
   const [name, setName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [provider, setProvider] = useState<"click" | "payme" | "payx">("click");
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -63,13 +62,13 @@ function CheckoutContent() {
     try {
       const cleanCard = cardNumber.replace(/\s+/g, "");
       const detectedCardType = cleanCard.startsWith("9860") ? "humo" : "uzcard";
-      const endpoint = provider === "payx" ? "/api/checkout/payx" : "/api/payments/checkout";
-      const res = await fetch(endpoint, {
+      // Every card payment goes through PayX, the only gateway in use.
+      const res = await fetch("/api/checkout/payx", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          plan: provider === "payx" ? plan : plan.toUpperCase(),
-          provider,
+          plan,
+          provider: "payx",
           cardType: detectedCardType,
           phoneNumber,
         }),
@@ -121,27 +120,14 @@ function CheckoutContent() {
               onSubmit={handlePayment}
               className="bg-surface-elevated/90 border-border space-y-6 rounded-3xl border p-6 shadow-lg sm:p-8"
             >
-              <div className="grid grid-cols-3 gap-2">
-                {(["click", "payme", "payx"] as const).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setProvider(p)}
-                    className={`cursor-pointer rounded-xl border py-2.5 text-xs font-bold uppercase transition-all ${
-                      provider === p
-                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                        : "border-border bg-surface text-foreground hover:border-primary/50"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+              <div className="border-primary bg-primary text-primary-foreground rounded-xl border py-2.5 text-center text-xs font-bold uppercase shadow-sm">
+                To&apos;lov &middot; Uzcard / Humo / Visa
               </div>
 
               <div className="space-y-4">
                 <div>
                   <label className="text-foreground-secondary mb-2 block text-sm font-semibold">
-                    Telefon raqami (Click / SMS tasdiqlash)
+                    Telefon raqami (SMS tasdiqlash)
                   </label>
                   <input
                     type="tel"

@@ -164,7 +164,7 @@ export default function AcademicReferatPage() {
             title: "Token yetarli emas ⚠️",
             description:
               data.upgradeMessage ||
-              "Mustaqil ish yozish uchun PayX orqali token sotib oling yoki do'stingizni taklif qiling.",
+              "Mustaqil ish yozish uchun onlayn to'lov orqali token sotib oling yoki do'stingizni taklif qiling.",
             variant: "destructive",
           });
           return;
@@ -1017,7 +1017,7 @@ export default function AcademicReferatPage() {
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
         customTitle="Mustaqil ish va Referat Tokeni ⚡"
-        customMessage="Mustaqil ish yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan PayX orqali to'ldiring."
+        customMessage="Mustaqil ish yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan onlayn to'lov orqali to'ldiring."
       />
 
       {/* Official Antiplagiat Certificate Modal */}

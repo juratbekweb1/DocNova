@@ -277,7 +277,7 @@ export function StudentFeaturesSection() {
             <div>
               <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-0.5 text-xs font-bold text-amber-300">
                 <Sparkles className="h-3 w-3 animate-spin text-amber-400" />
-                PayX &middot; Karta orqali xavfsiz to&apos;lov (Uzcard / Humo / Visa)
+                Onlayn to&apos;lov &middot; Karta orqali xavfsiz (Uzcard / Humo / Visa)
               </div>
               <h3 className="text-lg font-black text-white sm:text-xl">
                 Akademik Tokenlar &middot; 1 ta ish = 1 ta token

@@ -406,7 +406,7 @@ export default function DiplomBmiPage() {
             title: "Token yetarli emas ⚠️",
             description:
               data.upgradeMessage ||
-              "BMI yozish uchun PayX orqali token sotib oling yoki do'stingizni taklif qiling.",
+              "BMI yozish uchun onlayn to'lov orqali token sotib oling yoki do'stingizni taklif qiling.",
             variant: "destructive",
           });
           return;
@@ -1386,7 +1386,7 @@ export default function DiplomBmiPage() {
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
         customTitle="BMI va Diplom Tokeni ⚡"
-        customMessage="BMI loyihasini yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan PayX orqali to'ldiring."
+        customMessage="BMI loyihasini yozish uchun tokeningiz yetarli emas. Sahifani tark etmasdan onlayn to'lov orqali to'ldiring."
       />
 
       {/* Official Antiplagiat Certificate Modal */}

@@ -376,7 +376,7 @@ export default function AcademicHubPage() {
       icon: Coins,
       badge: "3 ta bepul token",
       badgeStyle: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-      stats: "PayX • Uzcard • Humo • Visa",
+      stats: "Onlayn to'lov • Uzcard • Humo • Visa",
       cta: "Token sotib olish",
       gridSpan: "col-span-1",
       theme: {

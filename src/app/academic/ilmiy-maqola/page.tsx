@@ -416,7 +416,7 @@ export default function ScientificArticlePage() {
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
         customTitle="Ilmiy Maqola Tokeni ⚡"
-        customMessage="Ilmiy maqola yaratish uchun hisobingizda token yetarli emas. Sahifani tark etmasdan PayX orqali to'ldiring."
+        customMessage="Ilmiy maqola yaratish uchun hisobingizda token yetarli emas. Sahifani tark etmasdan onlayn to'lov orqali to'ldiring."
       />
 
       {/* Antiplagiat Certificate Modal */}

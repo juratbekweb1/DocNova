@@ -49,8 +49,6 @@ export default function AcademicTokensPage() {
   const [selectedPreset, setSelectedPreset] = useState<TokenPack>(ACADEMIC_TOKEN_PACKS[2]); // 5 ta token (Ommabop) default
   const [customCount, setCustomCount] = useState<number>(5);
 
-  // PayX as default and recommended provider
-  const [provider, setProvider] = useState<"payx" | "click" | "payme">("payx");
   const [cardNumber, setCardNumber] = useState<string>("");
   const [cardExpiry, setCardExpiry] = useState<string>("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -111,10 +109,10 @@ export default function AcademicTokensPage() {
 
     setIsProcessing(true);
     try {
-      // PayX is the dedicated card payment gateway
-      const endpoint = provider === "payx" ? "/api/checkout/payx" : "/api/payments/checkout";
+      // Every card payment goes through PayX, the only gateway in use.
+      const endpoint = "/api/checkout/payx";
       const body: Record<string, unknown> = {
-        provider,
+        provider: "payx",
         returnUrl: `${window.location.origin}/academic/tokens?payment=success`,
       };
 
@@ -205,7 +203,7 @@ export default function AcademicTokensPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                  <span>PayX xavfsiz karta to&apos;lovi</span>
+                  <span>Xavfsiz karta to&apos;lovi</span>
                 </div>
               </div>
             </div>
@@ -301,7 +299,7 @@ export default function AcademicTokensPage() {
 
           <div className="text-xs text-slate-400">
             Karta orqali to&apos;lov:{" "}
-            <strong className="text-white">PayX (Uzcard / Humo / Visa)</strong>
+            <strong className="text-white">Onlayn to&apos;lov (Uzcard / Humo / Visa)</strong>
           </div>
         </div>
 
@@ -489,7 +487,7 @@ export default function AcademicTokensPage() {
         )}
 
         {/* =========================================================================
-            5. PAYX CARD CHECKOUT SECTION WITH 3D VIRTUAL CARD PREVIEW
+            5. CARD CHECKOUT SECTION WITH 3D VIRTUAL CARD PREVIEW
            ========================================================================= */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* Left 2 cols: Payment Method & 3D Card */}
@@ -501,7 +499,7 @@ export default function AcademicTokensPage() {
               </h3>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                PayX 100% Xavfsiz
+                100% Xavfsiz to&apos;lov
               </span>
             </div>
 
@@ -510,59 +508,15 @@ export default function AcademicTokensPage() {
               <strong className="text-white">
                 {effectivePack.title} ({effectivePack.amountUzs.toLocaleString("uz-UZ")} so&apos;m)
               </strong>
-              . To&apos;lov bevosita PayX orqali kartadan yechiladi va token darhol balansingizga
-              tushadi.
+              . To&apos;lov bevosita kartadan yechiladi va token darhol balansingizga tushadi.
             </p>
 
-            {/* Provider Selection Tabs (PayX is #1 & Recommended) */}
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => setProvider("payx")}
-                className={`relative flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
-                  provider === "payx"
-                    ? "border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900 ring-2 ring-amber-400/40"
-                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
-                }`}
-              >
-                <span className="absolute -top-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2 py-0.5 text-[10px] font-black text-white shadow">
-                  TAVSIYA ETILADI
-                </span>
-                <span className="text-base font-black text-white">PAYX</span>
-                <span className="mt-0.5 text-[11px] font-semibold text-amber-300">
-                  Uzcard &bull; Humo &bull; Visa
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProvider("click")}
-                className={`flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
-                  provider === "click"
-                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 ring-2 ring-cyan-400/40"
-                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
-                }`}
-              >
-                <span className="text-base font-black text-white">CLICK</span>
-                <span className="mt-0.5 text-[11px] font-semibold text-slate-400">
-                  Click Up / Web
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProvider("payme")}
-                className={`flex flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all ${
-                  provider === "payme"
-                    ? "border-cyan-400 bg-cyan-500/15 text-cyan-300 ring-2 ring-cyan-400/40"
-                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-slate-700 hover:text-white"
-                }`}
-              >
-                <span className="text-base font-black text-white">PAYME</span>
-                <span className="mt-0.5 text-[11px] font-semibold text-slate-400">
-                  Paycom Checkout
-                </span>
-              </button>
+            {/* Payment method: every card payment goes through the online payment page */}
+            <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-amber-400 bg-gradient-to-b from-amber-500/20 to-slate-900 p-4 text-center ring-2 ring-amber-400/40">
+              <span className="text-base font-black text-white">TO&apos;LOV</span>
+              <span className="mt-0.5 text-[11px] font-semibold text-amber-300">
+                Uzcard &bull; Humo &bull; Visa
+              </span>
             </div>
 
             {/* =========================================================================
@@ -624,12 +578,12 @@ export default function AcademicTokensPage() {
                   </div>
                   <div>
                     <div className="text-[9px] tracking-wider text-slate-400 uppercase">Shlyuz</div>
-                    <div className="font-bold text-amber-400">PAYX.UZ</div>
+                    <div className="font-bold text-amber-400">ONLAYN TO&apos;LOV</div>
                   </div>
                 </div>
               </div>
 
-              {/* Optional Quick Card Input (For fast card typing before PayX) */}
+              {/* Optional Quick Card Input (For fast card typing before payment) */}
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold text-slate-300">
@@ -676,7 +630,7 @@ export default function AcademicTokensPage() {
               {isProcessing ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  PayX to&apos;lov sahifasiga yo&apos;naltirilmoqda...
+                  To&apos;lov sahifasiga yo&apos;naltirilmoqda...
                 </>
               ) : (
                 <>
@@ -690,7 +644,7 @@ export default function AcademicTokensPage() {
 
             <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
               <span className="flex items-center gap-1.5 text-emerald-400">
-                <Check className="h-4 w-4" /> To&apos;lov PayX saytiga tushadi
+                <Check className="h-4 w-4" /> Xavfsiz to&apos;lov sahifasi orqali
               </span>
               <span>&bull;</span>
               <span>Tokenlar darhol hisobingizga qo&apos;shiladi</span>

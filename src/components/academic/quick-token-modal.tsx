@@ -96,7 +96,7 @@ export function QuickTokenModal({
               {customTitle || "Akademik Tokenlarni To'ldirish"}
             </h3>
             <p className="text-xs text-slate-300">
-              {customMessage || "Sahifadan chiqmasdan 10 soniyada PayX orqali to'ldiring"}
+              {customMessage || "Sahifadan chiqmasdan 10 soniyada onlayn to'lov orqali to'ldiring"}
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function QuickTokenModal({
           })}
         </div>
 
-        {/* PayX Action Button */}
+        {/* Payment Action Button */}
         <div className="space-y-3">
           <button
             type="button"
@@ -174,8 +174,7 @@ export function QuickTokenModal({
               <>
                 <CreditCard className="h-4 w-4" />
                 <span>
-                  PayX bilan xarid qilish ({selectedPack.amountUzs.toLocaleString("uz-UZ")}{" "}
-                  so&apos;m)
+                  To&apos;lov qilish ({selectedPack.amountUzs.toLocaleString("uz-UZ")} so&apos;m)
                 </span>
               </>
             )}
@@ -202,7 +201,7 @@ export function QuickTokenModal({
         <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-400">
           <div className="flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
-            <span>PayX Xavfsiz to&apos;lov</span>
+            <span>Xavfsiz to&apos;lov</span>
           </div>
           <span>•</span>
           <span>Uzcard / Humo / Visa</span>
