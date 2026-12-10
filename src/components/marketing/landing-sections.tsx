@@ -183,7 +183,7 @@ const assurances = [
   },
   {
     icon: FileCheck2,
-    title: "Payme va Click orqali to‘lov",
+    title: "Uzcard, Humo va Visa bilan to‘lov",
     body: "Mahalliy to‘lov tizimlari orqali xavfsiz va tezkor hisob-kitob.",
   },
   {

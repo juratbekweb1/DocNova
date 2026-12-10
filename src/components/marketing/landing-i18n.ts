@@ -212,7 +212,7 @@ const uz = {
         body: "Hujjatlaringiz shaxsiy kabinetingizda saqlanadi va faqat sizga ko‘rinadi.",
       },
       {
-        title: "Payme va Click orqali to‘lov",
+        title: "Uzcard, Humo va Visa bilan to‘lov",
         body: "Mahalliy to‘lov tizimlari orqali xavfsiz va tezkor hisob-kitob.",
       },
       {
@@ -529,7 +529,7 @@ const ru: LandingCopy = {
         body: "Документы хранятся в вашем личном кабинете и видны только вам.",
       },
       {
-        title: "Оплата через Payme и Click",
+        title: "Оплата картами Uzcard, Humo и Visa",
         body: "Безопасные и быстрые расчёты через местные платёжные системы.",
       },
       {
@@ -844,7 +844,7 @@ const en: LandingCopy = {
         body: "Your documents stay in your personal account and are visible only to you.",
       },
       {
-        title: "Pay with Payme and Click",
+        title: "Pay with Uzcard, Humo and Visa",
         body: "Fast, secure payments through local payment systems.",
       },
       {
@@ -1148,7 +1148,7 @@ const tr: LandingCopy = {
         body: "Belgeleriniz kişisel hesabınızda saklanır ve yalnızca size görünür.",
       },
       {
-        title: "Payme ve Click ile ödeme",
+        title: "Uzcard, Humo ve Visa ile ödeme",
         body: "Yerel ödeme sistemleriyle hızlı ve güvenli ödeme.",
       },
       {

@@ -90,7 +90,7 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} DocNova. {c.rights}
           </p>
-          <p className="font-mono tracking-[0.08em]">Payme · Click · Uzum</p>
+          <p className="font-mono tracking-[0.08em]">Uzcard · Humo · Visa</p>
         </div>
       </div>
     </footer>
