@@ -18,7 +18,7 @@ const registerSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting
-    const rateLimitResponse = registerRateLimiter.middleware(request);
+    const rateLimitResponse = await registerRateLimiter.middlewareAsync(request);
     if (rateLimitResponse) {
       return rateLimitResponse;
     }

@@ -14,7 +14,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 vi.mock("@/lib/security/rate-limiter", () => ({
-  registerRateLimiter: { middleware: () => null },
+  registerRateLimiter: { middlewareAsync: async () => null },
 }));
 
 vi.mock("bcryptjs", () => ({ default: { hash: vi.fn(async () => "hashed") } }));

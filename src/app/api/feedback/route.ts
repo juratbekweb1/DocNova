@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { isAdminRole } from "@/lib/roles";
+import { feedbackRateLimiter } from "@/lib/security/rate-limiter";
 
 function escapeMd(text: string): string {
   return text.replace(/([_*`\[])/g, "\\$1");
@@ -92,7 +93,11 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  // Every message is saved and sent to the admin Telegram chat, so cap it per IP.
+  const limited = await feedbackRateLimiter.middlewareAsync(req);
+  if (limited) return limited;
+
   try {
     const session = await getServerSession(authOptions).catch(() => null);
     const body = await req.json();

@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
   }
 
   // 3. Rate limiting — 5 req / 60 s / IP
-  const rateLimitResult = aiDemoRateLimiter.middleware(request);
+  const rateLimitResult = await aiDemoRateLimiter.middlewareAsync(request);
   if (rateLimitResult) return rateLimitResult;
 
   // 4. Parse and validate request body

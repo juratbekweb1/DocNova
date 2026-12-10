@@ -53,7 +53,8 @@ export async function POST(req: Request) {
       where: { id: reference },
     });
 
-    if (!transaction) {
+    // Only PayX transactions may be settled by the PayX webhook.
+    if (!transaction || transaction.provider !== "PAYX") {
       return NextResponse.json({ error: "Transaction not found" }, { status: 404 });
     }
 

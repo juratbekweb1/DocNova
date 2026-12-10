@@ -3,12 +3,22 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { resolveTokenPackById, buildCustomTokenPack } from "@/lib/billing/token-packs";
+import { checkoutRateLimiter } from "@/lib/security/rate-limiter";
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Each call creates a transaction and a PayX invoice, so a script must not loop it.
+    const limit = await checkoutRateLimiter.checkDistributed(`checkout_${session.user.id}`);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Juda ko'p urinish. Bir necha daqiqadan so'ng qayta urinib ko'ring." },
+        { status: 429 }
+      );
     }
 
     const body = await req.json().catch(() => ({}));

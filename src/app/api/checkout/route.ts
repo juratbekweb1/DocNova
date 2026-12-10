@@ -5,6 +5,15 @@ import { prisma } from "@/lib/prisma";
 import { paymentProvider } from "@/lib/billing/provider";
 
 export async function POST(request: NextRequest) {
+  // Click and Payme are not used: every payment goes through /api/checkout/payx. Kept closed
+  // so nobody can create unpaid transactions or broken payment links through it.
+  if (process.env.LEGACY_CHECKOUT_ENABLED !== "true") {
+    return NextResponse.json(
+      { error: "Bu to'lov usuli o'chirilgan. Iltimos, to'lov sahifasidan foydalaning." },
+      { status: 410 }
+    );
+  }
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {

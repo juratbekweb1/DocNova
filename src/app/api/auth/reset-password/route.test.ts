@@ -13,6 +13,10 @@ vi.mock("@/core/auth/password-reset-service", () => ({
   },
 }));
 
+vi.mock("@/lib/security/rate-limiter", () => ({
+  passwordResetRateLimiter: { middlewareAsync: async () => null },
+}));
+
 vi.mock("@/core/auth/prisma-password-reset-repository", () => ({
   PrismaPasswordResetRepository: class {},
 }));

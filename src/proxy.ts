@@ -92,7 +92,12 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
 
   // 1. Rate limiting for API routes
   if (path.startsWith("/api/")) {
-    const rawIp = request.headers.get("x-forwarded-for") ?? "127.0.0.1";
+    // Vercel sets x-real-ip itself; x-forwarded-for can carry client-supplied entries.
+    const rawIp =
+      request.headers.get("x-real-ip") ??
+      request.headers.get("x-vercel-forwarded-for") ??
+      request.headers.get("x-forwarded-for") ??
+      "127.0.0.1";
     const ip = rawIp.split(",")[0].trim() || "127.0.0.1";
     const clientKey = await getClientRateLimitKey(request, ip);
     let success = true;

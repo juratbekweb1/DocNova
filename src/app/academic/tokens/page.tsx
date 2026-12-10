@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { formatUzs } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -353,7 +354,7 @@ export default function AcademicTokensPage() {
                     <div className="text-xs font-medium text-slate-400">Jami to&apos;lov:</div>
                     <div className="mt-1 flex items-baseline justify-between">
                       <span className="text-xl font-black text-white">
-                        {pack.amountUzs.toLocaleString("uz-UZ")}
+                        {formatUzs(pack.amountUzs)}
                         <span className="ml-1 text-xs font-normal text-slate-400">so&apos;m</span>
                       </span>
                       <span
@@ -471,14 +472,14 @@ export default function AcademicTokensPage() {
                 <div>
                   <div className="text-xs font-medium text-slate-400">Jami to&apos;lov narxi:</div>
                   <div className="mt-1 text-3xl font-black text-white sm:text-4xl">
-                    {effectivePack.amountUzs.toLocaleString("uz-UZ")}{" "}
+                    {formatUzs(effectivePack.amountUzs)}{" "}
                     <span className="text-base font-semibold text-slate-400">so&apos;m</span>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs font-medium text-slate-400">1 ta token narxi:</div>
                   <div className="mt-1 text-xl font-black text-amber-400">
-                    {breakInfo?.perUnit.toLocaleString("uz-UZ")} so&apos;m / ish
+                    {formatUzs(breakInfo?.perUnit ?? 0)} so&apos;m / ish
                   </div>
                 </div>
               </div>
@@ -506,7 +507,7 @@ export default function AcademicTokensPage() {
             <p className="mt-2 text-sm text-slate-400">
               Tanlangan:{" "}
               <strong className="text-white">
-                {effectivePack.title} ({effectivePack.amountUzs.toLocaleString("uz-UZ")} so&apos;m)
+                {effectivePack.title} ({formatUzs(effectivePack.amountUzs)} so&apos;m)
               </strong>
               . To&apos;lov bevosita kartadan yechiladi va token darhol balansingizga tushadi.
             </p>
@@ -635,7 +636,7 @@ export default function AcademicTokensPage() {
               ) : (
                 <>
                   <Zap className="h-5 w-5 fill-slate-950" />
-                  {effectivePack.amountUzs.toLocaleString("uz-UZ")} so&apos;m to&apos;lash (
+                  {formatUzs(effectivePack.amountUzs)} so&apos;m to&apos;lash (
                   {effectivePack.tokens} ta token)
                   <ArrowRight className="h-5 w-5" />
                 </>

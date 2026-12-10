@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 
 // Mock rate limiter to never block in tests
 vi.mock("@/lib/security/rate-limiter", () => ({
-  aiDemoRateLimiter: { middleware: vi.fn().mockReturnValue(null) },
+  aiDemoRateLimiter: { middlewareAsync: vi.fn().mockResolvedValue(null) },
   RateLimiter: vi.fn(),
 }));
 

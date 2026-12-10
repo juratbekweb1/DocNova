@@ -30,7 +30,7 @@ export async function POST(
   context: { params: Promise<{ nextauth: string[] }> }
 ) {
   if (isCredentialLogin(request)) {
-    const rateLimitResponse = authRateLimiter.middleware(request);
+    const rateLimitResponse = await authRateLimiter.middlewareAsync(request);
     if (rateLimitResponse) return rateLimitResponse;
   }
 

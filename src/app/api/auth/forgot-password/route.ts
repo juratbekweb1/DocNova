@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { PasswordResetService } from "@/core/auth/password-reset-service";
 import { PrismaPasswordResetRepository } from "@/core/auth/prisma-password-reset-repository";
+import { passwordResetRateLimiter } from "@/lib/security/rate-limiter";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,9 @@ const forgotSchema = z.object({
 const passwordResetService = new PasswordResetService(new PrismaPasswordResetRepository());
 
 export async function POST(req: NextRequest) {
+  const limited = await passwordResetRateLimiter.middlewareAsync(req);
+  if (limited) return limited;
+
   try {
     const body = await req.json().catch(() => ({}));
     const parsed = forgotSchema.safeParse(body);

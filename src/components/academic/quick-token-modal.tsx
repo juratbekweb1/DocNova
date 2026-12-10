@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { formatUzs } from "@/lib/utils";
 import Link from "next/link";
 import {
   Coins,
@@ -148,7 +149,7 @@ export function QuickTokenModal({
 
                 <div className="text-right">
                   <div className="text-sm font-black text-amber-300">
-                    {pack.amountUzs.toLocaleString("uz-UZ")} so&apos;m
+                    {formatUzs(pack.amountUzs)} so&apos;m
                   </div>
                   <div className="text-[10px] text-slate-400">{pack.pricePerTokenLabel}</div>
                 </div>
@@ -173,9 +174,7 @@ export function QuickTokenModal({
             ) : (
               <>
                 <CreditCard className="h-4 w-4" />
-                <span>
-                  To&apos;lov qilish ({selectedPack.amountUzs.toLocaleString("uz-UZ")} so&apos;m)
-                </span>
+                <span>To&apos;lov qilish ({formatUzs(selectedPack.amountUzs)} so&apos;m)</span>
               </>
             )}
           </button>

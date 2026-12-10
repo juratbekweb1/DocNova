@@ -25,6 +25,16 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
   }
 }
 
+/**
+ * The real client IP. Vercel sets x-real-ip / x-vercel-forwarded-for itself and
+ * overwrites what the client sends, so those are trusted before x-forwarded-for.
+ */
+export function getClientIp(request: Pick<NextRequest, "headers">): string {
+  const direct = request.headers.get("x-real-ip") || request.headers.get("x-vercel-forwarded-for");
+  const forwarded = direct || request.headers.get("x-forwarded-for") || "";
+  return forwarded.split(",")[0].trim() || "unknown";
+}
+
 class RateLimiter {
   private store: RateLimitStore = {};
   private readonly windowMs: number;
@@ -50,10 +60,9 @@ class RateLimiter {
   }
 
   getKey(request: NextRequest): string {
-    const forwarded = request.headers.get("x-forwarded-for");
-    const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
-    const userAgent = request.headers.get("user-agent") || "unknown";
-    return `${ip}:${userAgent}`;
+    // Keyed on the client IP alone: adding the User-Agent let an attacker reset the
+    // limit just by changing that header on every request.
+    return getClientIp(request);
   }
 
   isLimited(key: string): boolean {
@@ -252,10 +261,14 @@ class RateLimiter {
 }
 
 // Configured rate limiters for different functional domains
-export const authRateLimiter = new RateLimiter(900000, 5); // 5 requests per 15 minutes
-export const registerRateLimiter = new RateLimiter(3600000, 3); // 3 registrations per hour
-export const passwordResetRateLimiter = new RateLimiter(3600000, 3); // 3 password resets per hour
+// Counted across all servers, and many students share one mobile or campus IP, so these
+// leave room for a classroom while still stopping password guessing and signup floods.
+export const authRateLimiter = new RateLimiter(900000, 20); // 20 sign-in attempts per 15 minutes per IP
+export const registerRateLimiter = new RateLimiter(3600000, 10); // 10 registrations per hour per IP
+export const passwordResetRateLimiter = new RateLimiter(3600000, 5); // 5 password resets per hour per IP
 export const generalRateLimiter = new RateLimiter(60000, 100); // 100 requests per minute
 export const aiDemoRateLimiter = new RateLimiter(60000, 5); // 5 requests per minute for public demo
+export const checkoutRateLimiter = new RateLimiter(600000, 10); // 10 payment links per 10 minutes per user
+export const feedbackRateLimiter = new RateLimiter(600000, 5); // 5 support messages per 10 minutes per IP
 
 export { RateLimiter };
