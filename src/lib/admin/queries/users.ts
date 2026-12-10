@@ -319,3 +319,31 @@ export async function getUserDetail(
     })),
   };
 }
+
+export interface UserOverview {
+  total: number;
+  newThisWeek: number;
+  paid: number;
+  activeToday: number;
+  blocked: number;
+}
+
+/** Headline counts for the top of the users page. Counts only: no personal data is read. */
+export async function getUserOverview(now = new Date()): Promise<UserOverview> {
+  const day = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const week = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const [total, newThisWeek, paid, activeToday, blocked] = await Promise.all([
+    prisma.user.count({ where: { deletedAt: null } }),
+    prisma.user.count({ where: { deletedAt: null, createdAt: { gte: week } } }),
+    prisma.user.count({
+      where: {
+        deletedAt: null,
+        plan: { in: ["PRO", "PREMIUM"] },
+        OR: [{ subscriptionEndDate: null }, { subscriptionEndDate: { gt: now } }],
+      },
+    }),
+    prisma.user.count({ where: { deletedAt: null, lastSeenAt: { gte: day } } }),
+    prisma.user.count({ where: { deletedAt: null, lockedUntil: { gt: now } } }),
+  ]);
+  return { total, newThisWeek, paid, activeToday, blocked };
+}

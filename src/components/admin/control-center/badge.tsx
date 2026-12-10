@@ -7,6 +7,7 @@ const TONES = {
   amber: "border-amber-400/25 bg-amber-500/10 text-amber-200",
   rose: "border-rose-400/25 bg-rose-500/10 text-rose-200",
   emerald: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200",
+  violet: "border-violet-400/30 bg-violet-500/15 text-violet-200",
 } as const;
 
 export type BadgeTone = keyof typeof TONES;
@@ -30,8 +31,8 @@ export const ROLE_TONE: Record<string, BadgeTone> = {
 
 export const PLAN_TONE: Record<string, BadgeTone> = {
   FREE: "neutral",
-  PRO: "blue",
-  PREMIUM: "cyan",
+  PRO: "amber",
+  PREMIUM: "violet",
 };
 
 export function Initials({ name }: { name: string }) {
