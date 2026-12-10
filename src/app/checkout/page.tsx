@@ -15,10 +15,6 @@ function CheckoutContent() {
 
   const plan = searchParams?.get("plan") === "premium" ? "premium" : "pro";
 
-  const [cardNumber, setCardNumber] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [name, setName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -40,28 +36,11 @@ function CheckoutContent() {
   const planPrice = isPremium ? t.pricePremium : t.pricePro;
   const planDesc = isPremium ? t.premiumPlanDesc : t.proPlanDesc;
 
-  const formatCardNumber = (value: string) => {
-    const v = value.replace(/\s+/g, "").replace(/[^0-9]/gi, "");
-    const matches = v.match(/\d{4,16}/g);
-    const match = (matches && matches[0]) || "";
-    const parts = [];
-    for (let i = 0, len = match.length; i < len; i += 4) {
-      parts.push(match.substring(i, i + 4));
-    }
-    if (parts.length) {
-      return parts.join(" ");
-    } else {
-      return value;
-    }
-  };
-
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
 
     try {
-      const cleanCard = cardNumber.replace(/\s+/g, "");
-      const detectedCardType = cleanCard.startsWith("9860") ? "humo" : "uzcard";
       // Every card payment goes through PayX, the only gateway in use.
       const res = await fetch("/api/checkout/payx", {
         method: "POST",
@@ -69,8 +48,6 @@ function CheckoutContent() {
         body: JSON.stringify({
           plan,
           provider: "payx",
-          cardType: detectedCardType,
-          phoneNumber,
         }),
       });
 
@@ -124,68 +101,14 @@ function CheckoutContent() {
                 To&apos;lov &middot; Uzcard / Humo / Visa
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label className="text-foreground-secondary mb-2 block text-sm font-semibold">
-                    Telefon raqami (SMS tasdiqlash)
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="+998 90 123 45 67"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="bg-surface border-border text-foreground placeholder-foreground-secondary/50 focus:border-primary focus:ring-primary w-full rounded-xl border px-4 py-3.5 transition-all focus:ring-1 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-foreground-secondary mb-2 block text-sm font-semibold">
-                    {t.cardNumber}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="8600 / 9860 **** **** ****"
-                      maxLength={19}
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
-                      className="bg-surface border-border text-foreground placeholder-foreground-secondary/50 focus:border-primary focus:ring-primary w-full rounded-xl border px-4 py-3.5 pl-12 transition-all focus:ring-1 focus:outline-none"
-                    />
-                    <CreditCard className="text-foreground-secondary absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-foreground-secondary mb-2 block text-sm font-semibold">
-                    {t.cardHolder}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="John Doe"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="bg-surface border-border text-foreground placeholder-foreground-secondary/50 focus:border-primary focus:ring-primary w-full rounded-xl border px-4 py-3.5 transition-all focus:ring-1 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-foreground-secondary mb-2 block text-sm font-semibold">
-                    {t.expiryDate}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="MM/YY"
-                    maxLength={5}
-                    value={expiry}
-                    onChange={(e) => {
-                      let val = e.target.value.replace(/[^0-9]/g, "");
-                      if (val.length > 2) val = val.substring(0, 2) + "/" + val.substring(2, 4);
-                      setExpiry(val);
-                    }}
-                    className="bg-surface border-border text-foreground placeholder-foreground-secondary/50 focus:border-primary focus:ring-primary w-full rounded-xl border px-4 py-3.5 transition-all focus:ring-1 focus:outline-none"
-                  />
-                </div>
-              </div>
+              {/* Card details are entered only on the secure payment page, never here. */}
+              <p className="text-foreground-secondary flex items-start gap-2 text-sm leading-relaxed">
+                <Lock className="text-primary mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Karta ma&apos;lumotlarini keyingi bosqichda — himoyalangan to&apos;lov sahifasida
+                  kiritasiz. Obuna to&apos;lovdan so&apos;ng avtomatik yoqiladi.
+                </span>
+              </p>
 
               <button
                 type="submit"
