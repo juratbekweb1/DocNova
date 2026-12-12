@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Ban, Gem, Search, Users, Zap } from "lucide-react";
+import { Ban, Gem, Search, Sparkles, Users, Zap } from "lucide-react";
 import { getAdminActor } from "@/lib/admin/authz";
 import {
+  getNewUsers,
   getUserOverview,
   listUsers,
+  NEW_USERS_DAYS,
   parseUserFilters,
   userFiltersToQuery,
   USERS_PAGE_SIZE,
+  type NewUsers,
   type UserFilters,
   type UserOverview,
 } from "@/lib/admin/queries/users";
@@ -19,24 +22,35 @@ import { formatDateTime, formatInt } from "@/components/admin/control-center/for
 
 export const dynamic = "force-dynamic";
 
-const selectClass =
-  "rounded-lg border border-white/10 bg-slate-900/80 px-2.5 py-2 text-xs text-slate-200 [color-scheme:dark] focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60";
+type Accent = "blue" | "gold" | "violet" | "cyan" | "green" | "pink";
 
+/** Each filter has its own color; a filter that is set (not its default) glows brighter. */
 function FilterSelect({
   name,
   label,
   value,
   options,
+  accent,
+  defaultValue = "",
 }: {
   name: string;
   label: string;
   value: string;
   options: Array<[string, string]>;
+  accent: Accent;
+  defaultValue?: string;
 }) {
+  const set = value !== defaultValue;
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[11px] text-slate-500">{label}</span>
-      <select name={name} defaultValue={value} className={selectClass}>
+      <span className={`${styles.filterLabel} ${styles[`ac_${accent}`]} text-[11px] font-bold`}>
+        {label}
+      </span>
+      <select
+        name={name}
+        defaultValue={value}
+        className={`${styles.filterSelect} ${styles[`ac_${accent}`]} ${set ? styles.filterSet : ""} rounded-lg px-2.5 py-2 text-xs font-semibold [color-scheme:dark] focus:outline-none`}
+      >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
             {optionLabel}
@@ -144,18 +158,85 @@ function OverviewTiles({ overview }: { overview: UserOverview }) {
   );
 }
 
-const PLAN_CHIPS: Array<[UserFilters["plan"], string]> = [
-  ["", "Hammasi"],
-  ["FREE", "Bepul"],
-  ["PRO", "Pro"],
-  ["PREMIUM", "Premium"],
+function NewUsersPanel({ data }: { data: NewUsers }) {
+  return (
+    <section
+      className={`${styles.panel} ${styles.newPanel} p-5`}
+      aria-label="Yangi foydalanuvchilar"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            className={`${styles.newIcon} flex h-10 w-10 items-center justify-center rounded-xl text-white`}
+          >
+            <Sparkles className="h-5 w-5" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-base font-bold text-slate-50">Yangi foydalanuvchilar</h2>
+            <p className="text-xs text-slate-400">
+              Oxirgi {NEW_USERS_DAYS} kunda ro&apos;yxatdan o&apos;tganlar
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <span className={`${styles.countPill} ${styles.ac_green}`}>
+            Bugun: <b>{formatInt(data.today)}</b> ta
+          </span>
+          <span className={`${styles.countPill} ${styles.ac_blue}`}>
+            {NEW_USERS_DAYS} kunda: <b>{formatInt(data.week)}</b> ta
+          </span>
+        </div>
+      </div>
+      {data.rows.length === 0 ? (
+        <EmptyState>Oxirgi {NEW_USERS_DAYS} kunda yangi foydalanuvchi bo&apos;lmadi.</EmptyState>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {data.rows.map((u) => {
+            const name = u.displayName || u.name || u.username || "Nomsiz";
+            return (
+              <li key={u.id}>
+                <Link
+                  href={`/super-admin/users/${u.id}`}
+                  className={`${styles.newCard} ${u.isToday ? styles.newCardToday : ""} flex items-center gap-3 rounded-2xl p-3`}
+                >
+                  <Avatar name={name} seed={u.id} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-slate-50">{name}</span>
+                      {u.isToday && <span className={styles.todayTag}>BUGUN</span>}
+                    </span>
+                    <span className="block truncate text-xs text-slate-400">
+                      {u.email ?? "email yo'q"}
+                    </span>
+                    <span className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
+                      <Badge tone={PLAN_TONE[u.plan]}>{u.plan}</Badge>
+                      {formatDateTime(u.createdAt.toISOString())}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const PLAN_CHIPS: Array<[UserFilters["plan"], string, Accent]> = [
+  ["", "Hammasi", "blue"],
+  ["FREE", "Bepul", "cyan"],
+  ["PRO", "Pro", "gold"],
+  ["PREMIUM", "Premium", "violet"],
 ];
 
 function Filters({ filters }: { filters: UserFilters }) {
   return (
     <form method="get" className="flex flex-wrap items-end gap-2" role="search">
       <label className="flex min-w-[16rem] flex-1 flex-col gap-1">
-        <span className="text-[11px] text-slate-500">Qidirish</span>
+        <span className={`${styles.filterLabel} ${styles.ac_blue} text-[11px] font-bold`}>
+          Qidirish
+        </span>
         <span className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
@@ -167,12 +248,13 @@ function Filters({ filters }: { filters: UserFilters }) {
             defaultValue={filters.q}
             maxLength={100}
             placeholder="Ism, email, username, telefon yoki ID"
-            className="w-full rounded-lg border border-white/10 bg-slate-900/80 py-2 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/60"
+            className={`${styles.filterSelect} ${styles.ac_blue} w-full rounded-lg py-2 pr-3 pl-8 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none`}
           />
         </span>
       </label>
       <FilterSelect
         name="plan"
+        accent="gold"
         label="Tarif"
         value={filters.plan}
         options={[
@@ -184,6 +266,7 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <FilterSelect
         name="role"
+        accent="violet"
         label="Rol"
         value={filters.role}
         options={[
@@ -195,6 +278,7 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <FilterSelect
         name="auth"
+        accent="blue"
         label="Kirish usuli"
         value={filters.auth}
         options={[
@@ -205,6 +289,7 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <FilterSelect
         name="telegram"
+        accent="cyan"
         label="Telegram"
         value={filters.telegram}
         options={[
@@ -215,8 +300,10 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <FilterSelect
         name="status"
+        accent="green"
         label="Holat"
         value={filters.status}
+        defaultValue="active"
         options={[
           ["active", "Faol hisoblar"],
           ["deleted", "O'chirilgan hisoblar"],
@@ -224,8 +311,10 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <FilterSelect
         name="sort"
+        accent="pink"
         label="Tartib"
         value={filters.sort}
+        defaultValue="new"
         options={[
           ["new", "Eng yangi"],
           ["old", "Eng eski"],
@@ -235,13 +324,13 @@ function Filters({ filters }: { filters: UserFilters }) {
       />
       <button
         type="submit"
-        className="rounded-lg bg-blue-500/20 px-4 py-2 text-xs font-medium text-cyan-200 hover:bg-blue-500/30"
+        className={`${styles.applyBtn} rounded-lg px-4 py-2 text-xs font-bold text-white`}
       >
         Qo&apos;llash
       </button>
       <Link
         href="/super-admin/users"
-        className="rounded-lg px-3 py-2 text-xs text-slate-400 hover:bg-white/5 hover:text-slate-200"
+        className={`${styles.clearBtn} rounded-lg px-3 py-2 text-xs font-semibold`}
       >
         Tozalash
       </Link>
@@ -259,13 +348,17 @@ export default async function SuperAdminUsersPage({
   }
 
   const filters = parseUserFilters(await searchParams);
-  const [result, overview] = await Promise.all([
+  const [result, overview, newUsers] = await Promise.all([
     listUsers(filters).catch((error: unknown) => {
       console.error("[ADMIN_USERS_LIST]", error instanceof Error ? error.message : error);
       return null;
     }),
     getUserOverview().catch((error: unknown) => {
       console.error("[ADMIN_USERS_OVERVIEW]", error instanceof Error ? error.message : error);
+      return null;
+    }),
+    getNewUsers().catch((error: unknown) => {
+      console.error("[ADMIN_USERS_NEW]", error instanceof Error ? error.message : error);
       return null;
     }),
   ]);
@@ -292,6 +385,12 @@ export default async function SuperAdminUsersPage({
 
         {overview && <OverviewTiles overview={overview} />}
 
+        {newUsers ? (
+          <NewUsersPanel data={newUsers} />
+        ) : (
+          <SectionError what="Yangi foydalanuvchilar" />
+        )}
+
         <section className={`${styles.panel} p-5`} aria-label="Foydalanuvchilar ro'yxati">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -305,12 +404,12 @@ export default async function SuperAdminUsersPage({
               )}
             </div>
             <nav aria-label="Tarif bo'yicha" className="flex flex-wrap gap-2">
-              {PLAN_CHIPS.map(([plan, label]) => (
+              {PLAN_CHIPS.map(([plan, label, accent]) => (
                 <Link
                   key={label}
                   href={`/super-admin/users${userFiltersToQuery(filters, { plan, page: 1 })}`}
                   aria-current={filters.plan === plan ? "true" : undefined}
-                  className={`${styles.chip} ${filters.plan === plan ? styles.chipActive : ""}`}
+                  className={`${styles.chip} ${styles[`ac_${accent}`]} ${filters.plan === plan ? styles.chipActive : ""}`}
                 >
                   {label}
                 </Link>

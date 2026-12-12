@@ -347,3 +347,64 @@ export async function getUserOverview(now = new Date()): Promise<UserOverview> {
   ]);
   return { total, newThisWeek, paid, activeToday, blocked };
 }
+
+const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const NEW_USERS_DAYS = 7;
+export const NEW_USERS_LIMIT = 8;
+
+export interface NewUsers {
+  /** Signed up since Tashkent midnight today. */
+  today: number;
+  /** Signed up in the last NEW_USERS_DAYS days, today included. */
+  week: number;
+  /** Newest first, at most NEW_USERS_LIMIT. Whitelisted fields only. */
+  rows: Array<{
+    id: string;
+    name: string | null;
+    displayName: string | null;
+    username: string | null;
+    email: string | null;
+    plan: SubscriptionTier;
+    createdAt: Date;
+    isToday: boolean;
+  }>;
+}
+
+/** UTC instant of the most recent Tashkent midnight at or before `now`. */
+export function startOfTashkentToday(now: Date): Date {
+  const local = now.getTime() + TASHKENT_OFFSET_MS;
+  return new Date(local - (local % DAY_MS) - TASHKENT_OFFSET_MS);
+}
+
+/**
+ * Who joined recently, so the admin sees new sign-ups without searching. Deleted accounts are
+ * left out; the window is today plus the previous days up to NEW_USERS_DAYS.
+ */
+export async function getNewUsers(now = new Date()): Promise<NewUsers> {
+  const todayStart = startOfTashkentToday(now);
+  const since = new Date(todayStart.getTime() - (NEW_USERS_DAYS - 1) * DAY_MS);
+  const [today, week, rows] = await Promise.all([
+    prisma.user.count({ where: { deletedAt: null, createdAt: { gte: todayStart } } }),
+    prisma.user.count({ where: { deletedAt: null, createdAt: { gte: since } } }),
+    prisma.user.findMany({
+      where: { deletedAt: null, createdAt: { gte: since } },
+      orderBy: { createdAt: "desc" },
+      take: NEW_USERS_LIMIT,
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        username: true,
+        email: true,
+        plan: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+  return {
+    today,
+    week,
+    rows: rows.map((row) => ({ ...row, isToday: row.createdAt >= todayStart })),
+  };
+}

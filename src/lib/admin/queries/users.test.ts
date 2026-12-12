@@ -16,9 +16,11 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 import {
   buildUserWhere,
   detailSelect,
+  getNewUsers,
   getUserDetail,
   listUsers,
   parseUserFilters,
+  startOfTashkentToday,
   userFiltersToQuery,
   USERS_PAGE_SIZE,
 } from "./users";
@@ -144,5 +146,47 @@ describe("getUserDetail", () => {
       startsWith: "ADMIN_",
       not: "ADMIN_USER_VIEW",
     });
+  });
+});
+
+describe("getNewUsers", () => {
+  it("counts today from Tashkent midnight and marks today's sign-ups", async () => {
+    // 2026-12-12 03:00 Tashkent = 2026-12-11 22:00 UTC; today starts 2026-12-11 19:00 UTC.
+    const now = new Date("2026-12-11T22:00:00Z");
+    expect(startOfTashkentToday(now).toISOString()).toBe("2026-12-11T19:00:00.000Z");
+
+    db.user.count.mockResolvedValueOnce(1).mockResolvedValueOnce(3);
+    db.user.findMany.mockResolvedValueOnce([
+      {
+        id: "a",
+        name: "Ali",
+        displayName: null,
+        username: null,
+        email: null,
+        plan: "FREE",
+        createdAt: new Date("2026-12-11T20:00:00Z"),
+      },
+      {
+        id: "b",
+        name: "Vali",
+        displayName: null,
+        username: null,
+        email: null,
+        plan: "PRO",
+        createdAt: new Date("2026-12-11T18:00:00Z"),
+      },
+    ]);
+
+    const result = await getNewUsers(now);
+
+    expect(result.today).toBe(1);
+    expect(result.week).toBe(3);
+    expect(result.rows.map((r) => r.isToday)).toEqual([true, false]);
+    const query = db.user.findMany.mock.calls[0][0];
+    expect(query.where).toEqual({
+      deletedAt: null,
+      createdAt: { gte: new Date("2026-12-05T19:00:00Z") },
+    });
+    for (const field of SECRET_FIELDS) expect(query.select).not.toHaveProperty(field);
   });
 });
