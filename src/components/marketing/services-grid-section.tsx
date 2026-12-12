@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { GalleryImageLink } from "@/components/academic/gallery-image-link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -321,13 +322,13 @@ function ModuleCard({
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" />
           </Link>
           {module.imageHref && (
-            <Link
+            <GalleryImageLink
               href={module.imageHref}
               className="text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
             >
               <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span>{imageLabel}</span>
-            </Link>
+            </GalleryImageLink>
           )}
         </div>
       </article>
@@ -415,7 +416,7 @@ export function ServicesGridSection() {
           <p className="text-foreground-secondary text-base leading-relaxed lg:text-[1.0625rem]">
             {c.lead}
           </p>
-          <Link
+          <GalleryImageLink
             href="/academic/referat?mode=image"
             className="text-foreground mt-5 inline-flex items-center gap-2 text-sm font-medium"
           >
@@ -423,7 +424,7 @@ export function ServicesGridSection() {
             <span className="decoration-border hover:decoration-foreground underline decoration-1 underline-offset-[6px]">
               {c.image}
             </span>
-          </Link>
+          </GalleryImageLink>
         </div>
       </div>
 

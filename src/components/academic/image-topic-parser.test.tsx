@@ -18,13 +18,15 @@ import AcademicReferatPage from "@/app/academic/referat/page";
 import DiplomBmiPage from "@/app/academic/diplom-bmi/page";
 import CourseworkGenerator from "@/app/coursework/page";
 import * as pdfExport from "@/lib/pdf-export";
+import { takePendingGalleryImage } from "@/lib/pending-gallery-image";
 
 let mockSearchParams = new URLSearchParams();
 let mockPathname = "/academic";
+const mockPush = vi.fn();
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: mockPush, replace: vi.fn(), prefetch: vi.fn() }),
   useSearchParams: () => mockSearchParams,
 }));
 
@@ -542,50 +544,84 @@ describe("<ImageTopicParser />", () => {
     expect(container.querySelector("#image-upload-input")).toBeInTheDocument();
   });
 
-  it("renders 'Rasm tashlash' button inside both 'Talabalar uchun' sections linking to image mode", () => {
+  it("renders 'Rasm tashlash' button inside both 'Talabalar uchun' sections opening the gallery for image mode", () => {
     const { unmount } = render(<ServicesGridSection />);
 
     expect(
       screen.getByRole("tab", { name: /Talabalar uchun \(7 ta bo‘lim\)/i })
     ).toBeInTheDocument();
-    const homeRasmLinks = screen.getAllByRole("link", { name: /Rasm tashlash/i });
+    const homeRasmLinks = screen.getAllByRole("button", { name: /Rasm tashlash/i });
     expect(homeRasmLinks.length).toBeGreaterThanOrEqual(2);
     expect(
-      homeRasmLinks.some((link) => link.getAttribute("href") === "/academic/referat?mode=image")
+      homeRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/referat?mode=image"
+      )
     ).toBe(true);
 
     unmount();
 
     render(<AcademicHubPage />);
     expect(screen.getByText(/Talabalar uchun asosiy bo'limlar/i)).toBeInTheDocument();
-    const hubRasmLinks = screen.getAllByRole("link", { name: /Rasm tashlash/i });
+    const hubRasmLinks = screen.getAllByRole("button", { name: /Rasm tashlash/i });
     expect(hubRasmLinks.length).toBeGreaterThanOrEqual(4);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/referat?mode=image")
+      hubRasmLinks.some((link) => link.getAttribute("data-href") === "/academic/referat?mode=image")
     ).toBe(true);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/coursework?mode=image")
+      hubRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/coursework?mode=image"
+      )
     ).toBe(true);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/diplom-bmi?mode=image")
+      hubRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/diplom-bmi?mode=image"
+      )
     ).toBe(true);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/amaliy-ish?mode=image")
+      hubRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/amaliy-ish?mode=image"
+      )
     ).toBe(true);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/exam-prep?mode=image")
+      hubRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/exam-prep?mode=image"
+      )
     ).toBe(true);
     expect(
-      hubRasmLinks.some((link) => link.getAttribute("href") === "/academic/presentation?mode=image")
-    ).toBe(true);
-    expect(
-      homeRasmLinks.some((link) => link.getAttribute("href") === "/academic/exam-prep?mode=image")
+      hubRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/presentation?mode=image"
+      )
     ).toBe(true);
     expect(
       homeRasmLinks.some(
-        (link) => link.getAttribute("href") === "/academic/presentation?mode=image"
+        (link) => link.getAttribute("data-href") === "/academic/exam-prep?mode=image"
       )
     ).toBe(true);
+    expect(
+      homeRasmLinks.some(
+        (link) => link.getAttribute("data-href") === "/academic/presentation?mode=image"
+      )
+    ).toBe(true);
+  });
+
+  it("opens the gallery straight from the home page 'Rasm tashlash' and hands the photo to the next page", () => {
+    mockPush.mockClear();
+    render(<ServicesGridSection />);
+    const button = screen
+      .getAllByRole("button", { name: /Rasm tashlash/i })
+      .find((el) => el.getAttribute("data-href") === "/academic/coursework?mode=image");
+    expect(button).toBeDefined();
+    const input = button!.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAttribute("accept", "image/*");
+    expect(button).toHaveAttribute("for", input.id);
+
+    const photo = new File(["fake"], "mavzular.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [photo] } });
+
+    expect(mockPush).toHaveBeenCalledWith("/academic/coursework?mode=image");
+    expect(takePendingGalleryImage()).toBe(photo);
+    // Taken once only.
+    expect(takePendingGalleryImage()).toBeNull();
   });
 
   it("allows clearing per-topic page input without snapping back and keeps 'Boshqa...' select active", async () => {

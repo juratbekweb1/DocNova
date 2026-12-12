@@ -34,6 +34,7 @@ import {
 } from "@/lib/storage/client-upload";
 import type { UploadedStorageFile } from "@/lib/storage/direct-upload-shared";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
+import { takePendingGalleryImage } from "@/lib/pending-gallery-image";
 
 export interface EditableTopicBlock extends ParsedTopic {
   id: string;
@@ -757,6 +758,22 @@ export function ImageTopicParser({
       (document.getElementById(fileInputId) as HTMLInputElement | null) ?? fileInputRef.current;
     inputEl?.click();
   };
+
+  // A photo picked from the gallery on the previous page ("Rasm tashlash" on the home page
+  // or the student hub) is analysed as soon as this parser appears.
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const pendingFile = takePendingGalleryImage();
+      if (!pendingFile) return;
+      void processSelectedFile(pendingFile);
+      document
+        .getElementById(fileInputId)
+        ?.parentElement?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    }, 0);
+    return () => window.clearTimeout(timerId);
+    // Runs once on mount: the waiting photo is taken a single time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const targetInput = event.currentTarget;

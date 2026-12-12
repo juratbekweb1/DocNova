@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { GalleryImageLink } from "@/components/academic/gallery-image-link";
 import {
   GraduationCap,
   Award,
@@ -676,13 +677,13 @@ export default function AcademicHubPage() {
                 </p>
               </div>
             </div>
-            <Link
+            <GalleryImageLink
               href="/academic/referat?mode=image"
               className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2.5 text-xs font-bold whitespace-nowrap text-white shadow-md shadow-sky-500/25 transition-all hover:scale-[1.02] hover:from-sky-400 hover:to-blue-500 sm:w-auto sm:text-sm"
             >
               <FileImage className="h-4 w-4 shrink-0" />
               <span>Rasm tashlash</span>
-            </Link>
+            </GalleryImageLink>
           </div>
 
           {/* 3D Multi-Layered Responsive Grid */}
@@ -785,13 +786,13 @@ export default function AcademicHubPage() {
                           </span>
                           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                             {"secondaryHref" in module && module.secondaryHref && (
-                              <Link
+                              <GalleryImageLink
                                 href={module.secondaryHref}
                                 className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-sky-600 transition-all duration-200 hover:scale-105 hover:border-sky-400 hover:bg-sky-500/25 active:scale-95 sm:w-auto dark:text-sky-300"
                               >
                                 <FileImage className="h-3.5 w-3.5 shrink-0" />
                                 <span>{module.secondaryCta || "Rasm tashlash"}</span>
-                              </Link>
+                              </GalleryImageLink>
                             )}
                             <Link
                               href={module.href}
@@ -884,13 +885,13 @@ export default function AcademicHubPage() {
                         </span>
                         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                           {"secondaryHref" in module && module.secondaryHref && (
-                            <Link
+                            <GalleryImageLink
                               href={module.secondaryHref}
                               className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-sky-600 transition-all duration-200 hover:scale-105 hover:border-sky-400 hover:bg-sky-500/25 active:scale-95 sm:w-auto dark:text-sky-300"
                             >
                               <FileImage className="h-3.5 w-3.5 shrink-0" />
                               <span>{module.secondaryCta || "Rasm tashlash"}</span>
-                            </Link>
+                            </GalleryImageLink>
                           )}
                           <Link
                             href={module.href}
