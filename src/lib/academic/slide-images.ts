@@ -13,7 +13,7 @@ export interface SlideImage {
   width: number;
   height: number;
   credit: string;
-  source: "wikimedia" | "pexels";
+  source: "wikimedia" | "pexels" | "user";
 }
 
 interface Candidate extends SlideImage {

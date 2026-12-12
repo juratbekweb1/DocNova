@@ -30,6 +30,64 @@ export function slideImageProxyUrl(url: string): string {
   return `/api/slide-image?url=${encodeURIComponent(url)}`;
 }
 
+/** Where a slide's photo sits relative to its bullet points. */
+export type SlideImagePosition = "left" | "right" | "top" | "bottom";
+
+export const SLIDE_IMAGE_POSITIONS: { id: SlideImagePosition; label: string }[] = [
+  { id: "left", label: "Chapda" },
+  { id: "right", label: "O‘ngda" },
+  { id: "top", label: "Tepada" },
+  { id: "bottom", label: "Matn tagida" },
+];
+
+/** A photo the user picked from their own device: kept in the browser as a data URL. */
+function isLocalImageUrl(url: string): boolean {
+  return url.startsWith("data:image/") || url.startsWith("blob:");
+}
+
+/**
+ * Reads a photo the user picked, scales it down to at most `maxSide` pixels and
+ * returns it as a JPEG data URL. The photo never leaves the browser.
+ * Rejects with a readable (Uzbek) message when the file is not a usable image.
+ */
+export async function fileToSlideImage(
+  file: File,
+  maxSide = 1600
+): Promise<{ url: string; width: number; height: number }> {
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Faqat rasm faylini tanlang (JPG, PNG yoki WEBP).");
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error("Rasm juda katta (25 MB dan oshmasin).");
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = objectUrl;
+    try {
+      await img.decode();
+    } catch {
+      throw new Error("Bu rasmni ochib bo‘lmadi. JPG yoki PNG formatdagi rasm tanlang.");
+    }
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Rasmni tayyorlab bo‘lmadi.");
+    ctx.drawImage(img, 0, 0, width, height);
+    const url = canvas.toDataURL("image/jpeg", 0.88);
+    canvas.width = 0;
+    canvas.height = 0;
+    return { url, width, height };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
 
 export function loadSlideImage(url: string | undefined): Promise<HTMLImageElement | null> {
@@ -38,6 +96,14 @@ export function loadSlideImage(url: string | undefined): Promise<HTMLImageElemen
   if (!hit) {
     hit = (async () => {
       try {
+        // The user's own photo is already in the browser: no proxy needed.
+        if (isLocalImageUrl(url)) {
+          const local = new Image();
+          local.decoding = "async";
+          local.src = url;
+          await local.decode();
+          return local.naturalWidth > 0 ? local : null;
+        }
         const res = await fetch(slideImageProxyUrl(url));
         if (!res.ok) return null;
         const blob = await res.blob();

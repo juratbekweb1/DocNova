@@ -29,6 +29,8 @@ import {
   X,
   Globe2,
   FileImage,
+  ImagePlus,
+  ImageOff,
 } from "lucide-react";
 import { StudentSubNav } from "@/components/academic/student-sub-nav";
 import { useToast } from "@/hooks/use-toast";
@@ -45,7 +47,14 @@ import {
   inAppHint,
   isMobileDevice,
 } from "@/lib/pdf-export";
-import { coverCrop, cropToJpegDataUrl, loadSlideImage } from "@/lib/academic/slide-image-client";
+import {
+  SLIDE_IMAGE_POSITIONS,
+  coverCrop,
+  cropToJpegDataUrl,
+  fileToSlideImage,
+  loadSlideImage,
+  type SlideImagePosition,
+} from "@/lib/academic/slide-image-client";
 import type { SlideImage } from "@/lib/academic/slide-images";
 
 /**
@@ -84,6 +93,24 @@ function SlidePhoto({
       )}
     </figure>
   );
+}
+
+/**
+ * A slide as the user edits it: `autoImage` keeps the photo the site found so
+ * "Avtomatik rasm" can bring it back, and `imagePosition` says where the photo
+ * sits (right of the text by default).
+ */
+type DeckSlide = SlideItem & {
+  autoImage?: SlideImage;
+  imagePosition?: SlideImagePosition;
+};
+
+/** Layout of a slide's text + photo row for the given photo position. */
+function slidePhotoLayout(position: SlideImagePosition | undefined) {
+  const pos = position ?? "right";
+  const side = pos === "left" || pos === "right";
+  const first = pos === "left" || pos === "top";
+  return { pos, side, first };
 }
 
 type PresentationStyle = "academic" | "modern" | "minimalist";
@@ -228,7 +255,7 @@ function PresentationContent() {
   // Output & viewer state
   const [isGenerating, setIsGenerating] = useState(false);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const [slides, setSlides] = useState<SlideItem[]>([]);
+  const [slides, setSlides] = useState<DeckSlide[]>([]);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [showSpeakerNotes, setShowSpeakerNotes] = useState(true);
   const [isCopied, setIsCopied] = useState(false);
@@ -378,7 +405,9 @@ function PresentationContent() {
         );
       }
 
-      setSlides(data.slides);
+      setSlides(
+        (data.slides as SlideItem[]).map((slide) => ({ ...slide, autoImage: slide.image }))
+      );
       setCurrentSlideIndex(0);
       toast({
         title: "Prezentatsiya tayyor! 🎓",
@@ -453,6 +482,33 @@ function PresentationContent() {
     });
   };
 
+  // Slide photo: the user's own picture, its position, or the site's photo back.
+  const slideImageInputRef = useRef<HTMLInputElement>(null);
+
+  const updateCurrentSlide = (patch: Partial<DeckSlide>) => {
+    setSlides((prev) => prev.map((s, idx) => (idx === currentSlideIndex ? { ...s, ...patch } : s)));
+  };
+
+  const handleSlideImageFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const picked = await fileToSlideImage(file);
+      updateCurrentSlide({
+        image: { ...picked, credit: "", source: "user" },
+      });
+      toast({
+        title: "Rasm qo'yildi",
+        description: "Joylashuvini pastdagi tugmalar bilan tanlang.",
+      });
+    } catch (err) {
+      toast({
+        title: "Rasmni qo'yib bo'lmadi",
+        description: err instanceof Error ? err.message : "Boshqa rasm tanlab ko'ring.",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Start Editing Slide
   const handleStartEdit = () => {
     if (!currentSlide) return;
@@ -506,21 +562,47 @@ function PresentationContent() {
 
       const styleConf = activeStyleConfig;
 
-      // Photo box on the right (4:3). Photos that fail to load are skipped.
+      // Photo box: 4:3 beside the text (left/right) or a wide banner above/below
+      // it. Photos that fail to load are skipped.
       const PHOTO_W = 3.4;
       const PHOTO_H = 2.55;
+      const BANNER_W = 8.4;
+      const BANNER_H = 1.35;
       const photos = await Promise.all(
         slides.map(async (s) => {
           const img = await loadSlideImage(s.image?.url);
-          return img ? cropToJpegDataUrl(img, PHOTO_W, PHOTO_H) : null;
+          if (!img) return null;
+          const { side } = slidePhotoLayout(s.imagePosition);
+          return side
+            ? cropToJpegDataUrl(img, PHOTO_W, PHOTO_H)
+            : cropToJpegDataUrl(img, BANNER_W, BANNER_H);
         })
       );
 
       slides.forEach((s, slideIdx) => {
         const slide = pres.addSlide();
         const photo = photos[slideIdx];
-        const textW = photo ? 5.0 : 8.4;
-        const bodyY = s.subtitle ? 2.2 : 1.9;
+        const { pos, side } = slidePhotoLayout(s.imagePosition);
+        const titleBottomY = s.subtitle ? 2.2 : 1.9;
+        const textW = photo && side ? 5.0 : 8.4;
+        const textX = photo && pos === "left" ? 0.8 + PHOTO_W + 0.4 : 0.8;
+        const bodyY = photo && pos === "top" ? titleBottomY + BANNER_H + 0.15 : titleBottomY;
+        const bodyH = photo && !side ? 4.95 - titleBottomY - BANNER_H - 0.15 : 2.8;
+        const photoBox = !photo
+          ? null
+          : side
+            ? {
+                x: pos === "left" ? 0.8 : 9.2 - PHOTO_W,
+                y: titleBottomY,
+                w: PHOTO_W,
+                h: PHOTO_H,
+              }
+            : {
+                x: 0.8,
+                y: pos === "top" ? titleBottomY : titleBottomY + bodyH + 0.1,
+                w: BANNER_W,
+                h: BANNER_H,
+              };
         slide.background = { color: styleConf.pptxBg };
 
         // Header Category Badge
@@ -576,29 +658,27 @@ function PresentationContent() {
         }));
 
         slide.addText(bulletData, {
-          x: 0.8,
+          x: textX,
           y: bodyY,
           w: textW,
-          h: 2.8,
+          h: bodyH,
           valign: "top",
+          fit: "shrink",
         });
 
-        // Topic photo on the right side
-        if (photo) {
+        // Slide photo where the user put it (right of the text by default)
+        if (photo && photoBox) {
           slide.addImage({
             data: photo,
-            x: 9.2 - PHOTO_W,
-            y: bodyY,
-            w: PHOTO_W,
-            h: PHOTO_H,
+            ...photoBox,
             rounding: false,
             altText: s.title,
           });
           if (s.image?.credit) {
             slide.addText(s.image.credit, {
-              x: 9.2 - PHOTO_W,
-              y: bodyY + PHOTO_H,
-              w: PHOTO_W,
+              x: photoBox.x,
+              y: photoBox.y + photoBox.h,
+              w: photoBox.w,
               h: 0.22,
               fontSize: 7,
               color: "94A3B8",
@@ -903,59 +983,84 @@ function PresentationContent() {
         const bulletFont = `normal ${bulletFontSize}px ${fontStack}`;
         const bulletLineHeight = bulletFontSize * 1.42;
 
-        // Photo on the right, beside the bullets (4:3, shrinks to fit).
+        // Slide photo where the user put it: 4:3 beside the bullets (left or
+        // right, shrinks to fit) or a wide banner above or below them.
         const photo = pdfPhotos[slideIdx];
+        const { pos: photoPos, side: photoSide } = slidePhotoLayout(s.imagePosition);
         const photoGap = 48;
         let photoW = 0;
-        if (photo) {
+        let bulletsBottom = maxBulletsAreaBottom;
+        const drawPhoto = (
+          img: HTMLImageElement,
+          boxX: number,
+          boxY: number,
+          boxW: number,
+          boxH: number
+        ) => {
+          const crop = coverCrop(img.naturalWidth, img.naturalHeight, boxW, boxH);
+          ctx.save();
+          drawRoundRect(boxX, boxY, boxW, boxH, 18);
+          ctx.clip();
+          ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, boxX, boxY, boxW, boxH);
+          if (s.image?.credit) {
+            const shade = ctx.createLinearGradient(0, boxY + boxH - 46, 0, boxY + boxH);
+            shade.addColorStop(0, "rgba(0, 0, 0, 0)");
+            shade.addColorStop(1, "rgba(0, 0, 0, 0.7)");
+            ctx.fillStyle = shade;
+            ctx.fillRect(boxX, boxY + boxH - 46, boxW, 46);
+            ctx.font = `normal 13px ${fontStack}`;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.textBaseline = "bottom";
+            const credit = wrapText(s.image.credit, boxW - 24, ctx.font)[0] ?? "";
+            ctx.fillText(credit, boxX + 12, boxY + boxH - 8);
+            ctx.textBaseline = "top";
+          }
+          ctx.restore();
+          drawRoundRect(boxX, boxY, boxW, boxH, 18);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+          ctx.stroke();
+        };
+        if (photo && photoSide) {
           const availH = maxBulletsAreaBottom - cursorY;
           const boxW = Math.min(560, (availH * 4) / 3);
           const boxH = (boxW * 3) / 4;
           if (boxW >= 260) {
             photoW = boxW;
-            const boxX = V_W - padX - boxW;
-            const boxY = cursorY;
-            const crop = coverCrop(photo.naturalWidth, photo.naturalHeight, boxW, boxH);
-            ctx.save();
-            drawRoundRect(boxX, boxY, boxW, boxH, 18);
-            ctx.clip();
-            ctx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, boxX, boxY, boxW, boxH);
-            if (s.image?.credit) {
-              const shade = ctx.createLinearGradient(0, boxY + boxH - 46, 0, boxY + boxH);
-              shade.addColorStop(0, "rgba(0, 0, 0, 0)");
-              shade.addColorStop(1, "rgba(0, 0, 0, 0.7)");
-              ctx.fillStyle = shade;
-              ctx.fillRect(boxX, boxY + boxH - 46, boxW, 46);
-              ctx.font = `normal 13px ${fontStack}`;
-              ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-              ctx.textBaseline = "bottom";
-              const credit = wrapText(s.image.credit, boxW - 24, ctx.font)[0] ?? "";
-              ctx.fillText(credit, boxX + 12, boxY + boxH - 8);
-              ctx.textBaseline = "top";
+            const boxX = photoPos === "left" ? padX : V_W - padX - boxW;
+            drawPhoto(photo, boxX, cursorY, boxW, boxH);
+          }
+        } else if (photo) {
+          const availH = maxBulletsAreaBottom - cursorY;
+          const boxH = Math.min(260, Math.round(availH * 0.45));
+          if (boxH >= 120) {
+            const boxW = V_W - padX * 2;
+            if (photoPos === "top") {
+              drawPhoto(photo, padX, cursorY, boxW, boxH);
+              cursorY += boxH + 28;
+            } else {
+              drawPhoto(photo, padX, maxBulletsAreaBottom - boxH, boxW, boxH);
+              bulletsBottom = maxBulletsAreaBottom - boxH - 24;
             }
-            ctx.restore();
-            drawRoundRect(boxX, boxY, boxW, boxH, 18);
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-            ctx.stroke();
           }
         }
+        const bulletX = photoW && photoPos === "left" ? padX + photoW + photoGap : padX;
         const bulletTextW = V_W - padX * 2 - 38 - (photoW ? photoW + photoGap : 0);
 
         for (const point of s.bulletPoints) {
-          if (cursorY + bulletLineHeight > maxBulletsAreaBottom) break;
+          if (cursorY + bulletLineHeight > bulletsBottom) break;
           const pointLines = wrapText(point, bulletTextW, bulletFont);
 
           ctx.beginPath();
-          ctx.arc(padX + 10, cursorY + bulletFontSize * 0.55, 6.5, 0, Math.PI * 2);
+          ctx.arc(bulletX + 10, cursorY + bulletFontSize * 0.55, 6.5, 0, Math.PI * 2);
           ctx.fillStyle = palette.accent;
           ctx.fill();
 
           ctx.font = bulletFont;
           ctx.fillStyle = "#E2E8F0";
           for (const pLine of pointLines) {
-            if (cursorY + bulletLineHeight > maxBulletsAreaBottom + 10) break;
-            ctx.fillText(pLine, padX + 34, cursorY);
+            if (cursorY + bulletLineHeight > bulletsBottom + 10) break;
+            ctx.fillText(pLine, bulletX + 34, cursorY);
             cursorY += bulletLineHeight;
           }
           cursorY += 12;
@@ -1242,9 +1347,13 @@ function PresentationContent() {
               <form onSubmit={handleGenerate} className="space-y-5">
                 {/* 2-RASMDAGI BARCHA BO'LIMLAR TANLOVI */}
                 <div>
-                  <label className="text-foreground-secondary mb-1.5 block text-xs font-semibold">
-                    Qaysi akademik bo&apos;lim uchun slaydlar tayyorlanmoqda?
-                  </label>
+                  <p className="text-foreground-secondary block text-xs font-semibold">
+                    Slaydlar qaysi ishning himoyasi uchun?
+                  </p>
+                  <p className="text-foreground-muted mt-0.5 mb-2 text-[11px] leading-snug">
+                    Masalan, kurs ishingizni himoya qilsangiz — &quot;Kurs ishi&quot;. Bu slaydlar
+                    soni va tuzilishini moslaydi.
+                  </p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {ACADEMIC_MODULE_OPTIONS.map((mod) => (
                       <button
@@ -1817,7 +1926,11 @@ function PresentationContent() {
                       </div>
 
                       {/* Slide Content */}
-                      <div className="relative z-10 my-auto flex items-center gap-3 py-3 sm:gap-5">
+                      <div
+                        className={`relative z-10 my-auto flex gap-3 py-3 sm:gap-5 ${
+                          slidePhotoLayout(s.imagePosition).side ? "items-center" : "flex-col"
+                        }`}
+                      >
                         <div className="min-w-0 flex-1">
                           <h2
                             className={`text-lg font-extrabold tracking-tight sm:text-2xl ${activeStyleConfig.textColor} mb-3 leading-tight`}
@@ -1847,7 +1960,13 @@ function PresentationContent() {
                         <SlidePhoto
                           image={s.image}
                           alt={s.title}
-                          className="aspect-[4/3] w-[32%] shrink-0"
+                          className={`shrink-0 ${
+                            slidePhotoLayout(s.imagePosition).first ? "order-first" : ""
+                          } ${
+                            slidePhotoLayout(s.imagePosition).side
+                              ? "aspect-[4/3] w-[32%]"
+                              : "h-24 w-full sm:h-32"
+                          }`}
                         />
                       </div>
 
@@ -1878,9 +1997,11 @@ function PresentationContent() {
                     <div
                       ref={slideRef}
                       className={`border-border/80 @container relative flex aspect-auto min-h-[290px] w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-2xl sm:p-8 md:p-10 ${
-                        currentSlide.image
-                          ? "xl:aspect-[16/9] xl:min-h-0"
-                          : "sm:aspect-[16/9] sm:min-h-0"
+                        !currentSlide.image
+                          ? "sm:aspect-[16/9] sm:min-h-0"
+                          : slidePhotoLayout(currentSlide.imagePosition).side
+                            ? "xl:aspect-[16/9] xl:min-h-0"
+                            : ""
                       } ${activeStyleConfig.canvasBg}`}
                     >
                       {/* Decorative backdrop shapes - GPU radial gradients */}
@@ -1912,7 +2033,13 @@ function PresentationContent() {
                       </div>
 
                       {/* Center Content: photo beside the text on wide slides, below it on narrow ones */}
-                      <div className="relative z-10 my-auto flex flex-col gap-4 py-2 @2xl:flex-row @2xl:items-center @2xl:gap-6">
+                      <div
+                        className={`relative z-10 my-auto flex flex-col gap-4 py-2 ${
+                          slidePhotoLayout(currentSlide.imagePosition).side
+                            ? "@2xl:flex-row @2xl:items-center @2xl:gap-6"
+                            : ""
+                        }`}
+                      >
                         <div className="min-w-0 flex-1">
                           <h2
                             className={`text-lg font-extrabold tracking-tight sm:text-2xl md:text-3xl ${activeStyleConfig.textColor} mb-4 leading-tight`}
@@ -1944,7 +2071,13 @@ function PresentationContent() {
                           key={currentSlide.image?.url ?? currentSlideIndex}
                           image={currentSlide.image}
                           alt={currentSlide.title}
-                          className="h-40 w-full shrink-0 sm:h-52 @2xl:aspect-[4/3] @2xl:h-auto @2xl:w-[36%]"
+                          className={`w-full shrink-0 ${
+                            slidePhotoLayout(currentSlide.imagePosition).first ? "order-first" : ""
+                          } ${
+                            slidePhotoLayout(currentSlide.imagePosition).side
+                              ? "h-40 sm:h-52 @2xl:aspect-[4/3] @2xl:h-auto @2xl:w-[36%]"
+                              : "h-36 sm:h-48 @2xl:h-56"
+                          }`}
                         />
                       </div>
 
@@ -1955,6 +2088,83 @@ function PresentationContent() {
                           Slayd {currentSlideIndex + 1} / {slides.length}
                         </span>
                       </div>
+                    </div>
+
+                    {/* Slide photo panel: own picture, position, site photo back, no photo */}
+                    <div className="border-border bg-surface-card flex flex-wrap items-center gap-2 rounded-2xl border p-3">
+                      <span className="text-foreground-secondary mr-1 text-xs font-bold">
+                        Slayd rasmi:
+                      </span>
+                      <input
+                        ref={slideImageInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        onChange={(e) => {
+                          const file = e.currentTarget.files?.[0];
+                          e.currentTarget.value = "";
+                          void handleSlideImageFile(file);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => slideImageInputRef.current?.click()}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-gradient-to-br from-indigo-500 to-indigo-800 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:from-indigo-400 hover:to-indigo-700"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        <span>O&apos;z rasmimni qo&apos;yish</span>
+                      </button>
+                      {currentSlide.image && (
+                        <div
+                          role="radiogroup"
+                          aria-label="Rasm joylashuvi"
+                          className="border-border bg-background flex flex-wrap rounded-xl border p-0.5"
+                        >
+                          {SLIDE_IMAGE_POSITIONS.map((option) => {
+                            const active =
+                              slidePhotoLayout(currentSlide.imagePosition).pos === option.id;
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={active}
+                                onClick={() => updateCurrentSlide({ imagePosition: option.id })}
+                                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                                  active
+                                    ? "bg-indigo-500/25 text-indigo-100 ring-1 ring-indigo-400/50"
+                                    : "text-foreground-muted hover:text-foreground"
+                                }`}
+                              >
+                                {option.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {currentSlide.autoImage &&
+                        currentSlide.image?.url !== currentSlide.autoImage.url && (
+                          <button
+                            type="button"
+                            onClick={() => updateCurrentSlide({ image: currentSlide.autoImage })}
+                            className="border-border bg-surface-elevated text-foreground-secondary hover:text-foreground flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            <span>Avtomatik rasm</span>
+                          </button>
+                        )}
+                      {currentSlide.image && (
+                        <button
+                          type="button"
+                          onClick={() => updateCurrentSlide({ image: undefined })}
+                          className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 transition-all hover:bg-red-500/20"
+                        >
+                          <ImageOff className="h-3.5 w-3.5" />
+                          <span>Rasmsiz</span>
+                        </button>
+                      )}
                     </div>
 
                     {/* Navigation Arrows */}
