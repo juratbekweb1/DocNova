@@ -845,8 +845,17 @@ export function MockTestRunner({ mockData, accentColor = "blue" }: MockTestRunne
                     DocNova Raqamli Sertifikat Tavsiyasi
                   </div>
                   <div className="text-foreground-secondary mt-0.5 text-xs">
-                    Ushbu test natijasi bo&apos;yicha sizning bilim darajangiz{" "}
-                    <strong>{result.bandScore}</strong> sifatida tasdiqlandi.
+                    {result.passed === false ? (
+                      <>
+                        Bu safar tanlangan daraja tasdiqlanmadi: <strong>{result.bandScore}</strong>
+                        . Xatolar tushuntirishini ko&apos;rib chiqib, qayta topshiring.
+                      </>
+                    ) : (
+                      <>
+                        Ushbu test natijasi bo&apos;yicha sizning bilim darajangiz{" "}
+                        <strong>{result.bandScore}</strong> sifatida tasdiqlandi.
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

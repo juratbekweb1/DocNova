@@ -1002,7 +1002,8 @@ export function ImageTopicParser({
     if (valid.length === 0) return "";
     return valid
       .map((t, idx) => {
-        const headingTitle = t.title.trim() || `${idx + 1}-mavzu`;
+        // Photographed lists often carry their own "1." – drop it so the heading is not "1. 1. ...".
+        const headingTitle = t.title.trim().replace(/^\d{1,3}\s*[.)]\s+/, "") || `${idx + 1}-mavzu`;
         const resolvedPages = t.pageCount || pagesPerTopic;
         const pageTag = resolvedPages ? ` (${resolvedPages} bet)` : "";
         const body = t.content.trim();

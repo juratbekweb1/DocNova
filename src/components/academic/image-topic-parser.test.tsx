@@ -913,7 +913,7 @@ describe("<ImageTopicParser />", () => {
         return Promise.resolve(
           new Response(
             JSON.stringify({
-              topics: [{ title: "Raqamli iqtisodiyot", content: "Qisqa mazmun" }],
+              topics: [{ title: "1. Raqamli iqtisodiyot", content: "Qisqa mazmun" }],
             }),
             { status: 200, headers: { "Content-Type": "application/json" } }
           )
@@ -975,6 +975,7 @@ describe("<ImageTopicParser />", () => {
         expect(writeTextMock).toHaveBeenCalledWith(
           expect.stringContaining("# 1. Raqamli iqtisodiyot")
         );
+        expect(writeTextMock).not.toHaveBeenCalledWith(expect.stringContaining("1. 1."));
       });
 
       // Word (.docx) export hits /api/academic/export-docx directly without login

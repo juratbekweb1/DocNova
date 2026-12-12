@@ -198,6 +198,45 @@ describe("Academic Mock Test System - Multi-Level Verification", () => {
       expect(result.summary.length).toBeGreaterThan(20);
     });
 
+    it("does not confirm the chosen level when the student fails it", () => {
+      const b2Level = ENGLISH_MOCK_DATA.levels.find((l) => l.id === "B2")!;
+      const answers: Record<string, string> = {};
+      b2Level.questions.forEach((q, i) => {
+        // Only the first answer is right.
+        answers[q.id] = i === 0 ? q.correctKey : q.correctKey === "A" ? "B" : "A";
+      });
+
+      const result = evaluateMockTestLocally({
+        language: "EN",
+        levelId: "B2",
+        answers,
+        questions: b2Level.questions,
+        writtenText: "I think technology is good for students because it helps them learn faster.",
+      });
+
+      expect(result.overallScore).toBeLessThan(50);
+      expect(result.passed).toBe(false);
+      expect(result.cefrLevel).toBe("B1");
+      expect(result.bandScore).toContain("O'tilmadi");
+      expect(result.strengths[0]).not.toContain("mustahkam bilim");
+    });
+
+    it("marks a strong result as passed", () => {
+      const b2Level = ENGLISH_MOCK_DATA.levels.find((l) => l.id === "B2")!;
+      const answers: Record<string, string> = {};
+      b2Level.questions.forEach((q) => {
+        answers[q.id] = q.correctKey;
+      });
+      const result = evaluateMockTestLocally({
+        language: "EN",
+        levelId: "B2",
+        answers,
+        questions: b2Level.questions,
+      });
+      expect(result.passed).toBe(true);
+      expect(result.cefrLevel).toBe("B2");
+    });
+
     it("should accurately score IELTS levels", () => {
       const ieltsLevel = ENGLISH_MOCK_DATA.levels.find((l) => l.id === "IELTS-5.5-6.5")!;
       const answers: Record<string, string> = {};
