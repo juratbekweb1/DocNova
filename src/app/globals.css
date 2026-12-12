@@ -634,6 +634,40 @@
   background-position: -40% 0;
 }
 
+/* Main action of a service card: a dark pill in the card's own hue (dark in both themes) */
+.nova-card-cta {
+  color: oklch(0.96 0.04 var(--card-h, 268));
+  background: linear-gradient(
+    135deg,
+    oklch(0.5 0.16 calc(var(--card-h, 268) + 10)),
+    oklch(0.33 0.12 var(--card-h, 268))
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.18),
+    inset 0 0 0 1px oklch(0.7 0.15 var(--card-h, 268) / 0.55),
+    0 10px 24px -10px oklch(0.55 0.18 var(--card-h, 268) / 0.8);
+  transition: box-shadow var(--duration-base) var(--ease-out-quart);
+}
+
+.nova-card:hover .nova-card-cta,
+.nova-card-cta:focus-visible {
+  /* No filter or transform on the pill: either would trap the stretched-link ::after inside it. */
+  background: linear-gradient(
+    135deg,
+    oklch(0.57 0.17 calc(var(--card-h, 268) + 10)),
+    oklch(0.39 0.14 var(--card-h, 268))
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    inset 0 0 0 1px oklch(0.78 0.15 var(--card-h, 268) / 0.75),
+    0 14px 30px -10px oklch(0.6 0.19 var(--card-h, 268) / 0.9);
+}
+
+.nova-card-cta:focus-visible {
+  outline: 2px solid oklch(0.8 0.14 var(--card-h, 268));
+  outline-offset: 3px;
+}
+
 /* Background aurora (behind everything, desktop only via markup) */
 @keyframes aurora-a {
   0%,

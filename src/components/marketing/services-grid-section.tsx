@@ -247,7 +247,7 @@ function ModuleCard({
     >
       <article
         className={cn(
-          "group relative flex h-full flex-col p-6 sm:p-7",
+          "group relative isolate flex h-full flex-col p-6 sm:p-7",
           module.featured && "md:p-9"
         )}
       >
@@ -312,19 +312,20 @@ function ModuleCard({
         </div>
 
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {/* Stretched link: its ::after covers the whole card (the <article> is the
+              positioned ancestor), so a click anywhere on the card opens this section.
+              The link itself must stay unpositioned for that to work. */}
           <Link
             href={module.href}
-            className="text-foreground group/link inline-flex items-center gap-1.5 text-sm font-medium"
+            className="nova-card-cta inline-flex items-center gap-2 rounded-full px-[18px] py-2.5 text-sm font-semibold after:absolute after:inset-0 after:z-[1] after:rounded-2xl after:content-['']"
           >
-            <span className="decoration-border group-hover/link:decoration-foreground underline decoration-1 underline-offset-[6px] transition-colors">
-              {module.cta}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:translate-x-0.5" />
+            <span>{module.cta}</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-0.5" />
           </Link>
           {module.imageHref && (
             <GalleryImageLink
               href={module.imageHref}
-              className="text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+              className="text-foreground-muted hover:text-foreground relative z-[2] inline-flex items-center gap-1.5 text-sm transition-colors"
             >
               <ImagePlus className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span>{imageLabel}</span>
