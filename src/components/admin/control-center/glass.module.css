@@ -1,0 +1,435 @@
+/*
+ * Glass control center, matching the landing page: night sky, thin orbits, frosted panels,
+ * gold accents and cream buttons. Motion is decorative and switches off for reduced motion.
+ */
+
+/* ---------- shell ---------- */
+.sky {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #e8e9f2;
+  background:
+    radial-gradient(900px 600px at 72% 0%, #1b2357 0%, transparent 60%),
+    radial-gradient(800px 600px at 100% 85%, #2a1a4e88, transparent 65%),
+    radial-gradient(700px 500px at 10% 100%, #141c46, transparent 70%), #070918;
+}
+.stars,
+.orbit {
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+.stars {
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff8, transparent),
+    radial-gradient(1px 1px at 33% 72%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 58% 26%, #f4d08a, transparent),
+    radial-gradient(1px 1px at 81% 61%, #fff7, transparent),
+    radial-gradient(1px 1px at 92% 12%, #fff5, transparent),
+    radial-gradient(1.5px 1.5px at 44% 90%, #f4d08a99, transparent),
+    radial-gradient(1px 1px at 70% 84%, #fff6, transparent),
+    radial-gradient(1px 1px at 24% 44%, #fff5, transparent);
+  animation: twinkle 6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.55;
+  }
+}
+.orbit {
+  border: 1px solid #6d7bd633;
+  border-radius: 50%;
+}
+.orbitA {
+  width: 1300px;
+  height: 520px;
+  left: 30%;
+  top: 62%;
+  transform: rotate(-14deg);
+}
+.orbitB {
+  width: 900px;
+  height: 900px;
+  right: -380px;
+  top: -260px;
+  border-color: #e9b85c1f;
+}
+.comet {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9fb4ff;
+  box-shadow: 0 0 12px 3px #9fb4ff88;
+  offset-path: ellipse(650px 260px at 650px 260px);
+  animation: orbit 22s linear infinite;
+}
+@keyframes orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.aside {
+  background: linear-gradient(180deg, rgba(14, 17, 40, 0.72), rgba(10, 12, 30, 0.72));
+  backdrop-filter: blur(22px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mark {
+  background: #f1ede4;
+  color: #12142a;
+  box-shadow: 0 8px 20px -8px #000;
+}
+.navActive {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.navActive::after {
+  content: "";
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e9b85c;
+  box-shadow: 0 0 10px #e9b85c;
+}
+
+/* ---------- type ---------- */
+.mono {
+  font-family: var(--font-geist-mono, ui-monospace), ui-monospace, Consolas, monospace;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  color: #e9b85c;
+  text-transform: uppercase;
+}
+.eyebrow i {
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, #e9b85c, transparent);
+}
+.title {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.gold {
+  color: #e9b85c;
+  position: relative;
+}
+.gold::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 4px;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e9b85c, #e9b85c33);
+}
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9be3bf;
+}
+.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px #4ade8022;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 7px #4ade8000;
+  }
+}
+
+/* ---------- range control ---------- */
+.seg {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+.segOn {
+  background: #f1ede4;
+  color: #12142a;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -6px #000;
+}
+
+/* ---------- glass surfaces ---------- */
+.glass {
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 55%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 30px 60px -30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.06) 48%,
+    transparent 60%
+  );
+  background-size: 260% 100%;
+  animation: sheen 9s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%,
+  60% {
+    background-position: 140% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+.rise {
+  animation: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(34px) rotateX(18deg);
+  }
+}
+.d1 {
+  animation-delay: 0.08s;
+}
+.d2 {
+  animation-delay: 0.16s;
+}
+.d3 {
+  animation-delay: 0.24s;
+}
+.d4 {
+  animation-delay: 0.32s;
+}
+
+/* hero figures, like the landing "50 000+" row */
+.figs {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.figValue {
+  color: #e9b85c;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #b3b8cf;
+}
+.chipWarn {
+  color: #f3c27a;
+}
+.chipGood {
+  color: #6ee7b7;
+}
+
+/* tinted glass cards, like the landing service grid */
+.card {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.card:hover {
+  transform: translateY(-6px) rotateX(4deg);
+}
+.tVio {
+  background: linear-gradient(160deg, rgba(124, 108, 255, 0.16), rgba(255, 255, 255, 0.02) 60%);
+  border-color: rgba(150, 140, 255, 0.28);
+}
+.tGold {
+  background: linear-gradient(160deg, rgba(233, 184, 92, 0.14), rgba(255, 255, 255, 0.02) 60%);
+  border-color: rgba(233, 184, 92, 0.28);
+}
+.tSage {
+  background: linear-gradient(160deg, rgba(52, 211, 153, 0.12), rgba(255, 255, 255, 0.02) 60%);
+  border-color: rgba(52, 211, 153, 0.24);
+}
+.tTeal {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.13), rgba(255, 255, 255, 0.02) 60%);
+  border-color: rgba(56, 189, 248, 0.26);
+}
+.orb {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 10px 24px -8px rgba(0, 0, 0, 0.8);
+}
+.tVio .orb {
+  background: radial-gradient(circle at 35% 30%, #a9a0ff, #5b4bd6);
+}
+.tGold .orb {
+  background: radial-gradient(circle at 35% 30%, #f4d08a, #a86d12);
+}
+.tSage .orb {
+  background: radial-gradient(circle at 35% 30%, #6ee7b7, #047857);
+}
+.tTeal .orb {
+  background: radial-gradient(circle at 35% 30%, #7dd3fc, #0369a1);
+}
+.cardNum {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: #5f6685;
+}
+.cardNum i {
+  width: 24px;
+  height: 1px;
+  background: #5f6685;
+}
+
+/* the main chart floats in front of two fainter glass layers */
+.stack {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.ghost {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 1px solid rgba(150, 160, 255, 0.18);
+  background: rgba(120, 130, 255, 0.04);
+  transform: translate(16px, -14px);
+}
+.ghost2 {
+  transform: translate(30px, -26px);
+  opacity: 0.5;
+}
+@media (min-width: 1024px) {
+  .floating {
+    transform: rotateY(-4deg) rotateX(3deg);
+    transform-origin: left center;
+    animation: float 8s ease-in-out infinite;
+  }
+}
+@keyframes float {
+  50% {
+    transform: rotateY(-2deg) rotateX(1deg) translateY(-6px);
+  }
+}
+.tabs {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.tabOn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.draw {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: draw 2.4s 0.3s ease forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ringGlow {
+  filter: drop-shadow(0 0 18px rgba(130, 120, 255, 0.25));
+}
+.legendRow {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.track {
+  background: rgba(255, 255, 255, 0.06);
+}
+.fill {
+  background: linear-gradient(90deg, #7c6cff, #9fb4ff);
+  box-shadow: 0 0 12px #7c6cff88;
+  transform-origin: left;
+  animation: fill 1.5s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.avatar {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+.tag {
+  letter-spacing: 0.14em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #b3b8cf;
+}
+.tagPro {
+  color: #f4d08a;
+  border-color: #e9b85c55;
+  background: #e9b85c12;
+}
+.tagPremium {
+  color: #d8c8ff;
+  border-color: #a78bfa55;
+  background: #a78bfa14;
+}
+.sheet {
+  border: 1px solid rgba(160, 170, 255, 0.45);
+  background: linear-gradient(160deg, rgba(124, 108, 255, 0.18), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 0 24px -6px #7c6cff;
+  transform: rotateY(-22deg) rotateX(10deg);
+  animation: sheet 6s ease-in-out infinite;
+}
+@keyframes sheet {
+  50% {
+    transform: rotateY(-10deg) rotateX(4deg) translateY(-6px);
+  }
+}
+.cream {
+  background: #f1ede4;
+  color: #12142a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars,
+  .comet,
+  .live::before,
+  .glass::before,
+  .rise,
+  .floating,
+  .draw,
+  .fill,
+  .sheet {
+    animation: none !important;
+  }
+  .draw {
+    stroke-dashoffset: 0;
+  }
+  .card,
+  .card:hover {
+    transition: none;
+    transform: none;
+  }
+}

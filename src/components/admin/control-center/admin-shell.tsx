@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  BarChart3,
   Bot,
   Coins,
   CreditCard,
+  FileText,
   History,
   LayoutDashboard,
   Tag,
@@ -12,7 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import styles from "./admin-3d.module.css";
+import styles from "./glass.module.css";
 
 type NavItem = { href: string; label: string; icon: typeof LayoutDashboard; group: string };
 
@@ -35,32 +35,48 @@ const NAV: NavItem[] = [
 
 const GROUPS = [...new Set(NAV.map((item) => item.group))];
 
-/** Dark control-center frame: sidebar on desktop, a scrollable tab row on small screens. */
+/**
+ * Control-center frame in the landing page's look (night sky, orbits, frosted glass): sidebar on
+ * desktop, a scrollable tab row on small screens.
+ */
 export function AdminShell({ active, children }: { active: string; children: ReactNode }) {
   return (
-    <div className={`${styles.shell} font-sans text-slate-200`}>
-      <div className={styles.grid} aria-hidden />
+    <div className={`${styles.sky} font-sans text-slate-200`}>
+      <div className={styles.stars} aria-hidden />
+      <div className={`${styles.orbit} ${styles.orbitA}`} aria-hidden>
+        <span className={styles.comet} />
+      </div>
+      <div className={`${styles.orbit} ${styles.orbitB}`} aria-hidden />
       <div className="mx-auto flex max-w-[1440px]">
         <aside
           className={`${styles.aside} sticky top-0 hidden h-screen w-64 shrink-0 flex-col px-4 py-6 lg:flex`}
         >
-          <Link href="/super-admin" className="mb-6 flex items-center gap-2.5 px-2">
+          <Link href="/super-admin" className="mb-6 flex items-center gap-3 px-2">
             <span
-              className={`${styles.gem} flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-300 to-blue-600 text-white`}
+              className={`${styles.mark} flex h-[38px] w-[38px] items-center justify-center rounded-[11px]`}
             >
-              <BarChart3 className="h-4 w-4" aria-hidden />
+              <FileText className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden />
             </span>
             <span>
-              <span className="block text-[15px] font-black text-slate-50">
-                Doc<span className="text-sky-400">Nova</span> Admin
+              <span className="block text-xl font-bold tracking-tight text-slate-50">
+                Doc
+                <span className="font-[family-name:var(--font-instrument-serif)] font-normal italic">
+                  Nova
+                </span>
               </span>
-              <span className="block text-[11px] text-slate-500">Control Center</span>
+              <span
+                className={`${styles.mono} block text-[10.5px] font-semibold tracking-[0.2em] text-[#e9b85c]`}
+              >
+                ADMIN
+              </span>
             </span>
           </Link>
           <nav aria-label="Admin bo'limlari" className="overflow-y-auto">
             {GROUPS.map((group) => (
               <div key={group} className="mb-2">
-                <p className="px-2.5 pt-3 pb-2 text-[11px] font-extrabold tracking-[0.16em] text-[#56628a] uppercase">
+                <p
+                  className={`${styles.mono} px-2.5 pt-3 pb-2 text-[10.5px] tracking-[0.22em] text-[#5f6685] uppercase`}
+                >
                   {group}
                 </p>
                 <div className="space-y-1">
@@ -77,7 +93,11 @@ export function AdminShell({ active, children }: { active: string; children: Rea
                             : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
                         }`}
                       >
-                        <Icon className={`h-4 w-4 ${selected ? "text-sky-300" : ""}`} aria-hidden />
+                        <Icon
+                          className={`h-4 w-4 ${selected ? "text-[#e9b85c]" : ""}`}
+                          strokeWidth={1.7}
+                          aria-hidden
+                        />
                         {label}
                       </Link>
                     );
@@ -97,7 +117,7 @@ export function AdminShell({ active, children }: { active: string; children: Rea
         <div className="min-w-0 flex-1">
           <nav
             aria-label="Admin bo'limlari"
-            className="flex gap-1 overflow-x-auto border-b border-white/5 px-4 py-3 lg:hidden"
+            className="flex gap-1 overflow-x-auto border-b border-white/10 bg-[#0a0c1ecc] px-4 py-3 backdrop-blur-xl lg:hidden"
           >
             {NAV.map(({ href, label }) => (
               <Link
@@ -105,7 +125,7 @@ export function AdminShell({ active, children }: { active: string; children: Rea
                 href={href}
                 aria-current={href === active ? "page" : undefined}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-xs ${
-                  href === active ? "bg-blue-500/20 text-cyan-200" : "text-slate-400"
+                  href === active ? "bg-[#f1ede4] font-semibold text-[#12142a]" : "text-slate-400"
                 }`}
               >
                 {label}
