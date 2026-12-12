@@ -466,6 +466,33 @@ async function generateGeminiContentInner(
 /**
  * Structured JSON generation helper that safely parses and sanitizes Gemini output
  */
+/** The JSON part of a model reply: a fenced code block, else the outermost braces. */
+export function extractJsonText(raw: string): string {
+  const codeBlockMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (codeBlockMatch && codeBlockMatch[1]) return codeBlockMatch[1].trim();
+  const firstBrace = raw.indexOf("{");
+  const lastBrace = raw.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    return raw.slice(firstBrace, lastBrace + 1).trim();
+  }
+  return raw.trim();
+}
+
+/**
+ * Whether a reply may be kept in the 10-minute duplicate cache. A JSON request whose reply does
+ * not parse is never kept: otherwise every retry within 10 minutes would get the same broken
+ * reply back and fail again.
+ */
+export function isCacheableResult(text: string, jsonMode: boolean | undefined): boolean {
+  if (!jsonMode) return true;
+  try {
+    JSON.parse(extractJsonText(text));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function generateGeminiJson<T>(
   prompt: string,
   options: GeminiGenerateOptions = {}
@@ -476,20 +503,7 @@ export async function generateGeminiJson<T>(
   });
 
   const raw = result.text;
-  let cleanJson = raw.trim();
-
-  // 1. Try markdown code block extraction
-  const codeBlockMatch = raw.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-  if (codeBlockMatch && codeBlockMatch[1]) {
-    cleanJson = codeBlockMatch[1].trim();
-  } else {
-    // 2. Try outermost curly braces extraction
-    const firstBrace = raw.indexOf("{");
-    const lastBrace = raw.lastIndexOf("}");
-    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-      cleanJson = raw.slice(firstBrace, lastBrace + 1).trim();
-    }
-  }
+  const cleanJson = extractJsonText(raw);
 
   try {
     const parsed = JSON.parse(cleanJson) as T;
@@ -548,7 +562,9 @@ export async function generateGeminiContent(
   try {
     const result = await generateGeminiContentInner(prompt, options);
     await recordTokens(ctx.userId, result.usage.totalTokenCount);
-    await setCached(key, JSON.stringify(result));
+    if (isCacheableResult(result.text, options.jsonMode)) {
+      await setCached(key, JSON.stringify(result));
+    }
     return result;
   } finally {
     await leaveRequestSlot(ctx);

@@ -1,4 +1,4 @@
-import { aiFairShareGate } from "@/lib/ai/fair-share";
+import { aiFairShareGate, AiFairShareError } from "@/lib/ai/fair-share";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
@@ -8,12 +8,27 @@ import {
   deductUserAiCredit,
   getUserSubscription,
 } from "@/lib/limits";
-import { generateGeminiJson } from "@/lib/gemini";
+import { generateGeminiJson, GeminiError } from "@/lib/gemini";
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
 import { cleanImageQuery, findSlideImages, type SlideImage } from "@/lib/academic/slide-images";
 
 // Gemini may take up to ~2 minutes for long decks with speaker notes.
 export const maxDuration = 180;
+
+/** Total time the AI may take across all attempts, leaving room for photos within maxDuration. */
+const AI_TIME_BUDGET_MS = 150_000;
+/** A new attempt is only started when at least this much of the budget is left. */
+const MIN_ATTEMPT_MS = 30_000;
+/** One temperature per attempt; each also makes a fresh request rather than a cached one. */
+const ATTEMPT_TEMPERATURES = [0.2, 0.35, 0.5];
+
+/** Failures a second attempt cannot fix: the user's AI budget, quota or a missing key. */
+function isFinalAiError(error: unknown): boolean {
+  if (error instanceof AiFairShareError) return true;
+  return (
+    error instanceof GeminiError && (error.code === "QUOTA_EXCEEDED" || error.code === "NO_API_KEY")
+  );
+}
 
 export interface SlideItem {
   slideNumber: number;
@@ -179,38 +194,45 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
     const status = "SUCCESS" as const;
     const errorCode: string | undefined = undefined;
 
-    try {
-      const res = await generateGeminiJson<{ slides: SlideItem[] }>(prompt, {
-        temperature: 0.2,
-        maxOutputTokens: 12288,
-        timeoutMs: 150_000,
-        systemInstruction:
-          "Siz oliy ta'lim va ilmiy konferensiyalar uchun professional slaydlar va ma'ruzachi nutqi (Speaker Notes) yozuvchi professsiz. Matn faqat berilgan mavzuga 100% qat'iy bog'langan bo'lsin. Faqat JSON formatida javob bering.",
-      });
+    // The model sometimes returns broken JSON or no slides; try again (up to 3 times, within the
+    // time budget) before telling the user the AI is busy.
+    for (let attempt = 0; attempt < ATTEMPT_TEMPERATURES.length && !generatedSlides; attempt++) {
+      const remainingMs = AI_TIME_BUDGET_MS - (Date.now() - startTime);
+      if (attempt > 0 && remainingMs < MIN_ATTEMPT_MS) break;
+      try {
+        const res = await generateGeminiJson<{ slides: SlideItem[] }>(prompt, {
+          temperature: ATTEMPT_TEMPERATURES[attempt],
+          maxOutputTokens: 12288,
+          timeoutMs: Math.min(AI_TIME_BUDGET_MS, Math.max(MIN_ATTEMPT_MS, remainingMs)),
+          systemInstruction:
+            "Siz oliy ta'lim va ilmiy konferensiyalar uchun professional slaydlar va ma'ruzachi nutqi (Speaker Notes) yozuvchi professsiz. Matn faqat berilgan mavzuga 100% qat'iy bog'langan bo'lsin. Faqat JSON formatida javob bering.",
+        });
 
-      if (res.data && Array.isArray(res.data.slides) && res.data.slides.length > 0) {
-        generatedSlides = res.data.slides.map((s, idx) => ({
-          slideNumber: idx + 1,
-          type: (typeof s.type === "string" ? s.type : "content") as SlideItem["type"],
-          title: typeof s.title === "string" ? s.title : `Slayd ${idx + 1}`,
-          subtitle: typeof s.subtitle === "string" ? s.subtitle : undefined,
-          badge: typeof s.badge === "string" ? s.badge : `0${idx + 1} / Modul`,
-          bulletPoints: Array.isArray(s.bulletPoints)
-            ? s.bulletPoints.map((b) => String(b))
-            : ["Asosiy tezis va ilmiy asoslar"],
-          speakerNotes:
-            typeof s.speakerNotes === "string" && s.speakerNotes.trim().length > 0
-              ? s.speakerNotes
-              : "Hurmatli komissiya a'zolari! Ushbu slaydda keltirilgan ilmiy xulosalar va tahliliy natijalar mavzuning dolzarbligini amaliy jihatdan tasdiqlaydi.",
-          highlightMetric: typeof s.highlightMetric === "string" ? s.highlightMetric : undefined,
-          imageQuery: cleanImageQuery(s.imageQuery) || undefined,
-        }));
-        modelUsed = res.modelUsed;
-        inputTokens = res.usage.promptTokenCount;
-        outputTokens = res.usage.candidatesTokenCount;
+        if (res.data && Array.isArray(res.data.slides) && res.data.slides.length > 0) {
+          generatedSlides = res.data.slides.map((s, idx) => ({
+            slideNumber: idx + 1,
+            type: (typeof s.type === "string" ? s.type : "content") as SlideItem["type"],
+            title: typeof s.title === "string" ? s.title : `Slayd ${idx + 1}`,
+            subtitle: typeof s.subtitle === "string" ? s.subtitle : undefined,
+            badge: typeof s.badge === "string" ? s.badge : `0${idx + 1} / Modul`,
+            bulletPoints: Array.isArray(s.bulletPoints)
+              ? s.bulletPoints.map((b) => String(b))
+              : ["Asosiy tezis va ilmiy asoslar"],
+            speakerNotes:
+              typeof s.speakerNotes === "string" && s.speakerNotes.trim().length > 0
+                ? s.speakerNotes
+                : "Hurmatli komissiya a'zolari! Ushbu slaydda keltirilgan ilmiy xulosalar va tahliliy natijalar mavzuning dolzarbligini amaliy jihatdan tasdiqlaydi.",
+            highlightMetric: typeof s.highlightMetric === "string" ? s.highlightMetric : undefined,
+            imageQuery: cleanImageQuery(s.imageQuery) || undefined,
+          }));
+          modelUsed = res.modelUsed;
+          inputTokens = res.usage.promptTokenCount;
+          outputTokens = res.usage.candidatesTokenCount;
+        }
+      } catch (geminiErr) {
+        console.warn(`[GEMINI_PRESENTATION_FAILED] attempt ${attempt + 1}`, geminiErr);
+        if (isFinalAiError(geminiErr)) break;
       }
-    } catch (geminiErr) {
-      console.warn("[GEMINI_PRESENTATION_FAILED]", geminiErr);
     }
 
     if (!generatedSlides || generatedSlides.length === 0) {

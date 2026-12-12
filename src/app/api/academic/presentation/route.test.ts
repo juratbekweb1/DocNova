@@ -35,6 +35,14 @@ vi.mock("@/lib/limits", () => ({
 
 vi.mock("@/lib/gemini", () => ({
   generateGeminiJson: mockGenerateGeminiJson,
+  GeminiError: class GeminiError extends Error {
+    constructor(
+      message: string,
+      public code: string
+    ) {
+      super(message);
+    }
+  },
 }));
 
 const { mockFindSlideImages } = vi.hoisted(() => ({ mockFindSlideImages: vi.fn() }));
@@ -54,6 +62,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { POST as presentationPost } from "./route";
+import { GeminiError } from "@/lib/gemini";
+import { AiFairShareError } from "@/lib/ai/fair-share";
 import { POST as exportDocxPost } from "../export-docx/route";
 
 describe("Academic presentation rounding & anonymous docx export", () => {
@@ -154,7 +164,7 @@ describe("Academic presentation rounding & anonymous docx export", () => {
   });
 
   it("returns a retryable error without charging when Gemini fails", async () => {
-    mockGenerateGeminiJson.mockRejectedValueOnce(new Error("Gemini busy"));
+    mockGenerateGeminiJson.mockRejectedValue(new Error("Gemini busy"));
 
     const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
       method: "POST",
@@ -168,6 +178,68 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     expect(res.status).toBe(503);
     expect(json.retryable).toBe(true);
     expect(mockDeductUserAiCredit).not.toHaveBeenCalled();
+  });
+
+  it("tries again with a fresh request when the AI returns broken JSON", async () => {
+    mockGenerateGeminiJson
+      .mockRejectedValueOnce(
+        new (GeminiError as unknown as new (m: string, c: string) => Error)(
+          "bad json",
+          "PARSE_ERROR"
+        )
+      )
+      .mockResolvedValueOnce({
+        data: { slides: [{ title: "Kirish", bulletPoints: ["Tezis"] }] },
+        modelUsed: "gemini-test",
+        usage: {
+          promptTokenCount: 10,
+          candidatesTokenCount: 10,
+          totalTokenCount: 20,
+          durationMs: 1,
+        },
+      });
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Raqamli iqtisodiyot", slidesCount: 1 }),
+    });
+
+    const res = await presentationPost(req);
+
+    expect(res.status).toBe(200);
+    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(2);
+    // A different temperature makes the retry a new request, not the cached broken reply.
+    const [first, second] = mockGenerateGeminiJson.mock.calls.map((c) => c[1].temperature);
+    expect(second).not.toBe(first);
+  });
+
+  it("gives up after three failed attempts without charging", async () => {
+    mockGenerateGeminiJson.mockRejectedValue(new Error("Gemini busy"));
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Raqamli iqtisodiyot", slidesCount: 1 }),
+    });
+
+    const res = await presentationPost(req);
+
+    expect(res.status).toBe(503);
+    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(3);
+    expect(mockDeductUserAiCredit).not.toHaveBeenCalled();
+  });
+
+  it("does not retry when the user's AI budget is used up", async () => {
+    mockGenerateGeminiJson.mockRejectedValue(new AiFairShareError("AI_BUDGET", "budget", 60));
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Raqamli iqtisodiyot", slidesCount: 1 }),
+    });
+
+    await presentationPost(req);
+
+    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(1);
   });
 
   it("allows unauthenticated POST /api/academic/export-docx so /academic/image-topics downloads work without login", async () => {
