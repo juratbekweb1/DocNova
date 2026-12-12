@@ -36,9 +36,9 @@ const ITEM_LABELS: Record<string, string> = {
 
 /** Fixed order and colors for the plan ring, whatever the counts. */
 const PLANS = [
-  { plan: "FREE", label: "Bepul", color: "#7c6cff" },
+  { plan: "FREE", label: "Bepul", color: "#4f8cff" },
   { plan: "PRO", label: "Pro", color: "#e9b85c" },
-  { plan: "PREMIUM", label: "Premium", color: "#c084fc" },
+  { plan: "PREMIUM", label: "Premium", color: "#7dd3fc" },
 ] as const;
 
 /** Period-over-period change as a short chip: the words carry the meaning, color only helps. */
@@ -269,7 +269,7 @@ export default async function SuperAdminDashboardPage({
       : `${formatDay(range.from)} — ${formatDay(range.to)}`;
 
   return (
-    <AdminShell active="/super-admin">
+    <AdminShell active="/super-admin" variant="glass">
       <div className="flex flex-col gap-7 [perspective:2000px]">
         <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
@@ -284,7 +284,7 @@ export default async function SuperAdminDashboardPage({
               <span className={`${styles.live} ml-3`}>Jonli</span>
             </p>
           </div>
-          <RangeFilter range={range} basePath="/super-admin" />
+          <RangeFilter range={range} basePath="/super-admin" variant="glass" />
         </header>
 
         {kpis.ok ? (
@@ -341,7 +341,7 @@ export default async function SuperAdminDashboardPage({
                     <GlassCard
                       index="02"
                       topic="AI"
-                      tint={styles.tVio}
+                      tint={styles.tBlue}
                       delay={styles.d1}
                       icon={<Sparkles className="h-[19px] w-[19px]" strokeWidth={1.8} />}
                       label="AI so'rovlari"
@@ -372,7 +372,7 @@ export default async function SuperAdminDashboardPage({
                     <GlassCard
                       index="04"
                       topic="Hujjatlar"
-                      tint={styles.tSage}
+                      tint={styles.tSky}
                       delay={styles.d3}
                       icon={<FileText className="h-[19px] w-[19px]" strokeWidth={1.8} />}
                       label="Yaratilgan hujjatlar"
@@ -382,7 +382,7 @@ export default async function SuperAdminDashboardPage({
                     <GlassCard
                       index="05"
                       topic="Faollik"
-                      tint={styles.tTeal}
+                      tint={styles.tAmber}
                       delay={styles.d4}
                       icon={<Activity className="h-[19px] w-[19px]" strokeWidth={1.8} />}
                       label="Faol foydalanuvchilar"

@@ -15,10 +15,13 @@ export interface ActivitySeries {
 }
 
 const W = 760;
-const H = 260;
-const PAD = { top: 18, right: 12, bottom: 30, left: 48 };
+const H = 270;
+const PAD = { top: 22, right: 16, bottom: 30, left: 48 };
 const PLOT_W = W - PAD.left - PAD.right;
 const PLOT_H = H - PAD.top - PAD.bottom;
+/** Depth of the 3D columns: how far the side and top faces reach right and up. */
+const DEPTH_X = 7;
+const DEPTH_Y = 5;
 
 function formatValue(value: number, format: ActivitySeries["format"]): string {
   if (format === "usd") return value === 0 ? "$0" : `$${value.toFixed(value < 1 ? 4 : 2)}`;
@@ -38,97 +41,47 @@ function niceMax(value: number): number {
 }
 
 /**
- * Smooth path through the points (monotone cubic), so the curve never overshoots below zero or
- * above a peak the data does not have.
- */
-function smoothPath(xy: Array<[number, number]>): string {
-  const n = xy.length;
-  if (n === 0) return "";
-  if (n === 1) return `M${xy[0][0]},${xy[0][1]}`;
-  const dx: number[] = [];
-  const slope: number[] = [];
-  for (let i = 0; i < n - 1; i++) {
-    dx.push(xy[i + 1][0] - xy[i][0]);
-    slope.push((xy[i + 1][1] - xy[i][1]) / dx[i]);
-  }
-  const tangent: number[] = [slope[0]];
-  for (let i = 1; i < n - 1; i++) {
-    tangent.push(slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2);
-  }
-  tangent.push(slope[n - 2]);
-  for (let i = 0; i < n - 1; i++) {
-    if (slope[i] === 0) {
-      tangent[i] = 0;
-      tangent[i + 1] = 0;
-      continue;
-    }
-    const a = tangent[i] / slope[i];
-    const b = tangent[i + 1] / slope[i];
-    const h = a * a + b * b;
-    if (h > 9) {
-      const t = 3 / Math.sqrt(h);
-      tangent[i] = t * a * slope[i];
-      tangent[i + 1] = t * b * slope[i];
-    }
-  }
-  let d = `M${xy[0][0].toFixed(1)},${xy[0][1].toFixed(1)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const c1x = xy[i][0] + dx[i] / 3;
-    const c1y = xy[i][1] + (tangent[i] * dx[i]) / 3;
-    const c2x = xy[i + 1][0] - dx[i] / 3;
-    const c2y = xy[i + 1][1] - (tangent[i + 1] * dx[i]) / 3;
-    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${xy[i + 1][0].toFixed(1)},${xy[i + 1][1].toFixed(1)}`;
-  }
-  return d;
-}
-
-/**
- * The dashboard's main chart: one glowing line per chosen series, switched with tabs, with a
- * hover / keyboard tooltip and a table view so the numbers are readable without the picture.
+ * The dashboard's main chart: one 3D glass column per day for the chosen series (tabs switch
+ * series). The highest day is gold, the rest blue. Hover or arrow keys show a day's value, and a
+ * table view keeps every number readable without the picture.
  */
 export function ActivityChart({ series }: { series: ActivitySeries[] }) {
   const [selected, setSelected] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const tableId = useId();
-  const gradientId = useId();
-  const glowId = useId();
+  const uid = useId().replace(/:/g, "");
 
   const current = series[selected] ?? series[0];
   const points = useMemo(() => current?.points ?? [], [current]);
   const n = points.length;
 
-  const { max, ticks, xy, peak } = useMemo(() => {
-    const top = niceMax(Math.max(0, ...points.map((p) => p.value)));
-    const step = n > 1 ? PLOT_W / (n - 1) : 0;
-    const coords = points.map(
-      (p, i) =>
-        [
-          PAD.left + (n > 1 ? i * step : PLOT_W / 2),
-          PAD.top + PLOT_H - (p.value / top) * PLOT_H,
-        ] as [number, number]
-    );
+  const { max, ticks, peak } = useMemo(() => {
     let best = -1;
     points.forEach((p, i) => {
       if (p.value > 0 && (best < 0 || p.value > points[best].value)) best = i;
     });
-    return { max: top, ticks: [0, top / 2, top], xy: coords, peak: best };
-  }, [points, n]);
+    const top = niceMax(Math.max(0, ...points.map((p) => p.value)));
+    return { max: top, ticks: [0, top / 2, top], peak: best };
+  }, [points]);
 
   if (!current) return null;
 
-  const line = smoothPath(xy);
-  const area =
-    n > 0 ? `${line} L${xy[n - 1][0]},${PAD.top + PLOT_H} L${xy[0][0]},${PAD.top + PLOT_H} Z` : "";
+  const slot = n > 0 ? PLOT_W / n : PLOT_W;
+  const barWidth = Math.max(3, Math.min(22, slot * 0.62 - DEPTH_X / 2));
   const labelEvery = Math.max(1, Math.ceil(n / 7));
+  const baseline = PAD.top + PLOT_H;
   const allZero = points.every((p) => p.value === 0);
+
+  const barX = (i: number) => PAD.left + i * slot + (slot - barWidth - DEPTH_X) / 2;
+  const barTop = (value: number) => baseline - Math.max(value > 0 ? 3 : 0, (value / max) * PLOT_H);
 
   const indexFromPointer = (event: PointerEvent<SVGSVGElement>) => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect || n === 0) return null;
     const x = ((event.clientX - rect.left) / rect.width) * W - PAD.left;
-    if (x < -10 || x > PLOT_W + 10) return null;
-    return n > 1 ? Math.min(n - 1, Math.max(0, Math.round(x / (PLOT_W / (n - 1))))) : 0;
+    if (x < 0 || x > PLOT_W) return null;
+    return Math.min(n - 1, Math.max(0, Math.floor(x / slot)));
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
@@ -144,7 +97,8 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
 
   const shown = active ?? (peak >= 0 ? peak : null);
   const shownPoint = shown !== null ? points[shown] : null;
-  const shownXY = shown !== null ? xy[shown] : null;
+  const shownCenter = shown !== null ? barX(shown) + (barWidth + DEPTH_X) / 2 : 0;
+  const shownTop = shownPoint ? barTop(shownPoint.value) - DEPTH_Y : 0;
 
   return (
     <div>
@@ -187,17 +141,25 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
           onKeyDown={onKeyDown}
         >
           <defs>
-            <linearGradient id={`${gradientId}-line`} x1="0" x2="1">
-              <stop offset="0" stopColor="#7c6cff" />
-              <stop offset="0.6" stopColor="#9fb4ff" />
-              <stop offset="1" stopColor="#e9b85c" />
+            {/* Blue glass: bright top edge fading to a deep, slightly see-through base. */}
+            <linearGradient id={`${uid}-blue`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#9cc0ff" stopOpacity="0.95" />
+              <stop offset="1" stopColor="#2457d6" stopOpacity="0.55" />
             </linearGradient>
-            <linearGradient id={`${gradientId}-area`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#7c6cff" stopOpacity="0.35" />
-              <stop offset="1" stopColor="#7c6cff" stopOpacity="0" />
+            <linearGradient id={`${uid}-blueSide`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#3b6fe0" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#13306f" stopOpacity="0.5" />
             </linearGradient>
-            <filter id={glowId} x="-10%" y="-30%" width="120%" height="160%">
-              <feGaussianBlur stdDeviation="5" result="blur" />
+            <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffe3a3" />
+              <stop offset="1" stopColor="#b7791f" stopOpacity="0.7" />
+            </linearGradient>
+            <linearGradient id={`${uid}-goldSide`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#c58a2a" />
+              <stop offset="1" stopColor="#6b4510" stopOpacity="0.6" />
+            </linearGradient>
+            <filter id={`${uid}-glow`} x="-50%" y="-20%" width="200%" height="140%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -206,7 +168,7 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
           </defs>
 
           {ticks.map((tick) => {
-            const y = PAD.top + PLOT_H - (tick / max) * PLOT_H;
+            const y = baseline - (tick / max) * PLOT_H;
             return (
               <g key={tick}>
                 <line
@@ -234,46 +196,58 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
             );
           })}
 
-          {n > 0 && <path d={area} fill={`url(#${gradientId}-area)`} />}
-          {n > 0 && (
-            <path
-              key={current.key}
-              d={line}
-              className={styles.draw}
-              stroke={`url(#${gradientId}-line)`}
-              strokeWidth={2.5}
-              fill="none"
-              filter={`url(#${glowId})`}
-            />
-          )}
+          {/* Glass floor the columns stand on. */}
+          <polygon
+            points={`${PAD.left},${baseline} ${W - PAD.right},${baseline} ${W - PAD.right + DEPTH_X},${baseline - DEPTH_Y} ${PAD.left + DEPTH_X},${baseline - DEPTH_Y}`}
+            fill="rgba(79,140,255,0.08)"
+            stroke="rgba(120,170,255,0.18)"
+          />
 
-          {shownXY && shownPoint && (
-            <g>
-              <line
-                x1={shownXY[0]}
-                x2={shownXY[0]}
-                y1={shownXY[1]}
-                y2={PAD.top + PLOT_H}
-                stroke="rgba(255,255,255,0.18)"
-                strokeDasharray="2 4"
-              />
-              <circle
-                cx={shownXY[0]}
-                cy={shownXY[1]}
-                r={11}
-                fill="none"
-                stroke="#9fb4ff"
-                strokeOpacity={0.5}
-              />
-              <circle cx={shownXY[0]} cy={shownXY[1]} r={5} fill="#fff" />
-            </g>
-          )}
+          <g key={current.key}>
+            {points.map((point, i) => {
+              if (point.value <= 0) return null;
+              const x = barX(i);
+              const y = barTop(point.value);
+              const isPeak = i === peak;
+              const dim = active !== null && active !== i;
+              const front = `url(#${uid}-${isPeak ? "gold" : "blue"})`;
+              const side = `url(#${uid}-${isPeak ? "goldSide" : "blueSide"})`;
+              return (
+                <g
+                  key={point.day}
+                  className={styles.bar}
+                  style={{ animationDelay: `${0.25 + i * 0.025}s`, opacity: dim ? 0.4 : 1 }}
+                  filter={isPeak ? `url(#${uid}-glow)` : undefined}
+                >
+                  <rect x={x} y={y} width={barWidth} height={baseline - y} fill={front} />
+                  <polygon
+                    points={`${x + barWidth},${y} ${x + barWidth + DEPTH_X},${y - DEPTH_Y} ${x + barWidth + DEPTH_X},${baseline - DEPTH_Y} ${x + barWidth},${baseline}`}
+                    fill={side}
+                  />
+                  <polygon
+                    points={`${x},${y} ${x + DEPTH_X},${y - DEPTH_Y} ${x + barWidth + DEPTH_X},${y - DEPTH_Y} ${x + barWidth},${y}`}
+                    fill={isPeak ? "#fff1c6" : "#cfe0ff"}
+                    opacity={0.9}
+                  />
+                  {/* Thin highlight down the front edge sells the glass. */}
+                  <rect
+                    x={x + 1.5}
+                    y={y + 2}
+                    width={1.2}
+                    height={Math.max(0, baseline - y - 4)}
+                    fill="#ffffff"
+                    opacity={0.35}
+                  />
+                </g>
+              );
+            })}
+          </g>
 
           {points.map((point, i) =>
             i % labelEvery === 0 || i === n - 1 ? (
               <text
                 key={`x-${point.day}`}
-                x={xy[i][0]}
+                x={barX(i) + (barWidth + DEPTH_X) / 2}
                 y={H - 8}
                 textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
                 fontSize={10.5}
@@ -286,14 +260,12 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
           )}
         </svg>
 
-        {shownXY && shownPoint && !allZero && (
+        {shownPoint && !allZero && (
           <div
-            className={`pointer-events-none absolute z-10 rounded-xl border border-white/15 bg-[#141838]/90 px-3.5 py-2 text-xs shadow-lg backdrop-blur ${
-              shownXY[0] > W * 0.7 ? "-translate-x-[calc(100%+14px)]" : "translate-x-[14px]"
-            }`}
+            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl border border-white/15 bg-[#121733]/90 px-3.5 py-2 text-center text-xs whitespace-nowrap shadow-lg backdrop-blur"
             style={{
-              left: `${(shownXY[0] / W) * 100}%`,
-              top: `${Math.max(0, (shownXY[1] / H) * 100 - 12)}%`,
+              left: `${Math.min(92, Math.max(8, (shownCenter / W) * 100))}%`,
+              top: `calc(${(shownTop / H) * 100}% - 8px)`,
             }}
             role="status"
           >
