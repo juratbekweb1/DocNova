@@ -45,6 +45,46 @@ import {
   inAppHint,
   isMobileDevice,
 } from "@/lib/pdf-export";
+import { coverCrop, cropToJpegDataUrl, loadSlideImage } from "@/lib/academic/slide-image-client";
+import type { SlideImage } from "@/lib/academic/slide-images";
+
+/**
+ * Topic photo shown on a slide. Hides itself if the photo fails to load, so
+ * the slide keeps working without it.
+ */
+function SlidePhoto({
+  image,
+  alt,
+  className = "",
+}: {
+  image?: SlideImage;
+  alt: string;
+  className?: string;
+}) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!image?.url || failedUrl === image.url) return null;
+  return (
+    <figure
+      className={`relative overflow-hidden rounded-xl border border-white/15 bg-black/30 shadow-lg ${className}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image.url}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(image.url)}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      {image.credit && (
+        <figcaption className="absolute right-0 bottom-0 left-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pt-3 pb-1 text-[8px] text-white/70">
+          {image.credit}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
 
 type PresentationStyle = "academic" | "modern" | "minimalist";
 
@@ -466,8 +506,21 @@ function PresentationContent() {
 
       const styleConf = activeStyleConfig;
 
-      slides.forEach((s) => {
+      // Photo box on the right (4:3). Photos that fail to load are skipped.
+      const PHOTO_W = 3.4;
+      const PHOTO_H = 2.55;
+      const photos = await Promise.all(
+        slides.map(async (s) => {
+          const img = await loadSlideImage(s.image?.url);
+          return img ? cropToJpegDataUrl(img, PHOTO_W, PHOTO_H) : null;
+        })
+      );
+
+      slides.forEach((s, slideIdx) => {
         const slide = pres.addSlide();
+        const photo = photos[slideIdx];
+        const textW = photo ? 5.0 : 8.4;
+        const bodyY = s.subtitle ? 2.2 : 1.9;
         slide.background = { color: styleConf.pptxBg };
 
         // Header Category Badge
@@ -500,7 +553,7 @@ function PresentationContent() {
           slide.addText(s.subtitle, {
             x: 0.8,
             y: 1.7,
-            w: 8.4,
+            w: textW,
             h: 0.4,
             fontSize: 13,
             color: "94A3B8",
@@ -524,11 +577,36 @@ function PresentationContent() {
 
         slide.addText(bulletData, {
           x: 0.8,
-          y: s.subtitle ? 2.2 : 1.9,
-          w: 8.4,
+          y: bodyY,
+          w: textW,
           h: 2.8,
           valign: "top",
         });
+
+        // Topic photo on the right side
+        if (photo) {
+          slide.addImage({
+            data: photo,
+            x: 9.2 - PHOTO_W,
+            y: bodyY,
+            w: PHOTO_W,
+            h: PHOTO_H,
+            rounding: false,
+            altText: s.title,
+          });
+          if (s.image?.credit) {
+            slide.addText(s.image.credit, {
+              x: 9.2 - PHOTO_W,
+              y: bodyY + PHOTO_H,
+              w: PHOTO_W,
+              h: 0.22,
+              fontSize: 7,
+              color: "94A3B8",
+              fontFace: "Calibri",
+              align: "right",
+            });
+          }
+        }
 
         // Highlight Metric Badge (Right Corner)
         if (s.highlightMetric) {
@@ -744,7 +822,10 @@ function PresentationContent() {
                 badgeText: "#D4D4D8",
               };
 
-      for (const s of slides) {
+      // Topic photos (same-origin via proxy, so the canvas stays exportable).
+      const pdfPhotos = await Promise.all(slides.map((s) => loadSlideImage(s.image?.url)));
+
+      for (const [slideIdx, s] of slides.entries()) {
         ctx.save();
         ctx.scale(scaleFactor, scaleFactor);
         const V_W = 1600;
@@ -822,9 +903,48 @@ function PresentationContent() {
         const bulletFont = `normal ${bulletFontSize}px ${fontStack}`;
         const bulletLineHeight = bulletFontSize * 1.42;
 
+        // Photo on the right, beside the bullets (4:3, shrinks to fit).
+        const photo = pdfPhotos[slideIdx];
+        const photoGap = 48;
+        let photoW = 0;
+        if (photo) {
+          const availH = maxBulletsAreaBottom - cursorY;
+          const boxW = Math.min(560, (availH * 4) / 3);
+          const boxH = (boxW * 3) / 4;
+          if (boxW >= 260) {
+            photoW = boxW;
+            const boxX = V_W - padX - boxW;
+            const boxY = cursorY;
+            const crop = coverCrop(photo.naturalWidth, photo.naturalHeight, boxW, boxH);
+            ctx.save();
+            drawRoundRect(boxX, boxY, boxW, boxH, 18);
+            ctx.clip();
+            ctx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, boxX, boxY, boxW, boxH);
+            if (s.image?.credit) {
+              const shade = ctx.createLinearGradient(0, boxY + boxH - 46, 0, boxY + boxH);
+              shade.addColorStop(0, "rgba(0, 0, 0, 0)");
+              shade.addColorStop(1, "rgba(0, 0, 0, 0.7)");
+              ctx.fillStyle = shade;
+              ctx.fillRect(boxX, boxY + boxH - 46, boxW, 46);
+              ctx.font = `normal 13px ${fontStack}`;
+              ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+              ctx.textBaseline = "bottom";
+              const credit = wrapText(s.image.credit, boxW - 24, ctx.font)[0] ?? "";
+              ctx.fillText(credit, boxX + 12, boxY + boxH - 8);
+              ctx.textBaseline = "top";
+            }
+            ctx.restore();
+            drawRoundRect(boxX, boxY, boxW, boxH, 18);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+            ctx.stroke();
+          }
+        }
+        const bulletTextW = V_W - padX * 2 - 38 - (photoW ? photoW + photoGap : 0);
+
         for (const point of s.bulletPoints) {
           if (cursorY + bulletLineHeight > maxBulletsAreaBottom) break;
-          const pointLines = wrapText(point, V_W - padX * 2 - 38, bulletFont);
+          const pointLines = wrapText(point, bulletTextW, bulletFont);
 
           ctx.beginPath();
           ctx.arc(padX + 10, cursorY + bulletFontSize * 0.55, 6.5, 0, Math.PI * 2);
@@ -1697,31 +1817,38 @@ function PresentationContent() {
                       </div>
 
                       {/* Slide Content */}
-                      <div className="relative z-10 my-auto py-3">
-                        <h2
-                          className={`text-lg font-extrabold tracking-tight sm:text-2xl ${activeStyleConfig.textColor} mb-3 leading-tight`}
-                        >
-                          {s.title}
-                        </h2>
+                      <div className="relative z-10 my-auto flex items-center gap-3 py-3 sm:gap-5">
+                        <div className="min-w-0 flex-1">
+                          <h2
+                            className={`text-lg font-extrabold tracking-tight sm:text-2xl ${activeStyleConfig.textColor} mb-3 leading-tight`}
+                          >
+                            {s.title}
+                          </h2>
 
-                        <div className="space-y-2">
-                          {s.bulletPoints.map((point, pIdx) => (
-                            <div key={pIdx} className="flex items-start gap-2.5">
-                              <span
-                                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                                  selectedStyle === "academic"
-                                    ? "bg-amber-400"
-                                    : selectedStyle === "modern"
-                                      ? "bg-cyan-400"
-                                      : "bg-emerald-400"
-                                }`}
-                              />
-                              <p className="text-xs leading-relaxed font-normal text-slate-200/95 sm:text-sm">
-                                {point}
-                              </p>
-                            </div>
-                          ))}
+                          <div className="space-y-2">
+                            {s.bulletPoints.map((point, pIdx) => (
+                              <div key={pIdx} className="flex items-start gap-2.5">
+                                <span
+                                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                                    selectedStyle === "academic"
+                                      ? "bg-amber-400"
+                                      : selectedStyle === "modern"
+                                        ? "bg-cyan-400"
+                                        : "bg-emerald-400"
+                                  }`}
+                                />
+                                <p className="text-xs leading-relaxed font-normal text-slate-200/95 sm:text-sm">
+                                  {point}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
                         </div>
+                        <SlidePhoto
+                          image={s.image}
+                          alt={s.title}
+                          className="aspect-[4/3] w-[32%] shrink-0"
+                        />
                       </div>
 
                       {/* Speaker Notes */}
@@ -1750,7 +1877,11 @@ function PresentationContent() {
                     {/* ACTIVE SLIDE CANVAS (16:9 Aspect Ratio on desktop, adaptive on mobile) */}
                     <div
                       ref={slideRef}
-                      className={`border-border/80 relative flex aspect-auto min-h-[290px] w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-2xl sm:aspect-[16/9] sm:min-h-0 sm:p-8 md:p-10 ${activeStyleConfig.canvasBg}`}
+                      className={`border-border/80 @container relative flex aspect-auto min-h-[290px] w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 shadow-2xl sm:p-8 md:p-10 ${
+                        currentSlide.image
+                          ? "xl:aspect-[16/9] xl:min-h-0"
+                          : "sm:aspect-[16/9] sm:min-h-0"
+                      } ${activeStyleConfig.canvasBg}`}
                     >
                       {/* Decorative backdrop shapes - GPU radial gradients */}
                       <div className="pointer-events-none absolute top-0 right-0 h-80 w-80 rounded-full bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06)_0%,transparent_70%)]" />
@@ -1780,33 +1911,41 @@ function PresentationContent() {
                         )}
                       </div>
 
-                      {/* Center Content */}
-                      <div className="relative z-10 my-auto py-2">
-                        <h2
-                          className={`text-lg font-extrabold tracking-tight sm:text-2xl md:text-3xl ${activeStyleConfig.textColor} mb-4 leading-tight`}
-                        >
-                          {currentSlide.title}
-                        </h2>
+                      {/* Center Content: photo beside the text on wide slides, below it on narrow ones */}
+                      <div className="relative z-10 my-auto flex flex-col gap-4 py-2 @2xl:flex-row @2xl:items-center @2xl:gap-6">
+                        <div className="min-w-0 flex-1">
+                          <h2
+                            className={`text-lg font-extrabold tracking-tight sm:text-2xl md:text-3xl ${activeStyleConfig.textColor} mb-4 leading-tight`}
+                          >
+                            {currentSlide.title}
+                          </h2>
 
-                        {/* Bullet Points */}
-                        <div className="space-y-2.5">
-                          {currentSlide.bulletPoints.map((point, pIdx) => (
-                            <div key={pIdx} className="flex items-start gap-2.5">
-                              <span
-                                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                                  selectedStyle === "academic"
-                                    ? "bg-amber-400"
-                                    : selectedStyle === "modern"
-                                      ? "bg-cyan-400"
-                                      : "bg-emerald-400"
-                                }`}
-                              />
-                              <p className="text-xs leading-relaxed font-normal text-slate-200/95 sm:text-sm md:text-base">
-                                {point}
-                              </p>
-                            </div>
-                          ))}
+                          {/* Bullet Points */}
+                          <div className="space-y-2.5">
+                            {currentSlide.bulletPoints.map((point, pIdx) => (
+                              <div key={pIdx} className="flex items-start gap-2.5">
+                                <span
+                                  className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                                    selectedStyle === "academic"
+                                      ? "bg-amber-400"
+                                      : selectedStyle === "modern"
+                                        ? "bg-cyan-400"
+                                        : "bg-emerald-400"
+                                  }`}
+                                />
+                                <p className="text-xs leading-relaxed font-normal text-slate-200/95 sm:text-sm md:text-base">
+                                  {point}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
                         </div>
+                        <SlidePhoto
+                          key={currentSlide.image?.url ?? currentSlideIndex}
+                          image={currentSlide.image}
+                          alt={currentSlide.title}
+                          className="h-40 w-full shrink-0 sm:h-52 @2xl:aspect-[4/3] @2xl:h-auto @2xl:w-[36%]"
+                        />
                       </div>
 
                       {/* Bottom Footer */}

@@ -37,6 +37,13 @@ vi.mock("@/lib/gemini", () => ({
   generateGeminiJson: mockGenerateGeminiJson,
 }));
 
+const { mockFindSlideImages } = vi.hoisted(() => ({ mockFindSlideImages: vi.fn() }));
+
+vi.mock("@/lib/academic/slide-images", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/academic/slide-images")>()),
+  findSlideImages: mockFindSlideImages,
+}));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     verificationToken: {
@@ -57,6 +64,66 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     mockCheckUserLimit.mockResolvedValue({ allowed: true });
     mockTrackAIUsage.mockResolvedValue(undefined);
     mockDeductUserAiCredit.mockResolvedValue(undefined);
+    mockFindSlideImages.mockImplementation(async (queries: string[]) => queries.map(() => null));
+  });
+
+  it("asks for an image query per slide and attaches the found photos", async () => {
+    mockGenerateGeminiJson.mockResolvedValueOnce({
+      data: {
+        slides: [
+          { title: "Kirish", bulletPoints: ["A"], imageQuery: "solar power plant!" },
+          { title: "Natija", bulletPoints: ["B"] },
+        ],
+      },
+      modelUsed: "gemini-test",
+      usage: { promptTokenCount: 10, candidatesTokenCount: 10, totalTokenCount: 20, durationMs: 1 },
+    });
+    const photo = {
+      url: "https://upload.wikimedia.org/a.jpg",
+      width: 1024,
+      height: 683,
+      credit: "Wikimedia Commons",
+      source: "wikimedia",
+    };
+    mockFindSlideImages.mockResolvedValueOnce([photo, null]);
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Yashil energetika", slidesCount: 2 }),
+    });
+    const res = await presentationPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mockGenerateGeminiJson.mock.calls[0][0]).toContain('"imageQuery"');
+    expect(mockFindSlideImages).toHaveBeenCalledWith(
+      ["solar power plant", ""],
+      expect.objectContaining({ fallbackQuery: "solar power plant" })
+    );
+    expect(json.slides[0].image).toEqual(photo);
+    expect(json.slides[1].image).toBeUndefined();
+  });
+
+  it("still returns the slides when the photo lookup throws", async () => {
+    mockGenerateGeminiJson.mockResolvedValueOnce({
+      data: { slides: [{ title: "Kirish", bulletPoints: ["A"] }] },
+      modelUsed: "gemini-test",
+      usage: { promptTokenCount: 10, candidatesTokenCount: 10, totalTokenCount: 20, durationMs: 1 },
+    });
+    mockFindSlideImages.mockRejectedValueOnce(new Error("network down"));
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Yashil energetika", slidesCount: 1 }),
+    });
+    const res = await presentationPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.slides).toHaveLength(1);
+    expect(json.slides[0].image).toBeUndefined();
   });
 
   it("rounds fractional slidesCount (e.g. 2.5 from '2-3' range) to an integer count", async () => {

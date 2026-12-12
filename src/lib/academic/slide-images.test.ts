@@ -1,0 +1,150 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanImageQuery,
+  findSlideImages,
+  isAllowedImageUrl,
+  titleMatchesQuery,
+} from "./slide-images";
+import { coverCrop } from "./slide-image-client";
+
+function wikimediaPage(
+  index: number,
+  name: string,
+  width = 1024,
+  height = 683,
+  mime = "image/jpeg"
+) {
+  return {
+    title: `File:${name}`,
+    index,
+    imageinfo: [
+      {
+        mime,
+        width,
+        height,
+        thumburl: `https://upload.wikimedia.org/thumb/${encodeURIComponent(name)}`,
+        thumbwidth: width,
+        thumbheight: height,
+        extmetadata: {
+          Artist: { value: "<a href='x'>Jane Doe</a>" },
+          LicenseShortName: { value: "CC BY 4.0" },
+        },
+      },
+    ],
+  };
+}
+
+function wikimediaResponse(pages: ReturnType<typeof wikimediaPage>[]) {
+  return new Response(
+    JSON.stringify({ query: { pages: Object.fromEntries(pages.map((p, i) => [String(i), p])) } }),
+    { status: 200, headers: { "Content-Type": "application/json" } }
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("isAllowedImageUrl", () => {
+  it("allows only https photo hosts", () => {
+    expect(isAllowedImageUrl("https://upload.wikimedia.org/a.jpg")).toBe(true);
+    expect(isAllowedImageUrl("https://images.pexels.com/photos/1.jpeg")).toBe(true);
+    expect(isAllowedImageUrl("http://upload.wikimedia.org/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://evil.example.com/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://upload.wikimedia.org.evil.com/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("https://user:pw@upload.wikimedia.org/a.jpg")).toBe(false);
+    expect(isAllowedImageUrl("not a url")).toBe(false);
+  });
+});
+
+describe("cleanImageQuery", () => {
+  it("strips symbols and keeps at most five words", () => {
+    expect(cleanImageQuery("  solar power plant!!  ")).toBe("solar power plant");
+    expect(cleanImageQuery("a b c d e f g")).toBe("a b c d e");
+    expect(cleanImageQuery(42)).toBe("");
+  });
+});
+
+describe("findSlideImages", () => {
+  it("gives each slide a different topic photo and skips logos and non-photos", async () => {
+    const fetchMock = vi.fn(async () =>
+      wikimediaResponse([
+        wikimediaPage(1, "Company logo.jpg"),
+        wikimediaPage(2, "Solar farm.jpg"),
+        wikimediaPage(3, "Solar farm at sunrise.jpg"),
+        wikimediaPage(5, "Book of styles solar farm (1910).jpg"),
+        wikimediaPage(6, "Solar eclipse.jpg"),
+        wikimediaPage(4, "Solar diagram.png", 1024, 683, "image/png"),
+      ])
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await findSlideImages(["solar farm", "solar farm"]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]?.url).toContain("Solar%20farm");
+    expect(result[1]?.url).toContain("Solar%20farm%20at%20sunrise");
+    expect(result[0]?.credit).toBe("Wikimedia Commons: Jane Doe, CC BY 4.0");
+    // Same query searched once.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns null for a slide when nothing is found or the network fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      })
+    );
+    await expect(findSlideImages(["bank office"], { fallbackQuery: "bank" })).resolves.toEqual([
+      null,
+    ]);
+  });
+
+  it("uses Pexels first when a key is set", async () => {
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      expect(String(url)).toContain("api.pexels.com");
+      return new Response(
+        JSON.stringify({
+          photos: [
+            { photographer: "Ali", src: { landscape: "https://images.pexels.com/photos/1.jpeg" } },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const [image] = await findSlideImages(["classroom"], { pexelsApiKey: "test-key" });
+    expect(image).toMatchObject({ source: "pexels", credit: "Pexels: Ali" });
+  });
+});
+
+describe("coverCrop", () => {
+  it("crops the sides of a wide photo", () => {
+    expect(coverCrop(2000, 1000, 4, 3)).toEqual({
+      sx: (2000 - 1000 * (4 / 3)) / 2,
+      sy: 0,
+      sw: 1000 * (4 / 3),
+      sh: 1000,
+    });
+  });
+  it("crops top and bottom of a tall photo", () => {
+    expect(coverCrop(900, 1600, 16, 9)).toEqual({
+      sx: 0,
+      sy: (1600 - 900 * (9 / 16)) / 2,
+      sw: 900,
+      sh: 900 * (9 / 16),
+    });
+  });
+});
+
+describe("titleMatchesQuery", () => {
+  it("needs two shared words when the query has two or more", () => {
+    expect(titleMatchesQuery("File:Bank_office_interior.jpg", "bank office interior")).toBe(true);
+    expect(titleMatchesQuery("File:Modern_desk_table.jpg", "modern office desk")).toBe(false);
+    expect(titleMatchesQuery("File:Server_room.jpg", "server")).toBe(true);
+    expect(titleMatchesQuery("File:Anything.jpg", "future concept")).toBe(false);
+  });
+});

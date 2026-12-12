@@ -10,6 +10,7 @@ import {
 } from "@/lib/limits";
 import { generateGeminiJson } from "@/lib/gemini";
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
+import { cleanImageQuery, findSlideImages, type SlideImage } from "@/lib/academic/slide-images";
 
 // Gemini may take up to ~2 minutes for long decks with speaker notes.
 export const maxDuration = 180;
@@ -32,6 +33,10 @@ export interface SlideItem {
   bulletPoints: string[];
   speakerNotes: string;
   highlightMetric?: string;
+  /** Short English search phrase for the slide photo (written by the AI). */
+  imageQuery?: string;
+  /** Topic-matching photo; missing when none was found. */
+  image?: SlideImage;
 }
 
 export interface PresentationResponse {
@@ -143,6 +148,7 @@ HAR BIR SLAYD UCHUN TALABLAR:
 6. "bulletPoints": Aniq 3 yoki 4 ta asosiy tezis (har bir tezis bitta qatorda, ixcham va tushunarli, aniq ilmiy atamalar bilan).
 7. "speakerNotes": Ma'ruzachi (talaba) ushbu slayd davomida komissiya oldida 1-1.5 daqiqa davomida so'zlaydigan to'liq, ravon nutq matni (Speaker Notes).
 8. "highlightMetric": Muhim statistik ko'rsatkich yoki ilmiy natija xulosasi (masalan: "+28% samaradorlik", "100% GOST moslik", "3 ta asosiy yechim").
+9. "imageQuery": Slayd uchun foto qidiruv so'zi — FAQAT INGLIZ TILIDA, 2-4 so'z, «${cleanTopic}» mavzusiga va shu slayd mazmuniga mos, suratga olish mumkin bo'lgan aniq narsa yoki joy (masalan: "solar power plant", "bank office customers", "students in classroom", "server room"). Mavhum so'zlar (strategy, analysis, concept, future, success) ishlatmang. Xulosa va savol-javob slaydlarida ham mavzuning asosiy obyektini yozing (masalan: "wind turbines sunset").
 
 JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
 {
@@ -159,7 +165,8 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
         "Ishlab chiqilgan tavsiyalar va yechimlar"
       ],
       "speakerNotes": "Hurmatli Davlat attestatsiya komissiyasi a'zolari! E'tiboringizga '${cleanTopic}' mavzusidagi ilmiy ishim taqdimotini havola etishga ijozat bergaysiz...",
-      "highlightMetric": "2026-yil"
+      "highlightMetric": "2026-yil",
+      "imageQuery": "university lecture hall"
     }
   ]
 }
@@ -196,6 +203,7 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
               ? s.speakerNotes
               : "Hurmatli komissiya a'zolari! Ushbu slaydda keltirilgan ilmiy xulosalar va tahliliy natijalar mavzuning dolzarbligini amaliy jihatdan tasdiqlaydi.",
           highlightMetric: typeof s.highlightMetric === "string" ? s.highlightMetric : undefined,
+          imageQuery: cleanImageQuery(s.imageQuery) || undefined,
         }));
         modelUsed = res.modelUsed;
         inputTokens = res.usage.promptTokenCount;
@@ -220,6 +228,24 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
         { error: AI_UNAVAILABLE_MESSAGE, retryable: true, creditRefunded: false },
         { status: 503 }
       );
+    }
+
+    // One topic-matching photo per slide. Never blocks the deck: on any
+    // failure the slides simply go out without photos.
+    try {
+      const images = await findSlideImages(
+        generatedSlides.map((s) => s.imageQuery ?? ""),
+        {
+          fallbackQuery: generatedSlides[0]?.imageQuery || cleanTopic,
+          pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
+        }
+      );
+      generatedSlides = generatedSlides.map((s, i) => {
+        const image = images[i];
+        return image ? { ...s, image } : s;
+      });
+    } catch (imageErr) {
+      console.warn("[PRESENTATION_IMAGES_FAILED]", imageErr);
     }
 
     // Deduct user credits & record usage
