@@ -158,6 +158,13 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
               <stop offset="0" stopColor="#c58a2a" />
               <stop offset="1" stopColor="#6b4510" stopOpacity="0.6" />
             </linearGradient>
+            <linearGradient id={`${uid}-fadeFill`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <mask id={`${uid}-fade`} maskUnits="userSpaceOnUse">
+              <rect x="0" y={baseline} width={W} height="18" fill={`url(#${uid}-fadeFill)`} />
+            </mask>
             <filter id={`${uid}-glow`} x="-50%" y="-20%" width="200%" height="140%">
               <feGaussianBlur stdDeviation="4" result="blur" />
               <feMerge>
@@ -202,6 +209,22 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
             fill="rgba(79,140,255,0.08)"
             stroke="rgba(120,170,255,0.18)"
           />
+
+          {/* Faint mirror image of the columns in the glass floor. */}
+          <g mask={`url(#${uid}-fade)`} opacity={0.6} aria-hidden>
+            {points.map((point, i) =>
+              point.value > 0 ? (
+                <rect
+                  key={`r-${point.day}`}
+                  x={barX(i)}
+                  y={baseline}
+                  width={barWidth}
+                  height={Math.min(18, (baseline - barTop(point.value)) * 0.3)}
+                  fill={`url(#${uid}-${i === peak ? "gold" : "blue"})`}
+                />
+              ) : null
+            )}
+          </g>
 
           <g key={current.key}>
             {points.map((point, i) => {
@@ -283,6 +306,27 @@ export function ActivityChart({ series }: { series: ActivitySeries[] }) {
           <p className="pointer-events-none absolute inset-x-0 top-[38%] text-center text-sm text-slate-400">
             Bu davrda {current.label.toLowerCase()} bo&apos;lmadi
           </p>
+        )}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-400">
+        <span className="flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-[3px] bg-[#4f8cff]" aria-hidden />
+          Oddiy kun
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="h-2.5 w-2.5 rounded-[3px] bg-[#e9b85c]" aria-hidden />
+          Eng faol kun
+        </span>
+        {n > 0 && (
+          <span className={`${styles.mono} ml-auto text-[11px] tracking-wider text-[#5f6685]`}>
+            O&apos;RTACHA:{" "}
+            {formatValue(
+              points.reduce((sum, p) => sum + p.value, 0) / n,
+              current.format
+            ).toUpperCase()}{" "}
+            / KUN
+          </span>
         )}
       </div>
 

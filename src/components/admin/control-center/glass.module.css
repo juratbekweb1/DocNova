@@ -432,3 +432,151 @@
     transform: none;
   }
 }
+
+/* ===== Variant D ===== */
+
+/* Hero slab: one wide glass panel holding the money figure and three counts, tilted back a touch. */
+.hero {
+  background: linear-gradient(
+    120deg,
+    rgba(79, 140, 255, 0.18),
+    rgba(255, 255, 255, 0.03) 45%,
+    rgba(233, 184, 92, 0.14)
+  );
+  border-color: rgba(160, 190, 255, 0.25);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f4d08a, transparent);
+}
+@media (min-width: 1024px) {
+  .hero {
+    transform: rotateX(5deg);
+    transform-origin: center bottom;
+  }
+}
+.bigGold {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff 20%, #f4d08a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.split {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Glass spheres on the cards: a lit highlight, a shaded underside and a soft drop shadow. */
+.sphere {
+  position: relative;
+  box-shadow:
+    inset -8px -10px 18px rgba(0, 0, 0, 0.45),
+    inset 6px 8px 14px rgba(255, 255, 255, 0.35),
+    0 18px 26px -10px rgba(0, 0, 0, 0.9);
+}
+.sphere::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  top: 15%;
+  width: 28%;
+  height: 17%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  filter: blur(2px);
+}
+.sphereBlue {
+  background: radial-gradient(circle at 35% 30%, #b7d0ff, #2457d6 70%);
+}
+.sphereGold {
+  background: radial-gradient(circle at 35% 30%, #ffe3a3, #a86d12 70%);
+}
+@media (min-width: 1024px) {
+  .tilt {
+    transform: rotateX(7deg);
+    transform-origin: center bottom;
+  }
+  .tilt:hover {
+    transform: translateY(-6px) rotateX(3deg);
+  }
+}
+.meter {
+  background: rgba(255, 255, 255, 0.07);
+}
+.meterBlue {
+  background: linear-gradient(90deg, #4f8cff, #7dd3fc);
+  box-shadow: 0 0 12px #4f8cff;
+}
+.meterGold {
+  background: linear-gradient(90deg, #c58a2a, #f4d08a);
+  box-shadow: 0 0 12px #e9b85c;
+}
+.up {
+  color: #6ee7b7;
+}
+.down {
+  color: #fda4af;
+}
+
+/* The chart stands on a stage leaning away from the viewer. */
+@media (min-width: 1024px) {
+  .stage {
+    perspective: 900px;
+  }
+  .stage > * {
+    transform: rotateX(16deg);
+    transform-origin: center 85%;
+  }
+}
+
+/* Inset glass tiles: gauges, ranked rows, people and payments. */
+.tile {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.gaugeGlow {
+  filter: drop-shadow(0 0 12px rgba(79, 140, 255, 0.35));
+}
+.planBar {
+  box-shadow: inset 0 2px 4px #0008;
+}
+.rankNum {
+  background: rgba(79, 140, 255, 0.15);
+  color: #9cc0ff;
+  border: 1px solid rgba(120, 170, 255, 0.3);
+}
+.rankFirst {
+  background: rgba(233, 184, 92, 0.16);
+  color: #f4d08a;
+  border-color: rgba(233, 184, 92, 0.4);
+}
+.avBlue,
+.avGold {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.avBlue {
+  background: linear-gradient(145deg, #4f8cff, #1d3f9e);
+}
+.avGold {
+  background: linear-gradient(145deg, #e9b85c, #8a5a12);
+}
+.sum {
+  background: linear-gradient(90deg, rgba(233, 184, 92, 0.12), rgba(79, 140, 255, 0.08));
+  border: 1px solid rgba(233, 184, 92, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .tilt,
+  .tilt:hover,
+  .stage > * {
+    transform: none;
+  }
+}
