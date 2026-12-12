@@ -44,10 +44,22 @@ export function isAllowedImageUrl(raw: string): boolean {
 
 const USER_AGENT = "DocNovaSlides/1.0 (https://www.docnova.uz)";
 
-// File names that are almost never a good slide photo (logos, maps, scans of
-// old books and documents, artworks).
+// File names that are almost never a good slide photo (logos, maps, schemes,
+// scans of old books and documents, artworks, memorials, old photos, space
+// hardware). Tested against the name with "_", "-" and "." turned into spaces,
+// so \b works between words. "graph" is matched as a whole word only: the
+// geograph.org.uk photos are some of the best on Commons.
 const BAD_TITLE =
-  /logo|\bmap\b|karta|flag|coat[_ ]of[_ ]arms|emblem|\bseal\b|diagram|chart|graph|icon|signature|scan|\bpage\b|poster|stamp|banknote|screenshot|museum|painting|exhibition|sculpture|book|illustrat|engraving|lithograph|manuscript|newspaper|magazine|catalog|advert|\befta\d|\((1[0-8]\d\d|19[0-6]\d)\)|\.svg|\.tif|\.gif|\.pdf|\.djvu/i;
+  /logo|\bmap\b|karta|flag|coat of arms|emblem|\bseal\b|\b(?:chart|graph|diagram|schema|schematic|infographic)s?\b|\bicons?\b|signature|\bsigns?\b|scan|\bpage\b|poster|stamp|screenshot|museum|painting|exhibition|sculpture|book|illustrat|engraving|lithograph|manuscript|newspaper|magazine|catalog|advert|memorial|plaque|tombstone|\bgraves?\b|cuneiform|spacecraft|satellite|astronaut|\bsvs ?\d|\blang [a-z]{2}\b|\befta\d|\b(?:1[0-8]\d\d|19[0-6]\d)s?\b|\bca ?\d{4}\b|\b(?:svg|tiff?|gif|pdf|djvu)$/i;
+
+// Very long file names are whole descriptions (often of museum objects), and
+// Commons serves them as "thumbnail.jpg".
+const MAX_TITLE_LENGTH = 110;
+
+export function isBadTitle(title: string): boolean {
+  const name = title.replace(/^File:/i, "");
+  return name.length > MAX_TITLE_LENGTH || BAD_TITLE.test(name.replace(/[_\-.]/g, " ").trim());
+}
 
 // Linking and abstract words: a file name that only shares one of these with
 // the query is not about the same thing.
@@ -152,7 +164,7 @@ export async function searchWikimedia(query: string, signal?: AbortSignal): Prom
     if (
       !info?.thumburl ||
       info.mime !== "image/jpeg" ||
-      BAD_TITLE.test(title) ||
+      isBadTitle(title) ||
       !titleMatchesQuery(title, query)
     ) {
       continue;

@@ -4,6 +4,7 @@ import {
   cleanImageQuery,
   findSlideImages,
   isAllowedImageUrl,
+  isBadTitle,
   titleMatchesQuery,
 } from "./slide-images";
 import { coverCrop } from "./slide-image-client";
@@ -146,5 +147,34 @@ describe("titleMatchesQuery", () => {
     expect(titleMatchesQuery("File:Modern_desk_table.jpg", "modern office desk")).toBe(false);
     expect(titleMatchesQuery("File:Server_room.jpg", "server")).toBe(true);
     expect(titleMatchesQuery("File:Anything.jpg", "future concept")).toBe(false);
+  });
+});
+
+describe("isBadTitle", () => {
+  it("rejects schemes, signs, memorials, space hardware, old photos and long descriptions", () => {
+    expect(isBadTitle("File:Electricity_grid_schema-_lang-de.jpg")).toBe(true);
+    expect(isBadTitle("File:ATM Machine RAS Syndrome sign.jpg")).toBe(true);
+    expect(isBadTitle("File:Memorial tablet Juhász Gyula.JPG")).toBe(true);
+    expect(
+      isBadTitle("File:BurstCube Gets Its Solar Panels (SVS14488 - BurstCube SolarPanels-08).jpg")
+    ).toBe(true);
+    expect(
+      isBadTitle("File:Customers inside Washington Mutual Savings Bank, ca 1923 (MOHAI 4311).jpg")
+    ).toBe(true);
+    expect(isBadTitle("File:Bank interior 1958.jpg")).toBe(true);
+    expect(
+      isBadTitle(`File:${"This clay tablet represents a classroom experiment ".repeat(3)}.jpg`)
+    ).toBe(true);
+    expect(isBadTitle("File:Solar diagram.svg")).toBe(true);
+  });
+
+  it("keeps ordinary photos, including geograph.org.uk ones and modern dates", () => {
+    expect(
+      isBadTitle("File:Grid electricity substation at Botley Wood - geograph.org.uk - 451063.jpg")
+    ).toBe(false);
+    expect(isBadTitle("File:Euro coins and banknotes.jpg")).toBe(false);
+    expect(isBadTitle("File:Cotton field (Tashkent region, Uzbekistan)-02.jpg")).toBe(false);
+    expect(isBadTitle("File:ATM-Croatia-2024.jpg")).toBe(false);
+    expect(isBadTitle("File:Students using a computer laptop.jpg")).toBe(false);
   });
 });
