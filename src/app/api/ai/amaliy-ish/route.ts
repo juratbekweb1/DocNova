@@ -131,13 +131,13 @@ export async function POST(req: NextRequest) {
         .trim()
         .slice(0, 40),
       problemCount,
-      studentName: String(body.studentName || "Karimov Sardorbek Anvar o'g'li")
+      studentName: String(body.studentName || "")
         .trim()
         .slice(0, 150),
-      studentGroup: String(body.studentGroup || "IQT-22-18")
+      studentGroup: String(body.studentGroup || "")
         .trim()
         .slice(0, 60),
-      teacherName: String(body.teacherName || "dots. Raximov B.SH.")
+      teacherName: String(body.teacherName || "")
         .trim()
         .slice(0, 150),
       city: String(body.city || "Toshkent")

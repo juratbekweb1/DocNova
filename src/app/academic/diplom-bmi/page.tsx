@@ -128,6 +128,30 @@ const SPECIALTIES: SpecialtyOption[] = [
   },
 ];
 
+/**
+ * Picks the specialty a typed subject belongs to ("marketing fanidan" → economics), so the title
+ * page does not keep the default IT faculty. Order matters: "axborot texnologiyalari" is IT,
+ * not engineering. -1 when nothing matches.
+ */
+function matchSpecialtyIndex(subject: string): number {
+  const s = subject.toLowerCase();
+  const rules: Array<[string, RegExp]> = [
+    ["it", /informatika|axborot|dastur|kompyuter|kiber|sun'iy intellekt|\bit\b/],
+    [
+      "economics",
+      /iqtisod|moliya|bank|marketing|menejment|buxgalter|biznes|soliq|savdo|turizm|statistika|logistika/,
+    ],
+    ["law", /huquq|yurid|davlat boshqaruv/],
+    ["pedagogy", /pedagog|ta'lim|psixolog|tarbiya|metodika|filolog|til\b|adabiyot/],
+    ["medicine", /tibbiy|medits|farmats|biolog|kimyo|hamshira|stomatolog/],
+    ["engineering", /muhandis|mexanik|qurilish|energet|sanoat|texnolog|arxitektur/],
+  ];
+  for (const [id, re] of rules) {
+    if (re.test(s)) return SPECIALTIES.findIndex((sp) => sp.id === id);
+  }
+  return -1;
+}
+
 const GENERATION_STEPS = [
   "Mavzuning dolzarbligi va «O'zbekiston — 2030» strategiyasi tahlil qilinmoqda...",
   "Titul varag'i va Mundarija (reja sahifalari bilan) tuzilmoqda...",
@@ -619,8 +643,12 @@ export default function DiplomBmiPage() {
                   });
                 }}
                 onNaturalPromptParsed={(parsed) => {
+                  const specIdx = parsed.subject ? matchSpecialtyIndex(parsed.subject) : -1;
+                  const spec = specIdx >= 0 ? SPECIALTIES[specIdx] : undefined;
+                  if (spec) setSelectedSpecialtyIdx(specIdx);
                   setFormData((prev) => ({
                     ...prev,
+                    ...(spec ? { specialty: spec.name, faculty: spec.faculty } : {}),
                     topic: parsed.topic || prev.topic,
                     pageCount: parsed.pageCount || prev.pageCount,
                     language: parsed.language || prev.language,

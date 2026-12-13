@@ -658,9 +658,10 @@ export default function AmaliyIshPage() {
     situation: "Ishlab chiqarish smenalari va xodimlar so'rovi",
     variant: "18-variant",
     problemCount: 4 as 2 | 3 | 4,
-    studentName: "Karimov Sardorbek Anvar o'g'li",
-    studentGroup: "IQT-22-18",
-    teacherName: "dots. Raximov B.SH.",
+    // Left empty on purpose: the sample student's name must not end up on a real student's work.
+    studentName: "",
+    studentGroup: "",
+    teacherName: "",
     city: "Toshkent",
     year: "2026",
     language: "uz" as "uz" | "ru" | "en",

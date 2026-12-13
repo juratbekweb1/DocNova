@@ -453,7 +453,9 @@ export function buildDefaultOutline(
       },
       {
         number: 2,
-        title: `II BOB. O'ZBEKISTONDA «${cleanTopicUpper}»NING AMALIY HOLATI VA TAHLILI`,
+        // The topic often already says "O'zbekistonda" or "rivojlantirish": keep the wording neutral so
+        // titles never read "O'ZBEKISTONDA «O'ZBEKISTONDA ...»" or "«...RIVOJLANTIRISH»NI RIVOJLANTIRISH".
+        title: `II BOB. «${cleanTopicUpper}»NING AMALIY HOLATI VA TAHLILI`,
         subsections: [
           "2.1. O'zbekistonda sohaning joriy holati va tahliliy ko'rsatkichlar",
           "2.2. Sohada mavjud tizimli muammolar, to'siqlar va disproporsiyalar tahlili",
@@ -462,7 +464,7 @@ export function buildDefaultOutline(
       },
       {
         number: 3,
-        title: `III BOB. «${cleanTopicUpper}»NI RIVOJLANTIRISHNING STRATEGIK ISTIQBOLLARI`,
+        title: `III BOB. «${cleanTopicUpper}» BO'YICHA STRATEGIK ISTIQBOLLAR VA TAKLIFLAR`,
         subsections: [
           "3.1. Sohani rivojlantirishning istiqbolli yo'nalishlari va mexanizmlari",
           "3.2. Innovatsion yechimlarni amaliyotga tatbiq etishning «Yo'l xaritasi»",

@@ -744,9 +744,10 @@ export function generateDeterministicAmaliyIsh(
         ? `VARIANT ${variantNumber}`
         : `${variantNumber}-VARIANT`;
   const problemCount = (input.problemCount || 4) as 2 | 3 | 4;
-  const studentName = input.studentName?.trim() || "Karimov Sardorbek Anvar o'g'li";
-  const studentGroup = input.studentGroup?.trim() || "IQT-22-18";
-  const teacherName = input.teacherName?.trim() || "dots. Raximov B.SH.";
+  // Blank lines, never a made-up person: a student who leaves these empty fills them in by hand.
+  const studentName = input.studentName?.trim() || "____________________ (F.I.Sh.)";
+  const studentGroup = input.studentGroup?.trim() || "__________";
+  const teacherName = input.teacherName?.trim() || "____________________ (F.I.Sh.)";
   const city = input.city?.trim() || "Toshkent";
   const year = input.year?.trim() || String(new Date().getFullYear());
 
