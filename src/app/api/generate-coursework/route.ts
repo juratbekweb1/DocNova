@@ -477,6 +477,95 @@ export function buildDefaultOutline(
   };
 }
 
+const ROMAN = ["I", "II", "III"];
+
+/** "1.2. Foo" / "1.2 Foo" / "- Foo" → "Foo". */
+function stripOutlineNumber(text: string): string {
+  return text
+    .replace(/^[\s\-–•*]*/, "")
+    .replace(/^\d+(\.\d+)*\.?\s+/, "")
+    .trim();
+}
+
+/** "I BOB. Foo" / "ГЛАВА 1. Foo" / "1-bob: Foo" → "Foo". */
+function stripChapterLabel(text: string): string {
+  return text
+    .replace(/^\s*(?:[IVX]+|\d+)[\s.-]*(?:BOB|БОБ|ГЛАВА)[.:\s]*/i, "")
+    .replace(/^\s*(?:BOB|БОБ|ГЛАВА)\s*(?:[IVX]+|\d+)[.:\s]*/i, "")
+    .trim();
+}
+
+/**
+ * Asks the AI for chapter and section titles that belong to this topic, so two works on
+ * different topics never share the same "1.1. Mavzuning nazariy-konseptual asoslari" plan.
+ * Falls back to the default outline when the AI is unavailable or returns something unusable;
+ * the outline is cheap, so a failure here must never stop the work itself.
+ */
+export async function generateTopicOutline(
+  topic: string,
+  subject: string,
+  faculty: string | undefined,
+  language: "uz" | "uz-cyrl" | "ru" = "uz",
+  template?: string
+): Promise<CourseworkOutline> {
+  const base = buildDefaultOutline(topic, subject, faculty, language);
+  const langName =
+    language === "ru"
+      ? "rus tilida (на русском языке)"
+      : language === "uz-cyrl"
+        ? "o'zbek tilida, kirill yozuvida"
+        : "o'zbek tilida, lotin yozuvida";
+  const prompt = `Siz O'zbekiston oliy ta'lim standartlari bo'yicha ilmiy ishlar rejasini tuzuvchi professorsiz.
+Fan: "${subject}"
+Mavzu: "${topic}"
+${template ? `\nFoydalanuvchi namunasi (reja shunga mos bo'lsin):\n"""\n${template.slice(0, 3000)}\n"""\n` : ""}
+3 ta bob, har birida aynan 3 ta band bo'lgan reja tuzing. Barcha sarlavhalarni ${langName} yozing.
+
+QOIDALAR:
+- Har bir sarlavha AYNAN shu mavzuga xos bo'lsin: mavzudagi asosiy tushunchalar, jarayonlar, ko'rsatkichlar nomi bilan atalsin.
+- "Mavzuning nazariy asoslari", "Sohaning joriy holati", "Istiqbolli yo'nalishlar" kabi har qanday mavzuga yarashadigan umumiy sarlavhalar TAQIQLANADI.
+- 1-bob: nazariy asoslar va xorijiy tajriba; 2-bob: O'zbekistondagi amaliy holat va tahlil; 3-bob: takomillashtirish yo'llari va takliflar.
+- Bob sarlavhasini mavzu nomini so'zma-so'z takrorlab yasamang.
+- Raqam va "BOB" so'zini yozmang, ular avtomatik qo'yiladi.
+
+Faqat JSON qaytaring:
+{"chapters":[{"title":"...","subsections":["...","...","..."]},{"title":"...","subsections":["...","...","..."]},{"title":"...","subsections":["...","...","..."]}]}`;
+
+  try {
+    const res = await generateGeminiJson<{
+      chapters?: Array<{ title?: unknown; subsections?: unknown }>;
+    }>(prompt, { temperature: 0.4, maxOutputTokens: 2048, timeoutMs: 25_000 });
+    const raw = Array.isArray(res.data?.chapters) ? res.data.chapters.slice(0, 3) : [];
+    if (raw.length < 3) return base;
+
+    const chapters: CourseworkOutlineChapter[] = [];
+    for (let i = 0; i < 3; i++) {
+      const title = stripChapterLabel(String(raw[i].title ?? ""));
+      const subs = Array.isArray(raw[i].subsections)
+        ? (raw[i].subsections as unknown[])
+            .map((x) => stripOutlineNumber(String(x ?? "")))
+            .filter(Boolean)
+        : [];
+      if (title.length < 4 || subs.length < 3) return base;
+      const label =
+        language === "ru"
+          ? `ГЛАВА ${ROMAN[i]}. `
+          : language === "uz-cyrl"
+            ? `${ROMAN[i]} БОБ. `
+            : `${ROMAN[i]} BOB. `;
+      chapters.push({
+        number: i + 1,
+        title: `${label}${title.toUpperCase()}`,
+        subsections: subs.slice(0, 3).map((sub, j) => `${i + 1}.${j + 1}. ${sub}`),
+      });
+    }
+    return { ...base, chapters };
+  } catch (err) {
+    console.warn("[TOPIC_OUTLINE_FALLBACK]", err);
+    return base;
+  }
+}
+
 /**
  * Builds a markdown table from structured data with an explicit source line.
  */
@@ -1507,7 +1596,10 @@ Oliy ta'lim muassasalari va soha tashkilotlari uchun quyidagi amaliy tavsiyalar 
   return applyAiSectionsToPages(pages, aiChapters);
 }
 
-const MIN_AI_SECTION_WORDS = 80;
+// The writer already rejects sections well under their budget; this only guards against
+// near-empty replies. Short referat sections are ~45-70 words, so a higher bar would put the
+// template text back in place of good AI text.
+const MIN_AI_SECTION_WORDS = 25;
 
 /** 10–40 pages is what one request can write in time (see lib/academic/section-writer). */
 function clampCourseworkPages(raw: unknown): number {
@@ -1903,64 +1995,13 @@ Javobni toza Markdown formatida (# 1. [Mavzu], # 2. [Mavzu]...) tarzida yozing.`
     // ACTION: OUTLINE ONLY (Step 2 Preview & Editing)
     // ----------------------------------------------------
     if (action === "outline") {
-      const baseOutline = buildDefaultOutline(cleanTopic, cleanSubject, cleanFaculty, lang);
-
-      try {
-        const outlinePrompt = `
-Siz O'zbekiston Respublikasi Oliy ta'lim, fan va innovatsiyalar vazirligi (MOVSO RUz) standartlari bo'yicha ilmiy kurs ishlari rejasini tuzuvchi professorsiz.
-Quyidagi parametrlar bo'yicha 3 ta bobdan va har bir bob kamida 3 ta mustaqil banddan iborat akademik reja tuzing:
-Fan: "${cleanSubject}"
-Mavzu: "${cleanTopic}"
-Til: "${lang}"
-${sanitizedTemplate ? `\nFoydalanuvchi taqdim etgan namuna/matn (reja shunga asoslansin):\n"""\n${sanitizedTemplate}\n"""\n` : ""}
-
-QAT'IY CHEKLOV VA TALABLAR:
-1. Rejadagi barcha bob va fasllar FAQAT VA FAQAT «${cleanTopic}» mavzusiga bevosita tegishli bo'lsin.
-2. Hech qanday begona yoki umumiy shablon bob sarlavhalari kiritilmasin.
-3. I BOB: «${cleanTopic}»ning nazariy-metodologik asoslari va xalqaro tajriba tahlili.
-4. II BOB: O'zbekistonda «${cleanTopic}»ning amaliy holati, empirik tahlillar va mavjud muammolar.
-5. III BOB: «${cleanTopic}»ni rivojlantirishning «Yo'l xaritasi», istiqbolli mexanizmlar va amaliy tavsiyalar.
-
-Faqat quyidagi JSON formatida qaytaring:
-{
-  "chapters": [
-    {
-      "number": 1,
-      "title": "I BOB. ...",
-      "subsections": ["1.1. ...", "1.2. ...", "1.3. ..."]
-    },
-    {
-      "number": 2,
-      "title": "II BOB. ...",
-      "subsections": ["2.1. ...", "2.2. ...", "2.3. ..."]
-    },
-    {
-      "number": 3,
-      "title": "III BOB. ...",
-      "subsections": ["3.1. ...", "3.2. ...", "3.3. ..."]
-    }
-  ]
-}
-`;
-        const aiRes = await generateGeminiJson<{ chapters: CourseworkOutlineChapter[] }>(
-          outlinePrompt,
-          {
-            temperature: 0.2,
-            maxOutputTokens: 2048,
-            timeoutMs: 30_000,
-          }
-        );
-
-        if (aiRes.data && Array.isArray(aiRes.data.chapters) && aiRes.data.chapters.length >= 3) {
-          baseOutline.chapters = aiRes.data.chapters.slice(0, 3).map((ch, idx) => ({
-            number: idx + 1,
-            title: ch.title || `BOB ${idx + 1}`,
-            subsections: Array.isArray(ch.subsections) ? ch.subsections.slice(0, 3) : [],
-          }));
-        }
-      } catch (err) {
-        console.warn("[GEMINI_OUTLINE_FALLBACK]", err);
-      }
+      const baseOutline = await generateTopicOutline(
+        cleanTopic,
+        cleanSubject,
+        cleanFaculty,
+        lang,
+        sanitizedTemplate
+      );
 
       return NextResponse.json({
         success: true,
@@ -1982,7 +2023,7 @@ Faqat quyidagi JSON formatida qaytaring:
 
     const chosenOutline = isClientOutlineValid
       ? clientOutline
-      : buildDefaultOutline(cleanTopic, cleanSubject, cleanFaculty, lang);
+      : await generateTopicOutline(cleanTopic, cleanSubject, cleanFaculty, lang, sanitizedTemplate);
 
     const data: CourseworkData = {
       subject: cleanSubject,

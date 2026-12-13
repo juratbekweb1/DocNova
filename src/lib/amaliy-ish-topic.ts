@@ -6,6 +6,7 @@ import {
   type AmaliyIshTopicProblem,
   renderAmaliyIshToMarkdown,
 } from "@/lib/amaliy-ish-generator";
+import { fixArithmeticLine, propagateFixes, type ArithmeticFix } from "@/lib/amaliy-ish-arithmetic";
 
 /**
  * True only for real dispersion-analysis (ANOVA) topics. Those get the calculated
@@ -111,6 +112,43 @@ function countAnovaMentions(text: string): number {
   ).length;
 }
 
+/**
+ * Re-computes every numeric chain in a problem's solution and fixes a wrong result there and
+ * wherever the problem repeated it. Returns the fixes so the conclusions can be fixed too.
+ */
+export function fixProblemArithmetic(problem: AmaliyIshTopicProblem): ArithmeticFix[] {
+  const fixes: ArithmeticFix[] = [];
+  const checkLines = (lines?: string[]) =>
+    lines?.map((line) => {
+      const res = fixArithmeticLine(propagateFixes(line, fixes));
+      fixes.push(...res.fixes);
+      return res.line;
+    });
+  const carry = (text?: string) => (text && fixes.length ? propagateFixes(text, fixes) : text);
+  const carryTable = (table?: AmaliyIshTable) =>
+    table && fixes.length
+      ? {
+          ...table,
+          rows: table.rows.map((row) =>
+            row.map((cell) => (typeof cell === "string" ? propagateFixes(cell, fixes) : cell))
+          ),
+        }
+      : table;
+
+  for (const step of problem.steps) {
+    if (step.text) step.text = carry(step.text);
+    if (step.formulas) step.formulas = checkLines(step.formulas);
+    if (step.items) step.items = checkLines(step.items);
+    if (step.table) step.table = carryTable(step.table);
+  }
+  if (fixes.length) {
+    problem.answer = carry(problem.answer);
+    problem.interpretation = carry(problem.interpretation) ?? problem.interpretation;
+    problem.recommendations = problem.recommendations.map((r) => carry(r) ?? r);
+  }
+  return fixes;
+}
+
 export function buildAmaliyIshTopicPrompt(input: AmaliyIshFormInput): string {
   const language = input.language || "uz";
   const langName =
@@ -140,7 +178,7 @@ ${input.customProblemText ? `- Talaba kiritgan / rasmdan yuklangan masala va tal
 
 QAT'IY TALABLAR:
 1. Butun ish FAQAT "${input.topic}" mavzusi va "${input.subject}" fani haqida bo'lsin (dispersion tahlil yoki begona fan atamalarini aralashtirmang!). Mavzu ANOVA haqida bo'lmasa, ANOVA, dispersion tahlil, Fisher F-mezoni va LSD haqida umuman yozmang.
-2. Har bir masala mavzuga xos, aniq sonli ma'lumotlarga ega real topshiriq bo'lsin (variant raqamiga mos sonlar). Yechim 3-6 bosqichdan iborat bo'lsin: har bosqichda formula, sonlarni qo'yib hisoblash va oraliq natija. Hisob-kitoblar matematik jihatdan TO'G'RI bo'lsin, oraliq va yakuniy natijalar bir-biriga mos kelsin.
+2. Har bir masala mavzuga xos, aniq sonli ma'lumotlarga ega real topshiriq bo'lsin (variant raqamiga mos sonlar). Yechim 3-6 bosqichdan iborat bo'lsin: har bosqichda formula, sonlarni qo'yib hisoblash va oraliq natija. Hisob-kitoblar matematik jihatdan TO'G'RI bo'lsin, oraliq va yakuniy natijalar bir-biriga mos kelsin. Har bir formulani "belgi = umumiy formula = sonlar qo'yilgan ifoda = natija" ko'rinishida yozing (masalan: r = Σxy / √(Σx² × Σy²) = 1234 / √(1300 × 1180) = 0,996): sonli ifodani yozishdan oldin uni ichingizda qayta tekshiring.
 3. Kerakli joyda jadval bering (dastlabki ma'lumotlar, hisoblash jadvali, natijalar jadvali). Jadval qatorlaridagi katakchalar soni sarlavhalar soniga teng bo'lsin.
 4. Nazariy qism: mavzuning mohiyati, asosiy tushunchalari, formulalari va tahlil algoritmi (4-5 ta to'liq abzas) hamda 3-6 ta asosiy formula.
 5. Adabiyotlar: "${input.subject}" fani bo'yicha O'zbekiston OTMlarida qo'llaniladigan darsliklar, xorijiy darsliklar va me'yoriy hujjatlardan 6-8 ta real manba. Uydirma manba keltirmang.
@@ -251,6 +289,12 @@ export function buildAiTopicAmaliyIsh(
   }
   if (problems.length < n) return null;
 
+  // The AI sometimes slips on arithmetic (r = 0,86 where 0,996 is right): check every chain.
+  const arithmeticFixes = problems.flatMap((problem) => fixProblemArithmetic(problem));
+  if (arithmeticFixes.length) {
+    console.warn("[AMALIY_ISH_ARITHMETIC_FIXED]", arithmeticFixes);
+  }
+
   const keyFormulas = (Array.isArray(data.theory?.keyFormulas) ? data.theory.keyFormulas : [])
     .map((f) => ({
       name: str(f?.name, 200),
@@ -341,7 +385,9 @@ export function buildAiTopicAmaliyIsh(
             ? "GENERAL CONCLUSIONS AND PRACTICAL RECOMMENDATIONS"
             : "UMUMIY XULOSA VA AMALIY TAVSIYALAR",
       comparisonTable: { title: "", headers: [], rows: [] },
-      conclusions,
+      conclusions: arithmeticFixes.length
+        ? conclusions.map((c) => propagateFixes(c, arithmeticFixes))
+        : conclusions,
       practicalRecommendations: strList(data.practicalRecommendations, 8),
     },
     references,

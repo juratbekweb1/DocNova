@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
 import {
   Award,
   BookOpen,
@@ -41,6 +40,10 @@ import {
   exportElementsToPdf,
   inAppHint,
 } from "@/lib/pdf-export";
+import {
+  PagedAcademicDocument,
+  academicPdfPages,
+} from "@/components/academic/paged-academic-document";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
 import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
 import { QuickTokenModal } from "@/components/academic/quick-token-modal";
@@ -161,120 +164,6 @@ const GENERATION_STEPS = [
   "A4 formatdagi rasmiy diplom hujjati yakunlanmoqda...",
 ];
 
-type MDProps = { children?: React.ReactNode };
-
-function extractText(c: unknown): string {
-  if (typeof c === "string") return c;
-  if (typeof c === "number") return (c as number).toString();
-  if (Array.isArray(c)) return c.map(extractText).join("");
-  if (c && typeof c === "object" && "props" in c) {
-    const props = (c as { props?: { children?: unknown } }).props;
-    if (props && props.children) {
-      return extractText(props.children);
-    }
-  }
-  return "";
-}
-
-function parseTocLine(text: string): { title: string; page: string; isSub: boolean } | null {
-  if (!text) return null;
-  const clean = text.trim();
-  const match = clean.match(/^([^\n]+?)\s*(?:[\.·…\-]\s*){2,}\s*(\d+)\s*$/);
-  if (match) {
-    const rawTitle = match[1]
-      .replace(/^\s*[-*•]\s*/, "")
-      .replace(/\*/g, "")
-      .trim();
-    const page = match[2].trim();
-    if (rawTitle.length > 0 && page.length > 0) {
-      const isSub = /^\d+\.\d+/.test(rawTitle);
-      return { title: rawTitle, page, isSub };
-    }
-  }
-  return null;
-}
-
-const markdownComponents = {
-  h1: ({ children }: MDProps) => (
-    <h1 className="my-4 text-center text-lg font-bold tracking-wide text-black uppercase sm:text-xl">
-      {children}
-    </h1>
-  ),
-  h2: ({ children }: MDProps) => (
-    <h2 className="mt-5 mb-2 text-base font-bold tracking-normal text-black uppercase sm:text-lg">
-      {children}
-    </h2>
-  ),
-  h3: ({ children }: MDProps) => (
-    <h3 className="mt-4 mb-1 text-sm font-semibold text-black sm:text-base">{children}</h3>
-  ),
-  ul: ({ children }: MDProps) => (
-    <ul className="my-1 w-full list-none space-y-1 p-0 text-black">{children}</ul>
-  ),
-  li: ({ children }: MDProps) => {
-    const text = extractText(children);
-    const toc = parseTocLine(text);
-    if (toc) {
-      return (
-        <li className={`m-0 w-full list-none p-0 ${toc.isSub ? "pl-5" : ""}`}>
-          <div className="toc-item my-0.5 flex w-full items-baseline">
-            <span className="toc-title max-w-[85%] truncate pr-1 text-xs font-semibold whitespace-nowrap text-black sm:text-sm">
-              {toc.title}
-            </span>
-            <span className="toc-dots mx-1 mb-1 flex-grow border-b border-dotted border-black" />
-            <span className="toc-page shrink-0 pl-1 text-xs font-bold whitespace-nowrap text-black sm:text-sm">
-              {toc.page}
-            </span>
-          </div>
-        </li>
-      );
-    }
-    return (
-      <li className="my-0.5 ml-5 list-disc text-xs leading-normal text-black sm:text-sm">
-        {children}
-      </li>
-    );
-  },
-  p: ({ children }: MDProps) => {
-    const text = extractText(children);
-    const toc = parseTocLine(text);
-    if (toc) {
-      return (
-        <div className={`toc-item my-0.5 flex w-full items-baseline ${toc.isSub ? "pl-5" : ""}`}>
-          <span className="toc-title max-w-[85%] truncate pr-1 text-xs font-semibold whitespace-nowrap text-black sm:text-sm">
-            {toc.title}
-          </span>
-          <span className="toc-dots mx-1 mb-1 flex-grow border-b border-dotted border-black" />
-          <span className="toc-page shrink-0 pl-1 text-xs font-bold whitespace-nowrap text-black sm:text-sm">
-            {toc.page}
-          </span>
-        </div>
-      );
-    }
-    return (
-      <p className="mb-2 text-justify indent-6 text-xs leading-relaxed text-black sm:text-[13px]">
-        {children}
-      </p>
-    );
-  },
-  table: ({ children }: MDProps) => (
-    <div className="my-3 w-full overflow-x-auto">
-      <table className="w-full border-collapse border border-black text-[11px] text-black sm:text-xs">
-        {children}
-      </table>
-    </div>
-  ),
-  th: ({ children }: MDProps) => (
-    <th className="border border-black bg-slate-100 p-1.5 text-center text-[11px] font-bold text-black sm:text-xs">
-      {children}
-    </th>
-  ),
-  td: ({ children }: MDProps) => (
-    <td className="border border-black p-1.5 text-[11px] text-black sm:text-xs">{children}</td>
-  ),
-  hr: () => <hr className="my-4 border-t-2 border-slate-300" />,
-};
-
 export default function DiplomBmiPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -334,11 +223,6 @@ export default function DiplomBmiPage() {
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
-
-  const renderedMarkdown = useMemo(
-    () => (result ? <ReactMarkdown components={markdownComponents}>{result}</ReactMarkdown> : null),
-    [result]
-  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -526,11 +410,13 @@ export default function DiplomBmiPage() {
     const cleanTopic = formData.topic.slice(0, 30).replace(/[^a-zA-Z0-9]/g, "_") || "Diplom";
     const filename = `${formData.workType.replace(/[^a-zA-Z0-9]/g, "_")}_${cleanTopic}.pdf`;
     try {
-      const blob = await exportElementsToPdf([documentRef.current], {
+      // One capture per A4 sheet: the title page stands alone and chapters start on a new page.
+      const sheets = academicPdfPages(documentRef.current);
+      const blob = await exportElementsToPdf(sheets.length ? sheets : [documentRef.current], {
         filename,
         orientation: "portrait",
         margin: 10,
-        fit: "width",
+        fit: "auto",
         captureWidth: 794,
       });
       const delivered = await deliverPdf(blob, filename);
@@ -1353,19 +1239,9 @@ export default function DiplomBmiPage() {
                   </div>
                 </div>
 
-                {/* A4 Paper view */}
-                <div className="flex w-full justify-center overflow-x-auto p-2 print:p-0">
-                  <div
-                    ref={documentRef}
-                    className="a4-document border-border prose prose-slate w-full max-w-[210mm] shrink-0 rounded-sm border bg-white p-8 font-serif text-sm leading-relaxed text-black shadow-2xl sm:p-12 print:border-0 print:p-0 print:shadow-none"
-                    style={{
-                      boxSizing: "border-box",
-                      padding: "20mm 20mm 20mm 25mm", // GOST: chap 25mm, yuqori/o'ng/past 20mm
-                      minHeight: "297mm",
-                    }}
-                  >
-                    {renderedMarkdown}
-                  </div>
+                {/* A4 sheets, one per page of the work */}
+                <div className="w-full overflow-x-auto p-2 print:p-0">
+                  <PagedAcademicDocument ref={documentRef} markdown={result} />
                 </div>
               </div>
             ) : (

@@ -13,6 +13,8 @@
 import { generateGeminiContent, generateGeminiJson } from "@/lib/gemini";
 import {
   calculateAcademicVolumeBudget,
+  parseTargetPageCount,
+  GOST_PAGE_METRICS,
   type AcademicModuleType,
   type SectionVolumeSpec,
 } from "@/lib/academic-content-architect";
@@ -154,6 +156,45 @@ async function runWithConcurrency<T>(tasks: Array<() => Promise<T>>, limit: numb
   return results;
 }
 
+/** Smallest section a short referat may have: below this a numbered section is not real text. */
+export const REFERAT_MIN_SECTION_WORDS = 45;
+
+/**
+ * The 3×3 coursework layout never drops under ~10 pages of text, so a "5 bet" referat came out
+ * at ~14 pages. Shrink every section so the text fits the pages asked for (the title page, the plan
+ * and the references take about two and a half of them), keeping a floor so no section is a one-liner.
+ */
+export function fitReferatSections(
+  sections: Record<ChapterKey, SectionVolumeSpec>,
+  pageCount: string | number
+): Record<ChapterKey, SectionVolumeSpec> {
+  const pages = parseTargetPageCount(pageCount, "REFERAT");
+  const wanted = Math.max(1.5, pages - 2.5) * GOST_PAGE_METRICS.WORDS_PER_PAGE_AVG;
+  const total = CHAPTER_KEYS.reduce((sum, key) => sum + sections[key].targetWords, 0);
+  if (total <= wanted) return sections;
+  const factor = wanted / total;
+  const fitted = {} as Record<ChapterKey, SectionVolumeSpec>;
+  for (const key of CHAPTER_KEYS) {
+    const spec = sections[key];
+    const targetWords = Math.max(REFERAT_MIN_SECTION_WORDS, Math.round(spec.targetWords * factor));
+    const minWords = Math.max(REFERAT_MIN_SECTION_WORDS, Math.round(spec.minWords * factor));
+    const maxWords = Math.max(minWords + 25, Math.round(spec.maxWords * factor));
+    fitted[key] = {
+      ...spec,
+      targetWords,
+      minWords,
+      maxWords,
+      allocatedPages: Number((targetWords / GOST_PAGE_METRICS.WORDS_PER_PAGE_AVG).toFixed(1)),
+      targetCharsWithSpaces: Math.round(spec.targetCharsWithSpaces * factor),
+      minParagraphs: Math.max(
+        1,
+        Math.round(targetWords / GOST_PAGE_METRICS.WORDS_PER_PARAGRAPH_AVG)
+      ),
+    };
+  }
+  return fitted;
+}
+
 export async function writeAcademicChapters(
   params: WriteChaptersParams
 ): Promise<WriteChaptersResult> {
@@ -163,8 +204,16 @@ export async function writeAcademicChapters(
     params.moduleType === "REFERAT" || params.moduleType === "INDEPENDENT_WORK"
       ? calculateAcademicVolumeBudget(params.pageCount, "COURSEWORK")
       : budget;
-  const sectionBudgets = {} as Record<ChapterKey, SectionVolumeSpec>;
+  let sectionBudgets = {} as Record<ChapterKey, SectionVolumeSpec>;
   for (const key of CHAPTER_KEYS) sectionBudgets[key] = layoutBudget.sections[key];
+  // The overshoot makes long sections reach their length; a short referat that was shrunk to
+  // fit its pages must not be asked for a third more again.
+  let lengthOvershoot = LENGTH_OVERSHOOT;
+  if (params.moduleType === "REFERAT" || params.moduleType === "INDEPENDENT_WORK") {
+    const fitted = fitReferatSections(sectionBudgets, params.pageCount);
+    if (fitted !== sectionBudgets) lengthOvershoot = 1;
+    sectionBudgets = fitted;
+  }
 
   const keys = params.only?.length ? params.only : [...CHAPTER_KEYS];
   const plan = outlineText(params.outline);
@@ -182,8 +231,8 @@ export async function writeAcademicChapters(
     const spec = sectionBudgets[key];
     const heading = sectionHeading(key, params.outline);
     // Models consistently deliver ~75% of the words asked for, so ask for proportionally more.
-    const askMinWords = Math.round(spec.minWords * LENGTH_OVERSHOOT);
-    const askMaxWords = Math.round(spec.maxWords * LENGTH_OVERSHOOT);
+    const askMinWords = Math.round(spec.minWords * lengthOvershoot);
+    const askMaxWords = Math.round(spec.maxWords * lengthOvershoot);
     const basePrompt = `${params.workLabel.toUpperCase()}: «${params.topic}»
 Fan: «${params.subject}»
 ${params.context ? `\nQO'SHIMCHA MA'LUMOT / TALABLAR:\n"""\n${params.context.slice(0, 6000)}\n"""\n` : ""}
@@ -193,7 +242,7 @@ ${plan}
 SIZ HOZIR FAQAT SHU QISMNI YOZASIZ: «${heading}»
 ${sectionRole(key)}
 
-HAJM: ${askMinWords}–${askMaxWords} so'z (taxminan ${spec.allocatedPages} bet A4), kamida ${spec.minParagraphs} ta to'liq abzas. Hajmni albatta bajaring.
+HAJM: ${askMinWords}–${askMaxWords} so'z (taxminan ${spec.allocatedPages} bet A4), kamida ${spec.minParagraphs} ta to'liq abzas. Hajmni albatta bajaring${lengthOvershoot === 1 ? `, lekin ${askMaxWords} so'zdan oshirmang: ish qisqa bo'lishi kerak` : ""}.
 
 QOIDALAR:
 - ${langRule}

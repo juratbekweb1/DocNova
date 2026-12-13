@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
 import {
   FileText,
   Sparkles,
@@ -34,6 +33,10 @@ import {
   exportElementsToPdf,
   inAppHint,
 } from "@/lib/pdf-export";
+import {
+  PagedAcademicDocument,
+  academicPdfPages,
+} from "@/components/academic/paged-academic-document";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
 import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
 import { QuickTokenModal } from "@/components/academic/quick-token-modal";
@@ -93,11 +96,6 @@ export default function AcademicReferatPage() {
   const [showCertificate, setShowCertificate] = useState(false);
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
   const resultPreviewRef = useRef<HTMLDivElement>(null);
-
-  const renderedMarkdown = useMemo(
-    () => (result ? <ReactMarkdown>{result}</ReactMarkdown> : null),
-    [result]
-  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -255,11 +253,13 @@ export default function AcademicReferatPage() {
     const cleanTopic = formData.topic.slice(0, 30).replace(/[^a-zA-Z0-9]/g, "_") || "Referat";
     const filename = `${formData.workType.replace(/[^a-zA-Z0-9]/g, "_")}_${cleanTopic}.pdf`;
     try {
-      const blob = await exportElementsToPdf([documentRef.current], {
+      // One capture per A4 sheet: the title page stands alone and chapters start on a new page.
+      const sheets = academicPdfPages(documentRef.current);
+      const blob = await exportElementsToPdf(sheets.length ? sheets : [documentRef.current], {
         filename,
         orientation: "portrait",
         margin: 10,
-        fit: "width",
+        fit: "auto",
         captureWidth: 794,
       });
       const delivered = await deliverPdf(blob, filename);
@@ -965,13 +965,8 @@ export default function AcademicReferatPage() {
                   </div>
                 </div>
 
-                <div
-                  ref={documentRef}
-                  className="border-border max-h-[800px] overflow-x-auto overflow-y-auto rounded-2xl border bg-white p-4 font-serif text-sm leading-relaxed break-words text-slate-900 shadow-xl sm:p-12 print:m-0 print:max-h-none print:overflow-visible print:border-0 print:p-0 print:text-black print:shadow-none"
-                >
-                  <div className="prose prose-slate max-w-none break-words text-slate-900 print:text-black">
-                    {renderedMarkdown}
-                  </div>
+                <div className="border-border bg-surface/40 max-h-[800px] overflow-x-auto overflow-y-auto rounded-2xl border p-2 sm:p-4 print:m-0 print:max-h-none print:overflow-visible print:border-0 print:bg-white print:p-0">
+                  <PagedAcademicDocument ref={documentRef} markdown={result} />
                 </div>
               </div>
             ) : (

@@ -566,8 +566,10 @@ function PresentationContent() {
       // it. Photos that fail to load are skipped.
       const PHOTO_W = 3.4;
       const PHOTO_H = 2.55;
-      const BANNER_W = 8.4;
-      const BANNER_H = 1.35;
+      // A photo above or under the text: 5:2 and centred. The old 8.4×1.35 strip (6:1) cut
+      // away about three quarters of an ordinary photo.
+      const BANNER_H = 1.6;
+      const BANNER_W = BANNER_H * BANNER_ASPECT;
       const photos = await Promise.all(
         slides.map(async (s) => {
           const img = await loadSlideImage(s.image?.url);
@@ -598,7 +600,7 @@ function PresentationContent() {
                 h: PHOTO_H,
               }
             : {
-                x: 0.8,
+                x: (10 - BANNER_W) / 2,
                 y: pos === "top" ? titleBottomY : titleBottomY + bodyH + 0.1,
                 w: BANNER_W,
                 h: BANNER_H,
@@ -1034,12 +1036,13 @@ function PresentationContent() {
           const availH = maxBulletsAreaBottom - cursorY;
           const boxH = Math.min(260, Math.round(availH * 0.45));
           if (boxH >= 120) {
-            const boxW = V_W - padX * 2;
+            const boxW = Math.min(V_W - padX * 2, boxH * BANNER_ASPECT);
+            const boxX = (V_W - boxW) / 2;
             if (photoPos === "top") {
-              drawPhoto(photo, padX, cursorY, boxW, boxH);
+              drawPhoto(photo, boxX, cursorY, boxW, boxH);
               cursorY += boxH + 28;
             } else {
-              drawPhoto(photo, padX, maxBulletsAreaBottom - boxH, boxW, boxH);
+              drawPhoto(photo, boxX, maxBulletsAreaBottom - boxH, boxW, boxH);
               bulletsBottom = maxBulletsAreaBottom - boxH - 24;
             }
           }
@@ -2383,6 +2386,9 @@ function PresentationContent() {
     </div>
   );
 }
+
+/** Width : height of a photo placed above or under the slide text. */
+const BANNER_ASPECT = 2.5;
 
 export default function PresentationGeneratorPage() {
   return (

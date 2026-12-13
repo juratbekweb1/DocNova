@@ -13,7 +13,7 @@ import {
   getUserSubscription,
 } from "@/lib/limits";
 import {
-  buildDefaultOutline,
+  generateTopicOutline,
   generateAcademicPages,
   CourseworkData,
   type CourseworkAiChapters,
@@ -31,6 +31,7 @@ import {
   IMAGE_TOPICS_CONTEXT_MARKER,
 } from "@/lib/academic/topic-fidelity";
 import { extractBase64Image } from "@/lib/academic/topic-parser";
+import { joinReferatPages } from "@/lib/academic/referat-layout";
 
 /** 40–80 pages is what one request can write in time (see section-writer). */
 const BMI_MIN_PAGES = 40;
@@ -306,7 +307,13 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
       );
       const bmiLang = (language === "ru" || language === "uz-cyrl" ? language : "uz") as
         "uz" | "uz-cyrl" | "ru";
-      const bmiOutline = buildDefaultOutline(topic, specialty || subject, faculty, bmiLang);
+      const bmiOutline = await generateTopicOutline(
+        topic,
+        specialty || subject,
+        faculty,
+        bmiLang,
+        sanitizedTemplate
+      );
       const onlyKeys = bmiSectionsForPart(selectedPart);
 
       let written: Awaited<ReturnType<typeof writeAcademicChapters>>;
@@ -455,6 +462,13 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
 
       const referatLang = (language === "ru" || language === "uz-cyrl" ? language : "uz") as
         "uz" | "uz-cyrl" | "ru";
+      const referatOutline = await generateTopicOutline(
+        topic,
+        subjName,
+        faculty,
+        referatLang,
+        sanitizedTemplate
+      );
       let aiChapters: CourseworkAiChapters | undefined;
       let modelUsed = "gemini";
       let inputTokens = 0;
@@ -467,9 +481,9 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
           workLabel: wTypeTitle,
           moduleType: "REFERAT",
           pageCount: targetPageNum,
-          outline: buildDefaultOutline(topic, subjName, faculty, referatLang).chapters,
+          outline: referatOutline.chapters,
           context: [moduleSpecificRules, sanitizedTemplate].filter(Boolean).join("\n\n"),
-          referencesCount: targetPageNum >= 15 ? 15 : 10,
+          referencesCount: targetPageNum >= 15 ? 15 : targetPageNum <= 6 ? 6 : 10,
           // Kirish and 1.1 set the direction of the whole work: rewrite them if they drift.
           checkTopic: (key, text) => {
             if (key !== "kirishContent" && key !== "sub1_1") return null;
@@ -517,10 +531,14 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
         pageCount: String(targetPageNum),
         language: isRu ? "ru" : "uz",
         workTypeTitle: wTypeTitle,
+        outline: referatOutline,
       };
 
       const pages = generateAcademicPages(courseworkData, aiChapters);
-      const finalReferatMarkdown = pages.map((p) => p.content).join("\n\n---\n\n");
+      const finalReferatMarkdown = joinReferatPages(
+        pages.map((p) => p.content),
+        { compact: targetPageNum <= 8 }
+      );
 
       if (outputTokens === 0) {
         outputTokens = Math.ceil(finalReferatMarkdown.length / 4);
