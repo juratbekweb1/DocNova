@@ -38,7 +38,11 @@ import {
   AmaliyIshTable,
   buildAmaliyIshWordHtml,
   generateDeterministicAmaliyIsh,
+  hasExcelSection,
+  keyFormulasTableTitle,
+  topicProblemLabels,
 } from "@/lib/amaliy-ish-generator";
+import { isAnovaTopic } from "@/lib/amaliy-ish-topic";
 
 const SUBJECT_PRESETS = [
   "Iqtisodiyotda ma'lumotlar tahlili",
@@ -420,13 +424,19 @@ const AmaliyIshDocumentSheet = React.memo(
                 ))}
               </div>
 
-              <AmaliyDataTable
-                table={{
-                  title: "Nazariy asoslar: Dispersion tahlilning asosiy matematik formulalari",
-                  headers: ["Ko'rsatkich nomi", "Matematik formula", "Iqtisodiy-statistik tavsifi"],
-                  rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
-                }}
-              />
+              {doc.theorySection.keyFormulas.length > 0 && (
+                <AmaliyDataTable
+                  table={{
+                    title: keyFormulasTableTitle(doc),
+                    headers: [
+                      "Ko'rsatkich nomi",
+                      "Matematik formula",
+                      doc.kind === "ai-topic" ? "Tavsifi" : "Iqtisodiy-statistik tavsifi",
+                    ],
+                    rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
+                  }}
+                />
+              )}
             </section>
           )}
 
@@ -444,17 +454,89 @@ const AmaliyIshDocumentSheet = React.memo(
           </div>
 
           {/* Uslubiy eslatma */}
-          <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-xs sm:text-sm print:border-slate-400 print:bg-slate-50">
-            <div className="mb-1.5 flex items-center gap-1.5 font-bold text-blue-950">
-              <BookOpen className="h-4 w-4" />
-              <span>{doc.methodologicalNote.title}:</span>
+          {doc.methodologicalNote.rules.length > 0 && (
+            <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-xs sm:text-sm print:border-slate-400 print:bg-slate-50">
+              <div className="mb-1.5 flex items-center gap-1.5 font-bold text-blue-950">
+                <BookOpen className="h-4 w-4" />
+                <span>{doc.methodologicalNote.title}:</span>
+              </div>
+              <ul className="list-disc space-y-1 pl-5 text-slate-800">
+                {doc.methodologicalNote.rules.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ul>
             </div>
-            <ul className="list-disc space-y-1 pl-5 text-slate-800">
-              {doc.methodologicalNote.rules.map((r, i) => (
-                <li key={i}>{r}</li>
-              ))}
-            </ul>
-          </div>
+          )}
+
+          {/* AI yozgan, mavzuga xos masalalar va ularning bosqichma-bosqich yechimi */}
+          {(doc.topicProblems ?? []).map((problem) => {
+            const labels = topicProblemLabels(doc.meta.language);
+            return (
+              <section key={problem.number} className="space-y-4 border-t border-slate-300 pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-white print:border print:border-black print:bg-slate-100 print:text-black">
+                  <h3 className="text-base font-extrabold tracking-wide sm:text-lg">
+                    {problem.title}
+                    {problem.points ? ` (${problem.points})` : ""}
+                  </h3>
+                </div>
+
+                <p className="text-xs leading-relaxed text-slate-800 sm:text-sm">
+                  <strong>{labels.condition}:</strong> {problem.condition}
+                </p>
+
+                {problem.initialTable && <AmaliyDataTable table={problem.initialTable} />}
+
+                <div className="pt-1">
+                  <h4 className="inline-block border-b-2 border-blue-800 pb-0.5 text-sm font-extrabold text-blue-950 uppercase sm:text-base">
+                    {labels.solution}:
+                  </h4>
+                </div>
+
+                {problem.steps.map((step, idx) => (
+                  <div key={idx} className="space-y-2">
+                    <h5 className="text-xs font-bold text-slate-950 sm:text-sm">{step.heading}</h5>
+                    {step.text && (
+                      <p className="text-justify text-xs leading-relaxed text-slate-800 sm:text-[13px]">
+                        {step.text}
+                      </p>
+                    )}
+                    {step.formulas && step.formulas.length > 0 && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] text-slate-800 sm:text-xs">
+                        {step.formulas.map((line, i) => (
+                          <div key={i}>{line}</div>
+                        ))}
+                      </div>
+                    )}
+                    {step.items && step.items.length > 0 && (
+                      <ul className="list-disc space-y-1 pl-5 text-xs text-slate-800 sm:text-[13px]">
+                        {step.items.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {step.table && <AmaliyDataTable table={step.table} />}
+                  </div>
+                ))}
+
+                {problem.answer && (
+                  <div className="rounded-lg border-l-4 border-blue-700 bg-blue-50/70 px-3.5 py-2 text-xs font-bold text-blue-950">
+                    {labels.answer}: {problem.answer}
+                  </div>
+                )}
+
+                <p className="text-xs leading-relaxed text-slate-800 sm:text-sm">
+                  <strong>{labels.interpretation}:</strong> {problem.interpretation}
+                </p>
+                {problem.recommendations.length > 0 && (
+                  <ul className="list-disc space-y-1 pl-5 text-xs text-slate-800 sm:text-[13px]">
+                    {problem.recommendations.map((rec, i) => (
+                      <li key={i}>{rec}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
 
           {/* MASALALAR (1-MASALA .. 4-MASALA) */}
           {doc.problems.map((problem) => (
@@ -560,31 +642,35 @@ const AmaliyIshDocumentSheet = React.memo(
           {/* ===================================================================
                         3. EXCEL'DA BAJARISH (1-MASALA MISOLIDA)
                        =================================================================== */}
-          <section className="space-y-3 border-t-2 border-slate-900 pt-6">
-            <div className="flex items-center gap-2 text-base font-extrabold text-emerald-900 uppercase sm:text-lg">
-              <FileSpreadsheet className="h-5 w-5" />
-              <span>{doc.excelSection.title}</span>
-            </div>
-            <p className="text-xs text-slate-700 italic sm:text-sm">{doc.excelSection.subtitle}</p>
-            <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800 sm:text-[13px]">
-              {doc.excelSection.steps.map((s, idx) => (
-                <p key={idx}>{s}</p>
-              ))}
-            </div>
-            <AmaliyDataTable
-              table={{
-                title: doc.excelSection.tableTitle,
-                headers: ["Katak", "Ko'rsatkich", "Formula (EN)", "Formula (RU)", "Natija"],
-                rows: doc.excelSection.formulas.map((f) => [
-                  f.cell,
-                  f.indicator,
-                  f.formulaEn,
-                  f.formulaRu,
-                  f.result,
-                ]),
-              }}
-            />
-          </section>
+          {hasExcelSection(doc) && (
+            <section className="space-y-3 border-t-2 border-slate-900 pt-6">
+              <div className="flex items-center gap-2 text-base font-extrabold text-emerald-900 uppercase sm:text-lg">
+                <FileSpreadsheet className="h-5 w-5" />
+                <span>{doc.excelSection.title}</span>
+              </div>
+              <p className="text-xs text-slate-700 italic sm:text-sm">
+                {doc.excelSection.subtitle}
+              </p>
+              <div className="space-y-1.5 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800 sm:text-[13px]">
+                {doc.excelSection.steps.map((s, idx) => (
+                  <p key={idx}>{s}</p>
+                ))}
+              </div>
+              <AmaliyDataTable
+                table={{
+                  title: doc.excelSection.tableTitle,
+                  headers: ["Katak", "Ko'rsatkich", "Formula (EN)", "Formula (RU)", "Natija"],
+                  rows: doc.excelSection.formulas.map((f) => [
+                    f.cell,
+                    f.indicator,
+                    f.formulaEn,
+                    f.formulaRu,
+                    f.result,
+                  ]),
+                }}
+              />
+            </section>
+          )}
 
           {/* ===================================================================
                         4. UMUMIY XULOSA VA AMALIY TAVSIYALAR
@@ -595,7 +681,9 @@ const AmaliyIshDocumentSheet = React.memo(
               <span>{doc.summarySection.title}</span>
             </div>
 
-            <AmaliyDataTable table={doc.summarySection.comparisonTable} />
+            {doc.summarySection.comparisonTable.rows.length > 0 && (
+              <AmaliyDataTable table={doc.summarySection.comparisonTable} />
+            )}
 
             <div className="space-y-2 text-xs leading-relaxed text-slate-800 sm:text-sm">
               {doc.summarySection.conclusions.map((c, idx) => (
@@ -755,6 +843,9 @@ export default function AmaliyIshPage() {
     setGeneratedWorksMarkdown(null);
     setGeneratedWorksInfo(null);
     setLoading(true);
+    const isAnovaTopicForm = isAnovaTopic(
+      `${formData.subject} ${formData.topic} ${formData.customProblemText}`
+    );
     try {
       const res = await fetch("/api/ai/amaliy-ish", {
         method: "POST",
@@ -787,24 +878,45 @@ export default function AmaliyIshPage() {
         setDoc(data.document);
         toast({
           title: "Amaliy ish muvaffaqiyatli tayyorlandi! 🧮",
-          description: `${data.document.meta.variant} bo'yicha barcha hisob-kitob jadvallari, grafiklar va Excel formulalari shakllantirildi.`,
+          description:
+            data.document.kind === "ai-topic"
+              ? `«${data.document.meta.topic}» mavzusi bo'yicha nazariya, masalalar yechimi va xulosalar tayyorlandi.`
+              : `${data.document.meta.variant} bo'yicha barcha hisob-kitob jadvallari, grafiklar va Excel formulalari shakllantirildi.`,
         });
-      } else {
-        // Fallback client-side deterministic calculation
+      } else if (isAnovaTopicForm) {
+        // Fallback client-side deterministic calculation (only the ANOVA work can be calculated here)
         const localDoc = generateDeterministicAmaliyIsh(formData);
         setDoc(localDoc);
         toast({
           title: "Amaliy ish hisoblab chiqildi! 📊",
           description: "Barcha jadvallar, diagramma va Excel funksiyalari tayyor.",
         });
+      } else {
+        // Another topic cannot be calculated locally: an ANOVA sample would be off-topic.
+        toast({
+          title: "Amaliy ish tayyorlanmadi",
+          description:
+            data.error ||
+            "Sun'iy intellekt hozir javob bermadi. Iltimos, qayta urinib ko'ring. Hisobingizdan hech narsa yechilmadi.",
+          variant: "destructive",
+        });
       }
     } catch {
-      const localDoc = generateDeterministicAmaliyIsh(formData);
-      setDoc(localDoc);
-      toast({
-        title: "Amaliy ish tayyorlandi! 📊",
-        description: "Matematik model asosida barcha jadvallar va yechimlar tuzildi.",
-      });
+      if (isAnovaTopicForm) {
+        const localDoc = generateDeterministicAmaliyIsh(formData);
+        setDoc(localDoc);
+        toast({
+          title: "Amaliy ish tayyorlandi! 📊",
+          description: "Matematik model asosida barcha jadvallar va yechimlar tuzildi.",
+        });
+      } else {
+        toast({
+          title: "Aloqa uzildi",
+          description:
+            "Internet aloqasini tekshirib, qayta urinib ko'ring. Hisobingizdan hech narsa yechilmadi.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -857,7 +969,9 @@ export default function AmaliyIshPage() {
       title: "Word (.doc) yuklab olindi! 📄",
       description: generatedWorksMarkdown
         ? "Rasmdan yaratilgan barcha amaliy ish matnlari Word formatida saqlandi."
-        : "Titul varag'i, ANOVA jadvallari, ustunli diagramma va Excel formulalari A4 formatda saqlandi.",
+        : doc.kind === "ai-topic"
+          ? "Titul varag'i, masalalar yechimi, jadvallar va adabiyotlar A4 formatda saqlandi."
+          : "Titul varag'i, ANOVA jadvallari, ustunli diagramma va Excel formulalari A4 formatda saqlandi.",
     });
   };
 
@@ -1415,8 +1529,11 @@ export default function AmaliyIshPage() {
                       <span>{doc.meta.variant} tayyor</span>
                     </span>
                     <span className="text-foreground-secondary text-xs">
-                      {doc.problems.length} ta masala • Jami {doc.meta.totalPoints} ball • Jadval,
-                      Grafik & Excel
+                      {doc.topicProblems?.length ?? doc.problems.length} ta masala • Jami{" "}
+                      {doc.meta.totalPoints} ball •{" "}
+                      {doc.kind === "ai-topic"
+                        ? "Yechimlar va jadvallar"
+                        : "Jadval, Grafik & Excel"}
                     </span>
                   </>
                 )}

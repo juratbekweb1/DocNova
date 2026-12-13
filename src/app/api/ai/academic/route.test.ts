@@ -346,7 +346,11 @@ Bog'bonchilik va landshaft dizaynida manzarali ko'chatlarni parvarishlash tuproq
     });
 
     const customRes = await amaliyIshPost(customDomainReq);
-    expect(customRes.status).toBe(200);
+    // This mocked reply has no worked problems, so the topic work is incomplete:
+    // the route reports a failure and charges nothing instead of returning ANOVA text.
+    expect(customRes.status).toBe(502);
+    expect(mockDeductUserAiCredit).not.toHaveBeenCalled();
+    const customCalls = mockGenerateGeminiJson.mock.calls.length;
 
     const customPrompt = mockGenerateGeminiJson.mock.calls[0][0] as string;
     expect(customPrompt).toContain("Bank ishi");
@@ -368,7 +372,7 @@ Bog'bonchilik va landshaft dizaynida manzarali ko'chatlarni parvarishlash tuproq
     const anovaRes = await amaliyIshPost(anovaReq);
     expect(anovaRes.status).toBe(200);
 
-    const anovaPrompt = mockGenerateGeminiJson.mock.calls[1][0] as string;
+    const anovaPrompt = mockGenerateGeminiJson.mock.calls[customCalls][0] as string;
     expect(anovaPrompt).toContain("One-Way & Two-Way ANOVA");
     expect(anovaPrompt).toContain("Fisher LSD");
   });

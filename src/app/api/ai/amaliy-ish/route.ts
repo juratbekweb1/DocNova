@@ -11,12 +11,24 @@ import {
   getUserSubscription,
 } from "@/lib/limits";
 import {
-  AmaliyIshFormInput,
+  type AmaliyIshDocument,
+  type AmaliyIshFormInput,
   generateDeterministicAmaliyIsh,
   renderAmaliyIshToMarkdown,
 } from "@/lib/amaliy-ish-generator";
+import {
+  type AiTopicWorkResponse,
+  buildAiTopicAmaliyIsh,
+  buildAmaliyIshTopicPrompt,
+  isAnovaTopic,
+} from "@/lib/amaliy-ish-topic";
 
-export const maxDuration = 60;
+// A whole practical work written by the AI (theory, worked problems, tables) takes longer
+// than enriching the calculated ANOVA sample.
+export const maxDuration = 180;
+
+/** After this long, a broken first reply is not retried: the request must end in time. */
+const TOPIC_RETRY_CUTOFF_MS = 90_000;
 
 interface AiAmaliyEnrichment {
   introduction?: {
@@ -115,7 +127,7 @@ export async function POST(req: NextRequest) {
     const rawCount = Number(body.problemCount || 4);
     const problemCount: 2 | 3 | 4 = rawCount === 2 ? 2 : rawCount === 3 ? 3 : 4;
 
-    const cleanInput: Partial<AmaliyIshFormInput> = {
+    const cleanInput: AmaliyIshFormInput = {
       university: String(body.university || "Toshkent to'qimachilik va yengil sanoat instituti")
         .trim()
         .slice(0, 220),
@@ -152,6 +164,69 @@ export async function POST(req: NextRequest) {
         : undefined,
     };
 
+    // Only a real dispersion-analysis topic gets the calculated ANOVA work. Any other topic
+    // (correlation, elasticity, banking...) is written by the AI in full, so the result
+    // is about what the student asked for instead of the ANOVA sample.
+    const topicContext = `${cleanInput.subject} ${cleanInput.topic} ${cleanInput.customProblemText || ""}`;
+    if (!isAnovaTopic(topicContext)) {
+      let topicDocument: AmaliyIshDocument | null = null;
+      const prompt = buildAmaliyIshTopicPrompt(cleanInput);
+      // One retry if the first reply is broken or incomplete, while time is left.
+      for (let attempt = 0; attempt < 2 && !topicDocument; attempt++) {
+        if (attempt > 0 && Date.now() - startTime > TOPIC_RETRY_CUTOFF_MS) break;
+        try {
+          const aiRes = await generateGeminiJson<AiTopicWorkResponse>(prompt, {
+            temperature: attempt === 0 ? 0.35 : 0.2,
+            maxOutputTokens: 24_576,
+            timeoutMs: attempt === 0 ? 110_000 : 160_000 - (Date.now() - startTime),
+          });
+          topicDocument = buildAiTopicAmaliyIsh(cleanInput, aiRes.data);
+        } catch (err) {
+          console.warn("[AMALIY_ISH_TOPIC_AI]", err instanceof Error ? err.message : err);
+        }
+      }
+
+      if (!topicDocument) {
+        // Nothing was written for the topic, so nothing is charged.
+        if (userId) {
+          await trackAIUsage({
+            userId,
+            plan,
+            feature: "AMALIY_ISH",
+            status: "FAILED",
+            errorCode: "AI_UNAVAILABLE_NO_CHARGE",
+            requestDurationMs: Date.now() - startTime,
+          }).catch(() => {});
+        }
+        return NextResponse.json(
+          {
+            error:
+              "Sun'iy intellekt hozir amaliy ishni to'liq yoza olmadi. Iltimos, birozdan keyin qayta urinib ko'ring. Hisobingizdan hech narsa yechilmadi.",
+            creditDeducted: false,
+          },
+          { status: 502 }
+        );
+      }
+
+      if (userId) {
+        await deductUserAiCredit(userId, "coursework");
+        creditDeducted = true;
+        await trackAIUsage({
+          userId,
+          plan,
+          feature: "AMALIY_ISH",
+          status: "SUCCESS",
+          requestDurationMs: Date.now() - startTime,
+        }).catch(() => {});
+      }
+
+      return NextResponse.json({
+        success: true,
+        document: topicDocument,
+        creditDeducted,
+      });
+    }
+
     const document = generateDeterministicAmaliyIsh(cleanInput);
 
     // AI enrichment for custom topics/subjects/languages, non-default variants, or when explicitly requested
@@ -173,20 +248,11 @@ export async function POST(req: NextRequest) {
               ? "ingliz tilida (in English)"
               : "o'zbek tilida";
 
-        const combinedContext = `${cleanInput.subject || ""} ${cleanInput.topic || ""} ${cleanInput.situation || ""} ${cleanInput.customProblemText || ""}`;
-        const isAnovaDomain =
-          /dispersion|anova|fisher|smena|smene|lsd|ekonometrika|statistika/i.test(combinedContext);
+        const promptRoleHeader = `Siz O‘zbekiston Respublikasi Oliy ta’lim, fan va innovatsiyalar vazirligi davlat ta’lim standartlari (Toshkent davlat iqtisodiyot universiteti — TDIU, Toshkent to‘qimachilik va yengil sanoat instituti — TTESI, O‘zbekiston Milliy universiteti — O‘zMU) bo‘yicha ekonometrika va iqtisodiy-statistik modellashtirish kafedrasi bosh professori hamda akademik muharririsiz.
 
-        const promptRoleHeader = isAnovaDomain
-          ? `Siz O‘zbekiston Respublikasi Oliy ta’lim, fan va innovatsiyalar vazirligi davlat ta’lim standartlari (Toshkent davlat iqtisodiyot universiteti — TDIU, Toshkent to‘qimachilik va yengil sanoat instituti — TTESI, O‘zbekiston Milliy universiteti — O‘zMU) bo‘yicha ekonometrika va iqtisodiy-statistik modellashtirish kafedrasi bosh professori hamda akademik muharririsiz.
+Vazifangiz: Talabaning "Ekonometrika / Ma'lumotlar tahlili / Statistika" fani bo‘yicha amaliy ishini haqiqiy oliy bahoga (A/90-100 ball) loyiq, OTM kafedrasi talablariga to'liq javob beruvchi professional akademik tahlillar bilan ${langName} boyitish.`;
 
-Vazifangiz: Talabaning "Ekonometrika / Ma'lumotlar tahlili / Statistika" fani bo‘yicha amaliy ishini haqiqiy oliy bahoga (A/90-100 ball) loyiq, OTM kafedrasi talablariga to'liq javob beruvchi professional akademik tahlillar bilan ${langName} boyitish.`
-          : `Siz O'zbekiston Respublikasi Oliy ta'lim, fan va innovatsiyalar vazirligi davlat ta'lim standartlari bo'yicha "${cleanInput.subject}" fani yetakchi professori hamda akademik muharririsiz.
-
-Vazifangiz: Barcha matnlar, ${problemCount} ta amaliy masala sharti, tahliliy talqinlar, xulosalar va adabiyotlarni FAQAT VA FAQAT "${cleanInput.topic}" mavzusi va "${cleanInput.subject}" fani doirasida ${langName} professional tarzda tayyorlab bering (dispersion tahlil yoki begona fan atamalarini aralashtirmang!).`;
-
-        const domainRequirements = isAnovaDomain
-          ? `QAT'IY AKADEMIK TALABLAR:
+        const domainRequirements = `QAT'IY AKADEMIK TALABLAR:
 1. Akademik ilmiy uslub: Matn rasmiy-ilmiy tilda, O'zbekiston Respublikasining me'yoriy-huquqiy bazasi (PF-6079 "Raqamli O'zbekiston – 2030" strategiyasi) va real ishlab chiqarish/iqtisodiyot korxonalari (to'qimachilik va yengil sanoat klasterlari, mashinasozlik, agrologistika, farmatsevtika, tijorat banklari) amaliyotiga tayansin.
 2. Kirish qismi (Introduction):
    - Mavzuning dolzarbligi (O'zbekiston korxonalarida mahsulot sifatini boshqarish va mehnat unumdorligini oshirishda statistik modellashtirishning ahamiyati, 3-4 jumla);
@@ -223,50 +289,6 @@ Faqat quyidagi toza JSON formatida javob bering (hech qanday qo'shimcha matnsiz)
   "problem4Recommendations": ["1-tavsiya", "2-tavsiya"],
   "conclusions": ["1-ilmiy xulosa", "2-ilmiy xulosa", "3-ilmiy xulosa", "4-ilmiy xulosa"],
   "practicalRecommendations": ["1-boshqaruv tavsiyasi", "2-boshqaruv tavsiyasi", "3-boshqaruv tavsiyasi"],
-  "references": [
-    "1. Darslik / Manba 1",
-    "2. Darslik / Manba 2",
-    "3. Darslik / Manba 3",
-    "4. Darslik / Manba 4",
-    "5. Darslik / Manba 5"
-  ]
-}`
-          : `QAT'IY AKADEMIK TALABLAR:
-1. Akademik ilmiy uslub: Barcha matnlar FAQAT "${cleanInput.subject}" fani va "${cleanInput.topic}" mavzusiga bag'ishlangan rasmiy-ilmiy uslubda yozilsin (boshqa begona fan yoki dispersion/ANOVA shablonlariga chalg'ish taqiqlanadi).
-2. Kirish qismi (Introduction):
-   - Mavzuning dolzarbligi ("${cleanInput.topic}" mavzusining "${cleanInput.subject}" fanidagi nazariy va amaliy ahamiyati, 3-4 jumla);
-   - Amaliy ishning aniq maqsadi;
-   - 5 ta mantiqiy ketma-ket vazifa;
-   - Tadqiqot obyekti va predmeti (aynan "${cleanInput.topic}" bo'yicha);
-   - Sohaga xos qo'llanilgan ilmiy metodlar va tahlil vositalari.
-3. Nazariy-uslubiy asoslar: "${cleanInput.topic}" mavzusining asosiy qonuniyatlari, formulalari, tushunchalari va hisoblash/tahlil algoritmini ilmiy asoslab bering.
-4. Masalalar sharti va amaliy talqini: Har bir (${problemCount} tagacha) masala uchun "${cleanInput.topic}" mavzusiga xos real topshiriq sharti, yechim mantiqining chuqur talqini va 2 tadan amaliy tavsiya bering.
-5. Yakuniy xulosalar va adabiyotlar: "${cleanInput.subject}" fani bo'yicha nufuzli darsliklar, ilmiy maqolalar va me'yoriy manbalardan 5-6 ta aniq adabiyot keltiring.
-
-Faqat quyidagi toza JSON formatida javob bering (hech qanday qo'shimcha matnsiz):
-{
-  "introduction": {
-    "relevance": "Mavzuning dolzarbligi matni",
-    "purpose": "Amaliy ishning aniq maqsadi",
-    "tasks": ["1-vazifa", "2-vazifa", "3-vazifa", "4-vazifa", "5-vazifa"],
-    "objectAndSubject": "Tadqiqot obyekti: ...; Tadqiqot predmeti: ...",
-    "methods": ["1-ilmiy metod", "2-tahlil usuli", "3-amaliy vosita"]
-  },
-  "theoreticalSummary": "${cleanInput.topic} mavzusining nazariy va uslubiy asoslari (1-2 abzas)",
-  "problem1Condition": "1-masala/topshiriq sharti (${cleanInput.topic} bo'yicha)",
-  "problem1Interpretation": "1-masala yechimi va tahliliy talqini",
-  "problem1Recommendations": ["1-tavsiya", "2-tavsiya"],
-  "problem2Condition": "2-masala/topshiriq sharti",
-  "problem2Interpretation": "2-masala yechimi va tahliliy talqini",
-  "problem2Recommendations": ["1-tavsiya", "2-tavsiya"],
-  "problem3Condition": "3-masala/topshiriq sharti",
-  "problem3Interpretation": "3-masala yechimi va tahliliy talqini",
-  "problem3Recommendations": ["1-tavsiya", "2-tavsiya"],
-  "problem4Condition": "4-masala/topshiriq sharti",
-  "problem4Interpretation": "4-masala yechimi va tahliliy talqini",
-  "problem4Recommendations": ["1-tavsiya", "2-tavsiya"],
-  "conclusions": ["1-ilmiy xulosa", "2-ilmiy xulosa", "3-ilmiy xulosa", "4-ilmiy xulosa"],
-  "practicalRecommendations": ["1-amaliy tavsiya", "2-amaliy tavsiya", "3-amaliy tavsiya"],
   "references": [
     "1. Darslik / Manba 1",
     "2. Darslik / Manba 2",

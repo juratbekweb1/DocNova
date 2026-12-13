@@ -102,7 +102,37 @@ export interface AmaliyIshTheorySection {
   keyFormulas: Array<{ name: string; formula: string; note: string }>;
 }
 
+/** One step of a worked solution written by the AI for a non-ANOVA topic. */
+export interface AmaliyIshSolutionStep {
+  heading: string;
+  text?: string;
+  items?: string[];
+  formulas?: string[];
+  table?: AmaliyIshTable;
+}
+
+/** A practical problem with a free-form step-by-step solution (any subject, not only ANOVA). */
+export interface AmaliyIshTopicProblem {
+  number: number;
+  title: string;
+  points: string;
+  condition: string;
+  initialTable?: AmaliyIshTable;
+  steps: AmaliyIshSolutionStep[];
+  answer?: string;
+  interpretation: string;
+  recommendations: string[];
+}
+
 export interface AmaliyIshDocument {
+  /**
+   * "anova": the calculated dispersion-analysis sample (the default).
+   * "ai-topic": the AI wrote the whole work for the user's own topic. Then `topicProblems`
+   * holds the problems, and the ANOVA-only parts (`problems`, `excelSection`,
+   * `methodologicalNote`) are empty.
+   */
+  kind?: "anova" | "ai-topic";
+  topicProblems?: AmaliyIshTopicProblem[];
   meta: {
     ministry: string;
     university: string;
@@ -1763,6 +1793,7 @@ export function generateDeterministicAmaliyIsh(
   const defaultRefs = buildDefaultReferences(cleanMeta);
 
   const docWithoutMarkdown: Omit<AmaliyIshDocument, "markdown"> = {
+    kind: "anova",
     meta: cleanMeta,
     methodologicalNote: {
       title:
@@ -1854,6 +1885,70 @@ function renderTableMarkdown(t: AmaliyIshTable): string {
   return `**${t.title}**\n\n${headerLine}\n${sepLine}\n${bodyLines}${t.footerNote ? `\n\n*${t.footerNote}*` : ""}`;
 }
 
+/** The ANOVA work has an Excel chapter; a work the AI wrote for another topic does not. */
+export function hasExcelSection(doc: Pick<AmaliyIshDocument, "excelSection">): boolean {
+  return doc.excelSection.formulas.length > 0 || doc.excelSection.steps.length > 0;
+}
+
+export function keyFormulasTableTitle(doc: Pick<AmaliyIshDocument, "kind" | "meta">): string {
+  const lang = doc.meta.language;
+  if (doc.kind === "ai-topic") {
+    return lang === "ru"
+      ? "Таблица 0. Основные формулы и понятия темы"
+      : lang === "en"
+        ? "Table 0. Key Formulas and Concepts of the Topic"
+        : "Nazariy asoslar: mavzuning asosiy formulalari va tushunchalari";
+  }
+  return lang === "ru"
+    ? "Таблица 0. Ключевые формулы дисперсионного анализа"
+    : lang === "en"
+      ? "Table 0. Key ANOVA Mathematical Formulas"
+      : "Nazariy asoslar: Dispersion tahlilning asosiy matematik formulalari";
+}
+
+export function topicProblemLabels(lang: AmaliyIshDocument["meta"]["language"]) {
+  return {
+    condition: lang === "ru" ? "Условие задачи" : lang === "en" ? "Problem" : "Masala sharti",
+    solution: lang === "ru" ? "Решение" : lang === "en" ? "Solution" : "Yechim",
+    answer: lang === "ru" ? "Ответ" : lang === "en" ? "Answer" : "Javob",
+    interpretation:
+      lang === "ru" ? "Интерпретация" : lang === "en" ? "Interpretation" : "Tahliliy talqin",
+    recommendation: lang === "ru" ? "Рекомендация" : lang === "en" ? "Recommendation" : "Tavsiya",
+  };
+}
+
+function renderTopicProblemMarkdown(
+  p: AmaliyIshTopicProblem,
+  lang: AmaliyIshDocument["meta"]["language"]
+): string {
+  const l = topicProblemLabels(lang);
+  const out: string[] = [];
+  out.push(`## ${p.title}${p.points ? ` (${p.points})` : ""}`);
+  out.push(`**${l.condition}:** ${p.condition}\n`);
+  if (p.initialTable) {
+    out.push(renderTableMarkdown(p.initialTable));
+  }
+  out.push(`\n### ${l.solution}:\n`);
+  for (const step of p.steps) {
+    out.push(`#### ${step.heading}`);
+    if (step.text) out.push(step.text);
+    for (const item of step.items ?? []) out.push(`- ${item}`);
+    for (const f of step.formulas ?? []) out.push(`- \`${f}\``);
+    if (step.table) {
+      out.push("");
+      out.push(renderTableMarkdown(step.table));
+    }
+    out.push("");
+  }
+  if (p.answer) out.push(`> **${l.answer}:** ${p.answer}\n`);
+  out.push(`- **${l.interpretation}:** ${p.interpretation}`);
+  for (const rec of p.recommendations) {
+    out.push(`  - *${l.recommendation}:* ${rec}`);
+  }
+  out.push(`\n---\n`);
+  return out.join("\n");
+}
+
 export function renderAmaliyIshToMarkdown(doc: Omit<AmaliyIshDocument, "markdown">): string {
   const lines: string[] = [];
   const isRu = doc.meta.language === "ru";
@@ -1922,22 +2017,26 @@ export function renderAmaliyIshToMarkdown(doc: Omit<AmaliyIshDocument, "markdown
     lines.push(p);
     lines.push("");
   }
-  lines.push(
-    renderTableMarkdown({
-      title: isRu
-        ? "Таблица 0. Ключевые формулы дисперсионного анализа"
-        : isEn
-          ? "Table 0. Key ANOVA Mathematical Formulas"
-          : "Nazariy asoslar: Dispersion tahlilning asosiy matematik formulalari",
-      headers: [
-        isRu ? "Показатель" : isEn ? "Indicator" : "Ko'rsatkich nomi",
-        isRu ? "Формула" : isEn ? "Formula" : "Matematik formula",
-        isRu ? "Описание" : isEn ? "Description" : "Iqtisodiy-statistik tavsifi",
-      ],
-      rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
-    })
-  );
-  lines.push("");
+  if (doc.theorySection.keyFormulas.length > 0) {
+    lines.push(
+      renderTableMarkdown({
+        title: keyFormulasTableTitle(doc),
+        headers: [
+          isRu ? "Показатель" : isEn ? "Indicator" : "Ko'rsatkich nomi",
+          isRu ? "Формула" : isEn ? "Formula" : "Matematik formula",
+          isRu
+            ? "Описание"
+            : isEn
+              ? "Description"
+              : doc.kind === "ai-topic"
+                ? "Tavsifi"
+                : "Iqtisodiy-statistik tavsifi",
+        ],
+        rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
+      })
+    );
+    lines.push("");
+  }
   lines.push("<!-- PAGE_BREAK -->");
   lines.push("");
 
@@ -1949,6 +2048,10 @@ export function renderAmaliyIshToMarkdown(doc: Omit<AmaliyIshDocument, "markdown
       : "II BOB. AMALIY ISHNING HISOBLASH VA TAHLIL QISMI";
   lines.push(`## ${ch2Title}`);
   lines.push(`*«${doc.meta.topic}» (${doc.meta.situation})*\n`);
+
+  for (const tp of doc.topicProblems ?? []) {
+    lines.push(renderTopicProblemMarkdown(tp, doc.meta.language));
+  }
 
   for (const p of doc.problems) {
     lines.push(`## ${p.title} (${p.points})`);
@@ -1990,41 +2093,45 @@ export function renderAmaliyIshToMarkdown(doc: Omit<AmaliyIshDocument, "markdown
     lines.push(`---\n`);
   }
 
-  // III BOB / ГЛАВА III / CHAPTER III: EXCEL
-  lines.push("<!-- PAGE_BREAK -->");
-  lines.push("");
-  const ch3Title = isRu
-    ? "ГЛАВА III. МЕТОДИКА РАСЧЁТА В СРЕДЕ MICROSOFT EXCEL"
-    : isEn
-      ? "CHAPTER III. COMPUTATIONAL IMPLEMENTATION IN MICROSOFT EXCEL"
-      : "III BOB. AMALIY ISHNI MS EXCEL DASTURIDA BAJARISH METODIKASI";
-  lines.push(`## ${ch3Title}`);
-  lines.push(`### ${doc.excelSection.title}`);
-  lines.push(`*${doc.excelSection.subtitle}*\n`);
-  for (const s of doc.excelSection.steps) {
-    lines.push(`${s}`);
+  // III BOB / ГЛАВА III / CHAPTER III: EXCEL (only the calculated ANOVA work has one)
+  if (hasExcelSection(doc)) {
+    lines.push("<!-- PAGE_BREAK -->");
+    lines.push("");
+    const ch3Title = isRu
+      ? "ГЛАВА III. МЕТОДИКА РАСЧЁТА В СРЕДЕ MICROSOFT EXCEL"
+      : isEn
+        ? "CHAPTER III. COMPUTATIONAL IMPLEMENTATION IN MICROSOFT EXCEL"
+        : "III BOB. AMALIY ISHNI MS EXCEL DASTURIDA BAJARISH METODIKASI";
+    lines.push(`## ${ch3Title}`);
+    lines.push(`### ${doc.excelSection.title}`);
+    lines.push(`*${doc.excelSection.subtitle}*\n`);
+    for (const s of doc.excelSection.steps) {
+      lines.push(`${s}`);
+    }
+    lines.push("");
+    lines.push(
+      renderTableMarkdown({
+        title: doc.excelSection.tableTitle,
+        headers: ["Katak", "Ko'rsatkich", "Formula (EN)", "Formula (RU)", "Natija"],
+        rows: doc.excelSection.formulas.map((f) => [
+          f.cell,
+          f.indicator,
+          f.formulaEn,
+          f.formulaRu,
+          f.result,
+        ]),
+      })
+    );
+    lines.push("");
   }
-  lines.push("");
-  lines.push(
-    renderTableMarkdown({
-      title: doc.excelSection.tableTitle,
-      headers: ["Katak", "Ko'rsatkich", "Formula (EN)", "Formula (RU)", "Natija"],
-      rows: doc.excelSection.formulas.map((f) => [
-        f.cell,
-        f.indicator,
-        f.formulaEn,
-        f.formulaRu,
-        f.result,
-      ]),
-    })
-  );
-  lines.push("");
 
   // XULOSA VA TAVSIYALAR
   lines.push("<!-- PAGE_BREAK -->");
   lines.push("");
   lines.push(`## ${doc.summarySection.title}`);
-  lines.push(renderTableMarkdown(doc.summarySection.comparisonTable));
+  if (doc.summarySection.comparisonTable.rows.length > 0) {
+    lines.push(renderTableMarkdown(doc.summarySection.comparisonTable));
+  }
   lines.push("\n### Asosiy xulosalar:");
   for (const c of doc.summarySection.conclusions) {
     lines.push(`${c}`);
@@ -2181,6 +2288,43 @@ export function buildAmaliyIshWordHtml(doc: AmaliyIshDocument): string {
           ${p.stepE.recommendations.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
         </ul>
         ${renderHtmlChartForWord(p.stepE.chart)}
+      </div>
+    `
+    )
+    .join('<hr style="border:none;border-top:1pt dashed #94a3b8;margin:16pt 0;" />');
+
+  const topicLabels = topicProblemLabels(doc.meta.language);
+  const topicProblemsHtml = (doc.topicProblems ?? [])
+    .map(
+      (p) => `
+      <div style="margin-top:16pt;">
+        <h2 style="font-size:14pt;font-weight:bold;color:#0f172a;border-bottom:1.5pt solid #1e3a8a;padding-bottom:4pt;margin-bottom:8pt;">
+          ${escapeHtml(p.title)}${p.points ? ` (${escapeHtml(p.points)})` : ""}
+        </h2>
+        <p style="font-size:14pt;line-height:1.5;text-align:justify;text-indent:1.25cm;margin-bottom:8pt;">
+          <b>${escapeHtml(topicLabels.condition)}:</b> ${escapeHtml(p.condition)}
+        </p>
+        ${p.initialTable ? renderHtmlTableForWord(p.initialTable) : ""}
+        <h3 style="font-size:13.5pt;font-weight:bold;color:#1e3a8a;margin:10pt 0 4pt 0;">
+          ${escapeHtml(topicLabels.solution)}:
+        </h3>
+        ${p.steps
+          .map(
+            (s) => `
+          <p style="font-size:13.5pt;font-weight:bold;margin:8pt 0 4pt 0;">${escapeHtml(s.heading)}</p>
+          ${s.text ? `<p style="font-size:14pt;line-height:1.5;text-align:justify;text-indent:1.25cm;margin:4pt 0;">${escapeHtml(s.text)}</p>` : ""}
+          ${s.items && s.items.length > 0 ? `<ul style="margin:4pt 0 8pt 18pt;font-size:13pt;line-height:1.45;">${s.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : ""}
+          ${s.formulas && s.formulas.length > 0 ? `<ul style="margin:2pt 0 8pt 18pt;font-size:11.5pt;font-family:'Courier New',monospace;">${s.formulas.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
+          ${s.table ? renderHtmlTableForWord(s.table) : ""}`
+          )
+          .join("")}
+        ${p.answer ? `<p style="font-size:13pt;background:#f1f5f9;border-left:3pt solid #2563eb;padding:6pt 8pt;margin:6pt 0;"><b>${escapeHtml(topicLabels.answer)}:</b> ${escapeHtml(p.answer)}</p>` : ""}
+        <p style="font-size:14pt;line-height:1.5;text-align:justify;text-indent:1.25cm;margin:4pt 0;">
+          <b>${escapeHtml(topicLabels.interpretation)}:</b> ${escapeHtml(p.interpretation)}
+        </p>
+        <ul style="margin:4pt 0 8pt 18pt;font-size:13pt;line-height:1.45;">
+          ${p.recommendations.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
+        </ul>
       </div>
     `
     )
@@ -2355,32 +2499,31 @@ export function buildAmaliyIshWordHtml(doc: AmaliyIshDocument): string {
       )
       .join("")}
 
-    ${renderHtmlTableForWord({
-      title:
-        doc.meta.language === "ru"
-          ? "Таблица 0. Ключевые аналитические формулы дисперсионного анализа"
-          : doc.meta.language === "en"
-            ? "Table 0. Key Analytical Formulas of ANOVA"
-            : "Nazariy asoslar: Dispersion tahlilning asosiy matematik formulalari",
-      headers: [
-        doc.meta.language === "ru"
-          ? "Показатель"
-          : doc.meta.language === "en"
-            ? "Indicator"
-            : "Ko'rsatkich nomi",
-        doc.meta.language === "ru"
-          ? "Формула"
-          : doc.meta.language === "en"
-            ? "Formula"
-            : "Matematik formula",
-        doc.meta.language === "ru"
-          ? "Описание"
-          : doc.meta.language === "en"
-            ? "Description"
-            : "Iqtisodiy-statistik tavsifi",
-      ],
-      rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
-    })}
+    ${
+      doc.theorySection.keyFormulas.length === 0
+        ? ""
+        : renderHtmlTableForWord({
+            title: keyFormulasTableTitle(doc),
+            headers: [
+              doc.meta.language === "ru"
+                ? "Показатель"
+                : doc.meta.language === "en"
+                  ? "Indicator"
+                  : "Ko'rsatkich nomi",
+              doc.meta.language === "ru"
+                ? "Формула"
+                : doc.meta.language === "en"
+                  ? "Formula"
+                  : "Matematik formula",
+              doc.meta.language === "ru"
+                ? "Описание"
+                : doc.meta.language === "en"
+                  ? "Description"
+                  : "Iqtisodiy-statistik tavsifi",
+            ],
+            rows: doc.theorySection.keyFormulas.map((f) => [f.name, f.formula, f.note]),
+          })
+    }
 
     <br clear="all" style="page-break-before:always" />
 
@@ -2398,18 +2541,26 @@ export function buildAmaliyIshWordHtml(doc: AmaliyIshDocument): string {
       <b>${doc.meta.variant}:</b> ${escapeHtml(doc.meta.topic)} (${escapeHtml(doc.meta.situation)})
     </p>
 
-    <div style="border:1pt solid #cbd5e1;background:#f8fafc;padding:10pt 12pt;margin-bottom:14pt;">
+    ${
+      doc.methodologicalNote.rules.length === 0
+        ? ""
+        : `<div style="border:1pt solid #cbd5e1;background:#f8fafc;padding:10pt 12pt;margin-bottom:14pt;">
       <p style="font-size:11pt;font-weight:bold;margin:0 0 4pt 0;color:#1e3a8a;">
         ${escapeHtml(doc.methodologicalNote.title)}:
       </p>
       <ul style="margin:0 0 0 18pt;font-size:10.5pt;line-height:1.4;">
         ${doc.methodologicalNote.rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
       </ul>
-    </div>
+    </div>`
+    }
 
+    ${topicProblemsHtml}
     ${problemsHtml}
 
-    <br clear="all" style="page-break-before:always" />
+    ${
+      !hasExcelSection(doc)
+        ? ""
+        : `<br clear="all" style="page-break-before:always" />
 
     <!-- 4. III BOB: EXCEL BO'LIMI -->
     <h1 style="font-size:15pt;font-weight:bold;text-align:center;color:#000000;margin-bottom:8pt;text-transform:uppercase;">
@@ -2430,7 +2581,8 @@ export function buildAmaliyIshWordHtml(doc: AmaliyIshDocument): string {
     <ol style="margin:4pt 0 10pt 18pt;font-size:11pt;line-height:1.5;">
       ${doc.excelSection.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
     </ol>
-    ${renderHtmlTableForWord(excelTable)}
+    ${renderHtmlTableForWord(excelTable)}`
+    }
 
     <br clear="all" style="page-break-before:always" />
 
@@ -2438,7 +2590,11 @@ export function buildAmaliyIshWordHtml(doc: AmaliyIshDocument): string {
     <h1 style="font-size:15pt;font-weight:bold;text-align:center;color:#000000;margin-bottom:12pt;text-transform:uppercase;">
       ${escapeHtml(doc.summarySection.title)}
     </h1>
-    ${renderHtmlTableForWord(doc.summarySection.comparisonTable)}
+    ${
+      doc.summarySection.comparisonTable.rows.length === 0
+        ? ""
+        : renderHtmlTableForWord(doc.summarySection.comparisonTable)
+    }
 
     <p style="font-size:13.5pt;font-weight:bold;margin:10pt 0 4pt 0;">Ilmiy-amaliy xulosalar:</p>
     ${doc.summarySection.conclusions
