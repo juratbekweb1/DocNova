@@ -24,6 +24,8 @@ const eslintConfig = defineConfig([
     "test-prisma.ts",
     "*.sql",
     "pglite*/**",
+    // Agent git worktrees are full copies of the repo; lint them in place, not here.
+    ".claude/**",
   ]),
   {
     plugins: {
