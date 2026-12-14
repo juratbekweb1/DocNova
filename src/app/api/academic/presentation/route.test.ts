@@ -158,7 +158,7 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     const json = await res.json();
 
     expect(res.status).toBe(200);
-    expect(mockGenerateGeminiJson.mock.calls[0][0]).toContain("SLAYDLAR SONI: 3 ta slayd");
+    expect(mockGenerateGeminiJson.mock.calls[0][0]).toContain("SLAYDLAR SONI: 3");
     expect(json.slidesCount).toBe(3);
     expect(json.slides.map((s: { slideNumber: number }) => s.slideNumber)).toEqual([1, 2, 3]);
   });
@@ -240,6 +240,178 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     await presentationPost(req);
 
     expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(1);
+  });
+
+  it("plans the deck first, then writes the slides in batches with their planned visuals", async () => {
+    const usage = {
+      promptTokenCount: 10,
+      candidatesTokenCount: 10,
+      totalTokenCount: 20,
+      durationMs: 1,
+    };
+    const outline = {
+      slides: [
+        {
+          n: 1,
+          type: "title",
+          sectionLabel: "Ilmiy taqdimot",
+          title: "Bosh",
+          focus: "f",
+          visual: "photo",
+        },
+        {
+          n: 2,
+          type: "content",
+          sectionLabel: "I. Asos",
+          title: "Dolzarblik",
+          focus: "f",
+          visual: "chart",
+        },
+        {
+          n: 3,
+          type: "section",
+          sectionLabel: "I BO‘LIM | ASOS",
+          title: "Bo‘lim",
+          focus: "f",
+          visual: "photo",
+        },
+        {
+          n: 4,
+          type: "content",
+          sectionLabel: "I. Asos",
+          title: "Usullar",
+          focus: "f",
+          visual: "table",
+        },
+        {
+          n: 5,
+          type: "content",
+          sectionLabel: "I. Asos",
+          title: "Jarayon",
+          focus: "f",
+          visual: "steps",
+        },
+        {
+          n: 6,
+          type: "content",
+          sectionLabel: "I. Asos",
+          title: "Tavsif",
+          focus: "f",
+          visual: "photo",
+        },
+        {
+          n: 7,
+          type: "content",
+          sectionLabel: "I. Asos",
+          title: "Natija",
+          focus: "f",
+          visual: "chart",
+        },
+        {
+          n: 8,
+          type: "conclusion",
+          sectionLabel: "Xulosa",
+          title: "Xulosa",
+          focus: "f",
+          visual: "cards",
+        },
+      ],
+    };
+    const chart = {
+      type: "bar",
+      title: "T",
+      labels: ["A", "B"],
+      series: [{ name: "S", values: [1, 2] }],
+    };
+    const slide = (n: number) => ({
+      n,
+      title: `Slayd ${n}`,
+      cards: [{ heading: "K", points: ["p"] }],
+      chart,
+      speakerNotes: "nutq",
+      imageQuery: "students classroom",
+    });
+    mockGenerateGeminiJson
+      .mockResolvedValueOnce({ data: outline, modelUsed: "gemini-test", usage })
+      .mockResolvedValueOnce({
+        data: { slides: [1, 2, 3, 4, 5, 6].map(slide) },
+        modelUsed: "gemini-test",
+        usage,
+      })
+      .mockResolvedValueOnce({
+        data: { slides: [7, 8].map(slide) },
+        modelUsed: "gemini-test",
+        usage,
+      });
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Yashil energetika", slidesCount: 8 }),
+    });
+    const res = await presentationPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(3);
+    expect(mockGenerateGeminiJson.mock.calls[0][0]).toContain("REJASINI");
+    expect(json.slides.map((s: { type: string }) => s.type)).toEqual([
+      "title",
+      "content",
+      "section",
+      "content",
+      "content",
+      "content",
+      "content",
+      "conclusion",
+    ]);
+    // Charts stay only on the slides the outline planned them for.
+    expect(json.slides.map((s: { chart?: unknown }) => Boolean(s.chart))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(json.slides[2].sectionLabel).toBe("I BO‘LIM | ASOS");
+    expect(mockTrackAIUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "SUCCESS", inputTokens: 30, outputTokens: 30 })
+    );
+  });
+
+  it("fills a small share of unwritten slides from the outline instead of failing", async () => {
+    const usage = {
+      promptTokenCount: 1,
+      candidatesTokenCount: 1,
+      totalTokenCount: 2,
+      durationMs: 1,
+    };
+    const slides = Array.from({ length: 6 }, (_, i) => ({
+      n: i + 1,
+      title: `S${i + 1}`,
+      cards: [{ heading: "K", points: ["p"] }],
+    }));
+    mockGenerateGeminiJson
+      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
+      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
+      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
+      .mockResolvedValueOnce({ data: { slides: slides.slice(0, 5) }, modelUsed: "m", usage });
+
+    const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "Yashil energetika", slidesCount: 6 }),
+    });
+    const res = await presentationPost(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.slides).toHaveLength(6);
+    expect(json.slides[5].type).toBe("conclusion");
+    expect(json.slides[5].title).toBe("Xulosa va tavsiyalar");
   });
 
   it("allows unauthenticated POST /api/academic/export-docx so /academic/image-topics downloads work without login", async () => {

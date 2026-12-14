@@ -472,6 +472,22 @@ export function extractJsonText(raw: string): string {
   if (codeBlockMatch && codeBlockMatch[1]) return codeBlockMatch[1].trim();
   const firstBrace = raw.indexOf("{");
   const lastBrace = raw.lastIndexOf("}");
+  // A top-level array reply ([{...}, {...}]): cutting it at the braces would drop the brackets.
+  const firstBracket = raw.indexOf("[");
+  const lastBracket = raw.lastIndexOf("]");
+  if (
+    firstBracket !== -1 &&
+    lastBracket > firstBracket &&
+    (firstBrace === -1 || firstBracket < firstBrace)
+  ) {
+    const candidate = raw.slice(firstBracket, lastBracket + 1).trim();
+    try {
+      JSON.parse(candidate);
+      return candidate;
+    } catch {
+      // not an array after all: fall through to the object cut
+    }
+  }
   if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
     return raw.slice(firstBrace, lastBrace + 1).trim();
   }

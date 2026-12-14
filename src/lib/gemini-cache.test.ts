@@ -22,5 +22,7 @@ describe("Gemini duplicate cache", () => {
   it("pulls the JSON out of a fenced block or the outer braces", () => {
     expect(extractJsonText('```json\n{"a":1}\n```')).toBe('{"a":1}');
     expect(extractJsonText('oldin {"a":{"b":2}} keyin')).toBe('{"a":{"b":2}}');
+    expect(extractJsonText('[{"n":1},{"n":2}]')).toBe('[{"n":1},{"n":2}]');
+    expect(extractJsonText('[izoh] {"a":1}')).toBe('{"a":1}');
   });
 });

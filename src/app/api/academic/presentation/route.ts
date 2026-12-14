@@ -10,7 +10,20 @@ import {
 } from "@/lib/limits";
 import { generateGeminiJson, GeminiError } from "@/lib/gemini";
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
-import { cleanImageQuery, findSlideImages, type SlideImage } from "@/lib/academic/slide-images";
+import { cleanImageQuery, findSlideImages } from "@/lib/academic/slide-images";
+import { normalizeSlide } from "@/lib/academic/deck/normalize";
+import {
+  buildOutlinePrompt,
+  buildSlidesPrompt,
+  fallbackOutline,
+  normalizeOutline,
+  slidesOf,
+  type DeckPromptInput,
+  type OutlineSlide,
+} from "@/lib/academic/deck/prompt";
+import type { PresentationStyle, SlideItem } from "@/lib/academic/deck/types";
+
+export type { SlideItem } from "@/lib/academic/deck/types";
 
 // Gemini may take up to ~2 minutes for long decks with speaker notes.
 export const maxDuration = 180;
@@ -21,6 +34,14 @@ const AI_TIME_BUDGET_MS = 150_000;
 const MIN_ATTEMPT_MS = 30_000;
 /** One temperature per attempt; each also makes a fresh request rather than a cached one. */
 const ATTEMPT_TEMPERATURES = [0.2, 0.35, 0.5];
+/** Slides written per AI call; batches run in parallel. */
+const BATCH_SIZE = 6;
+const MAX_PARALLEL_BATCHES = 4;
+/** Share of slides that may fall back to the outline before the whole deck counts as failed. */
+const MAX_MISSING_SHARE = 0.25;
+
+const SYSTEM_INSTRUCTION =
+  "Siz oliy ta'lim uchun professional ilmiy taqdimotlar tayyorlovchi ekspertsiz. Matn faqat berilgan mavzuga 100% qat'iy bog'langan, ixcham va aniq bo'lsin. Faqat JSON formatida javob bering.";
 
 /** Failures a second attempt cannot fix: the user's AI budget, quota or a missing key. */
 function isFinalAiError(error: unknown): boolean {
@@ -30,34 +51,12 @@ function isFinalAiError(error: unknown): boolean {
   );
 }
 
-export interface SlideItem {
-  slideNumber: number;
-  type:
-    | "title"
-    | "problem"
-    | "goals"
-    | "methodology"
-    | "content"
-    | "comparison"
-    | "roadmap"
-    | "conclusion"
-    | "qa";
-  title: string;
-  subtitle?: string;
-  badge?: string;
-  bulletPoints: string[];
-  speakerNotes: string;
-  highlightMetric?: string;
-  /** Short English search phrase for the slide photo (written by the AI). */
-  imageQuery?: string;
-  /** Topic-matching photo; missing when none was found. */
-  image?: SlideImage;
-}
+class FinalAiError extends Error {}
 
 export interface PresentationResponse {
   success: boolean;
   topic: string;
-  style: "academic" | "modern" | "minimalist";
+  style: PresentationStyle;
   slidesCount: number;
   language: string;
   slides: SlideItem[];
@@ -67,6 +66,99 @@ export interface PresentationResponse {
     outputTokens: number;
     durationMs: number;
   };
+}
+
+interface Tally {
+  inputTokens: number;
+  outputTokens: number;
+  modelUsed: string;
+}
+
+/**
+ * One JSON request with up to three attempts (a new temperature each time, so
+ * a retry is never the cached broken reply). Returns null when every attempt
+ * failed; throws FinalAiError when retrying cannot help.
+ */
+async function requestJson<T>(
+  prompt: string,
+  maxOutputTokens: number,
+  startTime: number,
+  tally: Tally,
+  isValid: (data: T) => boolean,
+  label: string
+): Promise<T | null> {
+  for (let attempt = 0; attempt < ATTEMPT_TEMPERATURES.length; attempt++) {
+    const remainingMs = AI_TIME_BUDGET_MS - (Date.now() - startTime);
+    if (attempt > 0 && remainingMs < MIN_ATTEMPT_MS) break;
+    try {
+      const res = await generateGeminiJson<T>(prompt, {
+        temperature: ATTEMPT_TEMPERATURES[attempt],
+        maxOutputTokens,
+        timeoutMs: Math.min(AI_TIME_BUDGET_MS, Math.max(MIN_ATTEMPT_MS, remainingMs)),
+        systemInstruction: SYSTEM_INSTRUCTION,
+      });
+      tally.inputTokens += res.usage.promptTokenCount;
+      tally.outputTokens += res.usage.candidatesTokenCount;
+      tally.modelUsed = res.modelUsed;
+      if (res.data && isValid(res.data)) return res.data;
+    } catch (err) {
+      console.warn(`[GEMINI_PRESENTATION_FAILED] ${label} attempt ${attempt + 1}`, err);
+      if (isFinalAiError(err)) throw new FinalAiError();
+    }
+  }
+  return null;
+}
+
+/** Runs `tasks` with at most `limit` in flight. */
+async function runLimited<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> {
+  const results: T[] = new Array(tasks.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, tasks.length) }, async () => {
+    while (next < tasks.length) {
+      const i = next++;
+      results[i] = await tasks[i]();
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+function hasSlides(data: unknown): boolean {
+  return (slidesOf(data)?.length ?? 0) > 0;
+}
+
+/** Keeps only the visual the outline chose, so the deck keeps its planned variety. */
+function applyOutline(slide: SlideItem, plan: OutlineSlide): SlideItem {
+  const out: SlideItem = {
+    ...slide,
+    type: plan.type,
+    sectionLabel: slide.sectionLabel || plan.sectionLabel,
+  };
+  if (plan.type === "content") {
+    if (plan.visual !== "chart") delete out.chart;
+    if (plan.visual !== "table") delete out.table;
+    if (plan.visual !== "steps") delete out.steps;
+  } else {
+    delete out.chart;
+    delete out.table;
+    delete out.steps;
+  }
+  return out;
+}
+
+/** A slide built from the outline alone, for the rare batch the AI could not write. */
+function outlineOnlySlide(plan: OutlineSlide, index: number, total: number): SlideItem {
+  return normalizeSlide(
+    {
+      type: plan.type,
+      title: plan.title,
+      sectionLabel: plan.sectionLabel,
+      cards: plan.type === "title" ? undefined : [{ heading: plan.title, points: [plan.focus] }],
+      subtitle: plan.type === "title" ? plan.focus : undefined,
+    },
+    index,
+    total
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -137,102 +229,74 @@ export async function POST(req: NextRequest) {
       100
     );
     const cleanTopic = topic.trim();
-
-    const prompt = `
-Siz oliy ta'lim va ilmiy konferensiyalar uchun professional prezentatsiyalar (slaydlar) tayyorlovchi yetakchi ekspertsiz.
-Quyidagi parametrlarga asosan akademik taqdimot (PowerPoint) slaydlar to'plamini tuzing:
-
-MAVZU: "${cleanTopic}"
-QO'SHIMCHA MATN / KURSER ISHI KONTENTI: ${sourceText ? `"${sourceText.slice(0, 3000)}"` : "Mavzu asosida to'liq ilmiy apparat bilan tuzilsin"}
-SLAYDLAR SONI: ${count} ta slayd
-DIZAYN USLUBI: ${style} (academic: qat'iy akademik, modern: zamonaviy texnologik, minimalist: lakonik aniq)
-TAQDIMOT TURI: ${presentationType} (Himoya / Diplom ishi / Konferensiya)
-TIL: ${language === "ru" ? "Rus tili" : language === "uz-cyrl" ? "O'zbek tili (kirill)" : language === "en" ? "Ingliz tili" : "O'zbek tili (lotin)"}
-
-QAT'IY TALAB VA CHEKLOV (MAVZUGA 100% QAT'IY MOSLIK):
-- Taqdimotdagi barcha ${count} ta slayd FAQAT VA FAQAT «${cleanTopic}» mavzusiga bag'ishlanishi shart!
-- Har bir slayd sarlavhasi, 3-4 ta asosiy tezisi va ma'ruzachi nutqi (Speaker Notes) bevosita «${cleanTopic}»ning chuqur ilmiy va amaliy tahliliga bag'ishlansin.
-- Hech qanday begona yoki mavzudan tashqari umumiy mavzularga chalg'ish qat'iyan man etiladi.
-
-HAR BIR SLAYD UCHUN TALABLAR:
-1. "slideNumber": 1 dan ${count} gacha ketma-ketlik.
-2. "type": "title" (1-slayd), "problem" (2-slayd), "goals", "methodology", "content", "comparison", "roadmap", "conclusion", "qa" (oxirgi savol-javob slaydi).
-3. "title": Qisqa va jarangdor ilmiy sarlavha (maksimal 7-9 so'z, «${cleanTopic}»ga bog'langan).
-4. "subtitle": Kichik yo'naltiruvchi sarlavha yoki modul nomi.
-5. "badge": Kichik toifa belgisi (masalan: "01 / Kirish", "Nazariy apparat", "Amaliy tahlil", "Tavsiyalar").
-6. "bulletPoints": Aniq 3 yoki 4 ta asosiy tezis (har bir tezis bitta qatorda, ixcham va tushunarli, aniq ilmiy atamalar bilan).
-7. "speakerNotes": Ma'ruzachi (talaba) ushbu slayd davomida komissiya oldida 1-1.5 daqiqa davomida so'zlaydigan to'liq, ravon nutq matni (Speaker Notes).
-8. "highlightMetric": Muhim statistik ko'rsatkich yoki ilmiy natija xulosasi (masalan: "+28% samaradorlik", "100% GOST moslik", "3 ta asosiy yechim").
-9. "imageQuery": Slayd uchun foto qidiruv so'zi — FAQAT INGLIZ TILIDA, 2-4 so'z, «${cleanTopic}» mavzusiga va shu slayd mazmuniga mos, suratga olish mumkin bo'lgan aniq narsa yoki joy (masalan: "solar power plant", "bank office customers", "students in classroom", "server room"). Mavhum so'zlar (strategy, analysis, concept, future, success) ishlatmang. Xulosa va savol-javob slaydlarida ham mavzuning asosiy obyektini yozing (masalan: "wind turbines sunset").
-
-JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
-{
-  "slides": [
-    {
-      "slideNumber": 1,
-      "type": "title",
-      "title": "${cleanTopic}",
-      "subtitle": "Ilmiy-amaliy tadqiqot natijalari va takliflar",
-      "badge": "Taqdimot",
-      "bulletPoints": [
-        "Tadqiqot maqsadi va dolzarbligi",
-        "Amaliy tahliliy natijalar",
-        "Ishlab chiqilgan tavsiyalar va yechimlar"
-      ],
-      "speakerNotes": "Hurmatli Davlat attestatsiya komissiyasi a'zolari! E'tiboringizga '${cleanTopic}' mavzusidagi ilmiy ishim taqdimotini havola etishga ijozat bergaysiz...",
-      "highlightMetric": "2026-yil",
-      "imageQuery": "university lecture hall"
-    }
-  ]
-}
-`;
+    const input: DeckPromptInput = {
+      topic: cleanTopic,
+      count,
+      language: typeof language === "string" ? language : "uz",
+      presentationType: typeof presentationType === "string" ? presentationType : "defense",
+      sourceText: typeof sourceText === "string" ? sourceText : "",
+    };
+    const tally: Tally = {
+      inputTokens: 0,
+      outputTokens: 0,
+      modelUsed: "docnova-presentation-engine",
+    };
 
     let generatedSlides: SlideItem[] | null = null;
-    let modelUsed = "docnova-presentation-engine";
-    let inputTokens = Math.ceil(prompt.length / 4);
-    let outputTokens = 0;
-    const status = "SUCCESS" as const;
-    const errorCode: string | undefined = undefined;
-
-    // The model sometimes returns broken JSON or no slides; try again (up to 3 times, within the
-    // time budget) before telling the user the AI is busy.
-    for (let attempt = 0; attempt < ATTEMPT_TEMPERATURES.length && !generatedSlides; attempt++) {
-      const remainingMs = AI_TIME_BUDGET_MS - (Date.now() - startTime);
-      if (attempt > 0 && remainingMs < MIN_ATTEMPT_MS) break;
-      try {
-        const res = await generateGeminiJson<{ slides: SlideItem[] }>(prompt, {
-          temperature: ATTEMPT_TEMPERATURES[attempt],
-          maxOutputTokens: 12288,
-          timeoutMs: Math.min(AI_TIME_BUDGET_MS, Math.max(MIN_ATTEMPT_MS, remainingMs)),
-          systemInstruction:
-            "Siz oliy ta'lim va ilmiy konferensiyalar uchun professional slaydlar va ma'ruzachi nutqi (Speaker Notes) yozuvchi professsiz. Matn faqat berilgan mavzuga 100% qat'iy bog'langan bo'lsin. Faqat JSON formatida javob bering.",
-        });
-
-        if (res.data && Array.isArray(res.data.slides) && res.data.slides.length > 0) {
-          generatedSlides = res.data.slides.map((s, idx) => ({
-            slideNumber: idx + 1,
-            type: (typeof s.type === "string" ? s.type : "content") as SlideItem["type"],
-            title: typeof s.title === "string" ? s.title : `Slayd ${idx + 1}`,
-            subtitle: typeof s.subtitle === "string" ? s.subtitle : undefined,
-            badge: typeof s.badge === "string" ? s.badge : `0${idx + 1} / Modul`,
-            bulletPoints: Array.isArray(s.bulletPoints)
-              ? s.bulletPoints.map((b) => String(b))
-              : ["Asosiy tezis va ilmiy asoslar"],
-            speakerNotes:
-              typeof s.speakerNotes === "string" && s.speakerNotes.trim().length > 0
-                ? s.speakerNotes
-                : "Hurmatli komissiya a'zolari! Ushbu slaydda keltirilgan ilmiy xulosalar va tahliliy natijalar mavzuning dolzarbligini amaliy jihatdan tasdiqlaydi.",
-            highlightMetric: typeof s.highlightMetric === "string" ? s.highlightMetric : undefined,
-            imageQuery: cleanImageQuery(s.imageQuery) || undefined,
-          }));
-          modelUsed = res.modelUsed;
-          inputTokens = res.usage.promptTokenCount;
-          outputTokens = res.usage.candidatesTokenCount;
-        }
-      } catch (geminiErr) {
-        console.warn(`[GEMINI_PRESENTATION_FAILED] attempt ${attempt + 1}`, geminiErr);
-        if (isFinalAiError(geminiErr)) break;
+    try {
+      // 2. Outline of the whole deck (small decks use the fixed structure).
+      let outline = fallbackOutline(cleanTopic, count);
+      if (count >= 4) {
+        const raw = await requestJson<unknown>(
+          buildOutlinePrompt(input),
+          Math.min(8192, 600 + count * 90),
+          startTime,
+          tally,
+          hasSlides,
+          "outline"
+        );
+        outline = normalizeOutline(raw, count, cleanTopic) ?? outline;
       }
+
+      // 3. Full slides, written in parallel batches.
+      const batches: OutlineSlide[][] = [];
+      for (let i = 0; i < outline.length; i += BATCH_SIZE)
+        batches.push(outline.slice(i, i + BATCH_SIZE));
+      const results = await runLimited(
+        batches.map(
+          (batch, b) => () =>
+            requestJson<unknown>(
+              buildSlidesPrompt(input, outline, batch),
+              Math.min(16384, 1200 + batch.length * 1300),
+              startTime,
+              tally,
+              hasSlides,
+              `batch ${b + 1}`
+            )
+        ),
+        MAX_PARALLEL_BATCHES
+      );
+
+      const slides: (SlideItem | null)[] = new Array(count).fill(null);
+      results.forEach((res, b) => {
+        const raws = slidesOf(res) ?? [];
+        batches[b].forEach((planned, k) => {
+          // Prefer the slide the AI numbered n; fall back to its position in the batch.
+          const byNumber = raws.find(
+            (r) => r && typeof r === "object" && (r as { n?: unknown }).n === planned.n
+          );
+          const raw = byNumber ?? raws[k];
+          if (!raw) return;
+          const idx = planned.n - 1;
+          slides[idx] = applyOutline(normalizeSlide(raw, idx, count), planned);
+        });
+      });
+      const missing = slides.filter((s) => s === null).length;
+      if (missing < count && missing / count <= MAX_MISSING_SHARE) {
+        generatedSlides = slides.map((s, i) => s ?? outlineOnlySlide(outline[i], i, count));
+      }
+    } catch (err) {
+      if (!(err instanceof FinalAiError)) throw err;
     }
 
     if (!generatedSlides || generatedSlides.length === 0) {
@@ -254,14 +318,16 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
 
     // One topic-matching photo per slide. Never blocks the deck: on any
     // failure the slides simply go out without photos.
+    const imageQueries = generatedSlides.map((s) => cleanImageQuery(s.imageQuery));
+    generatedSlides = generatedSlides.map((s, i) => ({
+      ...s,
+      imageQuery: imageQueries[i] || undefined,
+    }));
     try {
-      const images = await findSlideImages(
-        generatedSlides.map((s) => s.imageQuery ?? ""),
-        {
-          fallbackQuery: generatedSlides[0]?.imageQuery || cleanTopic,
-          pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
-        }
-      );
+      const images = await findSlideImages(imageQueries, {
+        fallbackQuery: imageQueries.find(Boolean) || cleanTopic,
+        pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
+      });
       generatedSlides = generatedSlides.map((s, i) => {
         const image = images[i];
         return image ? { ...s, image } : s;
@@ -281,25 +347,26 @@ JAVOBNI FAQAT QUYIDAGI VALID JSON FORMATIDA BERING:
       plan,
       feature: "PRESENTATION",
       provider: "gemini",
-      model: modelUsed,
-      status,
-      inputTokens,
-      outputTokens,
+      model: tally.modelUsed,
+      status: "SUCCESS",
+      inputTokens: tally.inputTokens,
+      outputTokens: tally.outputTokens,
       requestDurationMs: duration,
-      errorCode,
     });
 
     return NextResponse.json({
       success: true,
       topic: cleanTopic,
-      style,
+      style: (["academic", "modern", "minimalist"].includes(style)
+        ? style
+        : "academic") as PresentationStyle,
       slidesCount: generatedSlides.length,
-      language,
+      language: input.language,
       slides: generatedSlides,
-      generatedWith: modelUsed,
+      generatedWith: tally.modelUsed,
       usage: {
-        inputTokens,
-        outputTokens,
+        inputTokens: tally.inputTokens,
+        outputTokens: tally.outputTokens,
         durationMs: duration,
       },
     } satisfies PresentationResponse);

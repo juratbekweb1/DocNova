@@ -67,9 +67,9 @@ async function generateDeck() {
   await screen.findByText("Slayd rasmi:");
 }
 
-/** The photo in the single-slide view (the first <img> with the slide title as alt). */
-function singleViewPhoto() {
-  return screen.queryAllByAltText("Quyosh energetikasi")[1] ?? null;
+/** The slide canvases (all-slides view + single view) of the first slide. */
+function slideCanvases() {
+  return screen.queryAllByRole("img", { name: /1-slayd: Quyosh energetikasi/ });
 }
 
 describe("Slide photo panel", () => {
@@ -88,28 +88,28 @@ describe("Slide photo panel", () => {
   it("moves the photo, removes it and brings the site's photo back", async () => {
     await generateDeck();
 
-    // Default: photo on the right, after the text.
+    // The slide is drawn on a canvas, like the exported file.
+    expect(slideCanvases().length).toBeGreaterThan(0);
+
+    // Default: photo on the right; the new layouts offer left or right only.
     const right = screen.getByRole("radio", { name: "O‘ngda" });
     expect(right).toHaveAttribute("aria-checked", "true");
-    expect(singleViewPhoto()?.closest("figure")?.className).not.toContain("order-first");
+    expect(screen.queryByRole("radio", { name: "Matn tagida" })).toBeNull();
 
-    // Left: photo comes first.
     fireEvent.click(screen.getByRole("radio", { name: "Chapda" }));
     expect(screen.getByRole("radio", { name: "Chapda" })).toHaveAttribute("aria-checked", "true");
-    expect(singleViewPhoto()?.closest("figure")?.className).toContain("order-first");
-
-    // Below the text: wide banner after the text.
-    fireEvent.click(screen.getByRole("radio", { name: "Matn tagida" }));
-    const banner = singleViewPhoto()?.closest("figure");
-    expect(banner?.className).not.toContain("order-first");
-    expect(banner?.className).not.toContain("aspect-[4/3]");
+    expect(screen.getByRole("radio", { name: "O‘ngda" })).toHaveAttribute("aria-checked", "false");
 
     // No photo, then the site's photo back.
     fireEvent.click(screen.getByRole("button", { name: /Rasmsiz/i }));
-    await waitFor(() => expect(screen.queryAllByAltText("Quyosh energetikasi")).toHaveLength(0));
-    expect(screen.queryByRole("radiogroup", { name: "Rasm joylashuvi" })).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole("radiogroup", { name: "Rasm joylashuvi" })).toBeNull()
+    );
     fireEvent.click(screen.getByRole("button", { name: /Avtomatik rasm/i }));
-    await waitFor(() => expect(singleViewPhoto()).toHaveAttribute("src", SITE_PHOTO));
+    await waitFor(() =>
+      expect(screen.getByRole("radiogroup", { name: "Rasm joylashuvi" })).toBeInTheDocument()
+    );
+    expect(screen.queryByRole("button", { name: /Avtomatik rasm/i })).toBeNull();
   });
 
   it("opens the device picker from 'O'z rasmimni qo'yish' and rejects non-images", async () => {
@@ -124,9 +124,10 @@ describe("Slide photo panel", () => {
 
     const notAnImage = new File(["hello"], "notes.txt", { type: "text/plain" });
     fireEvent.change(input!, { target: { files: [notAnImage] } });
-    // Not an image: the site's photo stays.
+    // Not an image: the site's photo stays (so there is nothing to bring back).
     await new Promise((r) => setTimeout(r, 50));
-    expect(singleViewPhoto()).toHaveAttribute("src", SITE_PHOTO);
+    expect(screen.getByRole("radiogroup", { name: "Rasm joylashuvi" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Avtomatik rasm/i })).toBeNull();
   });
 
   it("fileToSlideImage refuses files that are not pictures", async () => {
