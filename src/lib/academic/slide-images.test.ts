@@ -91,6 +91,38 @@ describe("findSlideImages", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("tries shorter forms of a phrase that finds nothing, and shares spare photos", async () => {
+    const searched: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request) => {
+        const q = new URL(String(url)).searchParams.get("gsrsearch") ?? "";
+        searched.push(q.replace(" filetype:bitmap", ""));
+        // Only the short form "kindergarten teacher" has results (two photos).
+        return q.startsWith("kindergarten teacher filetype")
+          ? wikimediaResponse([
+              wikimediaPage(1, "Kindergarten teacher with children.jpg"),
+              wikimediaPage(2, "Kindergarten teacher outdoors.jpg"),
+            ])
+          : wikimediaResponse([]);
+      })
+    );
+
+    const result = await findSlideImages(
+      ["kindergarten teacher reading circle", "quantum flux capacitor", "anything"],
+      { wanted: [true, true, false] }
+    );
+
+    expect(searched).toContain("kindergarten teacher reading circle");
+    expect(searched).toContain("kindergarten teacher");
+    expect(result[0]?.url).toContain("Kindergarten%20teacher%20with%20children");
+    // Nothing found for slide 2: it gets the deck's spare photo instead of none.
+    expect(result[1]?.url).toContain("Kindergarten%20teacher%20outdoors");
+    // Slide 3 shows no photo, so it is not searched at all.
+    expect(result[2]).toBeNull();
+    expect(searched.some((q) => q.startsWith("anything"))).toBe(false);
+  });
+
   it("returns null for a slide when nothing is found or the network fails", async () => {
     vi.stubGlobal(
       "fetch",

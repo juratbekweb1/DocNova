@@ -237,6 +237,23 @@ export function cleanImageQuery(raw: unknown): string {
     .slice(0, 60);
 }
 
+/**
+ * The phrase itself, then shorter forms of it. Commons search needs every word to match, so
+ * AI phrases like "kindergarten teacher reading circle" often find nothing while
+ * "kindergarten teacher" finds good photos. One word alone brought off-topic photos.
+ */
+export function queryVariants(query: string): string[] {
+  const all = query.split(" ").filter(Boolean);
+  const key = all.filter((w) => w.length >= 3 && !STOP_WORDS.has(w.toLowerCase()));
+  const variants = [
+    query,
+    key.slice(0, 3).join(" "),
+    key.slice(0, 2).join(" "),
+    key.slice(-2).join(" "),
+  ];
+  return Array.from(new Set(variants.filter(Boolean)));
+}
+
 async function mapWithConcurrency<T, R>(
   items: T[],
   limit: number,
@@ -259,6 +276,8 @@ export interface FindSlideImagesOptions {
   fallbackQuery?: string;
   timeoutMs?: number;
   pexelsApiKey?: string;
+  /** Slides that show a photo; the others get null without a search. Default: all. */
+  wanted?: boolean[];
 }
 
 /**
@@ -267,7 +286,7 @@ export interface FindSlideImagesOptions {
  */
 export async function findSlideImages(
   queries: string[],
-  { fallbackQuery = "", timeoutMs = 9000, pexelsApiKey }: FindSlideImagesOptions = {}
+  { fallbackQuery = "", timeoutMs = 10_000, pexelsApiKey, wanted }: FindSlideImagesOptions = {}
 ): Promise<(SlideImage | null)[]> {
   if (queries.length === 0) return [];
   const signal = AbortSignal.timeout(timeoutMs);
@@ -295,37 +314,38 @@ export async function findSlideImages(
   };
 
   const cleanFallback = cleanImageQuery(fallbackQuery);
-  const effective = queries.map((q) => cleanImageQuery(q) || cleanFallback);
+  const isWanted = (i: number) => wanted?.[i] ?? true;
+  const effective = queries.map((q, i) => (isWanted(i) ? cleanImageQuery(q) || cleanFallback : ""));
 
-  // Search everything first (in parallel), then hand out photos in slide order
-  // so no two slides show the same picture.
-  const primary = await mapWithConcurrency(effective, 6, search);
-  const shortQueries = effective.map((q) => q.split(" ").slice(0, 2).join(" "));
-  const retry = await mapWithConcurrency(
-    effective.map((q, i) =>
-      primary[i].length === 0 && shortQueries[i] !== q ? shortQueries[i] : ""
-    ),
-    6,
-    search
-  );
-  const fallbackPool = cleanFallback ? await search(cleanFallback) : [];
-
-  const used = new Set<string>();
-  return effective.map((_, i) => {
-    const pools = [primary[i], retry[i], fallbackPool];
-    for (const pool of pools) {
-      const pick = pool.find((c) => !used.has(c.url));
-      if (pick) {
-        used.add(pick.url);
-        return {
-          url: pick.url,
-          width: pick.width,
-          height: pick.height,
-          credit: pick.credit,
-          source: pick.source,
-        };
-      }
+  // The first variant of each phrase that finds anything; searched in parallel.
+  const firstHit = async (q: string): Promise<Candidate[]> => {
+    for (const variant of queryVariants(q)) {
+      const found = await search(variant);
+      if (found.length > 0) return found;
     }
-    return null;
-  });
+    return [];
+  };
+  const own = await mapWithConcurrency(effective, 6, firstHit);
+  const fallbackPool = cleanFallback ? await firstHit(cleanFallback) : [];
+
+  // Hand out photos in slide order so no two slides show the same picture.
+  const used = new Set<string>();
+  const take = (pool: Candidate[]): SlideImage | null => {
+    const pick = pool.find((c) => !used.has(c.url));
+    if (!pick) return null;
+    used.add(pick.url);
+    return {
+      url: pick.url,
+      width: pick.width,
+      height: pick.height,
+      credit: pick.credit,
+      source: pick.source,
+    };
+  };
+  const out = effective.map((q, i) => (q ? take(own[i]) || take(fallbackPool) : null));
+
+  // Slides still without a photo get the best unused photo found for the other slides of the
+  // same deck: those searches were all about this topic too.
+  const leftovers = own.flat().sort((a, b) => b.score - a.score);
+  return out.map((img, i) => (img || !effective[i] ? img : take(leftovers)));
 }

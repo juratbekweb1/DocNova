@@ -12,6 +12,7 @@ import { CANDIDATE_MODELS, generateGeminiJson, GeminiError } from "@/lib/gemini"
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
 import { cleanImageQuery, findSlideImages } from "@/lib/academic/slide-images";
 import { normalizeSlide } from "@/lib/academic/deck/normalize";
+import { slideUsesPhoto } from "@/lib/academic/deck/layout";
 import {
   buildOutlinePrompt,
   buildSlidesPrompt,
@@ -355,6 +356,8 @@ export async function POST(req: NextRequest) {
       const images = await findSlideImages(imageQueries, {
         fallbackQuery: imageQueries.find(Boolean) || cleanTopic,
         pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
+        // Charts, tables and steps leave no room for a photo: no search for those slides.
+        wanted: generatedSlides.map(slideUsesPhoto),
       });
       generatedSlides = generatedSlides.map((s, i) => {
         const image = images[i];
