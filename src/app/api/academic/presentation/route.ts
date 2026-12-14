@@ -8,7 +8,7 @@ import {
   deductUserAiCredit,
   getUserSubscription,
 } from "@/lib/limits";
-import { generateGeminiJson, GeminiError } from "@/lib/gemini";
+import { CANDIDATE_MODELS, generateGeminiJson, GeminiError } from "@/lib/gemini";
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
 import { cleanImageQuery, findSlideImages } from "@/lib/academic/slide-images";
 import { normalizeSlide } from "@/lib/academic/deck/normalize";
@@ -33,10 +33,27 @@ const AI_TIME_BUDGET_MS = 150_000;
 /** A new attempt is only started when at least this much of the budget is left. */
 const MIN_ATTEMPT_MS = 30_000;
 /** One temperature per attempt; each also makes a fresh request rather than a cached one. */
-const ATTEMPT_TEMPERATURES = [0.2, 0.35, 0.5];
-/** Slides written per AI call; batches run in parallel. */
-const BATCH_SIZE = 6;
-const MAX_PARALLEL_BATCHES = 4;
+const ATTEMPT_TEMPERATURES = [0.2, 0.35, 0.5, 0.3, 0.45, 0.25];
+/**
+ * The first attempts stay on the primary (fast) model: it writes a 6-slide batch in ~20 s,
+ * while the fallback model needs ~100 s for the same batch, which used to run the whole deck
+ * out of time after one short "503 high demand" spike. Only the last attempt may fall back.
+ */
+const PRIMARY_ONLY_ATTEMPTS = ATTEMPT_TEMPERATURES.length - 1;
+/** Primary-model attempt time: ~10 s plus the time to write the reply (~6 ms a token). */
+const primaryTimeoutMs = (maxOutputTokens: number) =>
+  Math.min(90_000, Math.max(45_000, 10_000 + maxOutputTokens * 6));
+/**
+ * Pause before each retry, so a demand spike can pass. "503 high demand" replies come back at
+ * once and cost nothing, so several spaced retries fit in the time budget (none in unit tests).
+ */
+const retryDelayMs = (attempt: number) =>
+  process.env.VITEST || attempt === 0 ? 0 : attempt * 2_000 + Math.random() * 1_000;
+/** Slides written per AI call; batches run in parallel. Big decks (50, 100 slides) use
+ * bigger batches and more of them at once, or they would not finish in time. */
+const batchPlan = (count: number) =>
+  count > 30 ? { size: 10, parallel: 6 } : { size: 6, parallel: 4 };
+const MAX_TOPIC_CHARS = 400;
 /** Share of slides that may fall back to the outline before the whole deck counts as failed. */
 const MAX_MISSING_SHARE = 0.25;
 
@@ -75,7 +92,7 @@ interface Tally {
 }
 
 /**
- * One JSON request with up to three attempts (a new temperature each time, so
+ * One JSON request with up to six attempts (a new temperature each time, so
  * a retry is never the cached broken reply). Returns null when every attempt
  * failed; throws FinalAiError when retrying cannot help.
  */
@@ -88,14 +105,19 @@ async function requestJson<T>(
   label: string
 ): Promise<T | null> {
   for (let attempt = 0; attempt < ATTEMPT_TEMPERATURES.length; attempt++) {
+    const delay = retryDelayMs(attempt);
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     const remainingMs = AI_TIME_BUDGET_MS - (Date.now() - startTime);
     if (attempt > 0 && remainingMs < MIN_ATTEMPT_MS) break;
+    const primaryOnly = attempt < PRIMARY_ONLY_ATTEMPTS && CANDIDATE_MODELS.length > 1;
+    const budgetMs = Math.min(AI_TIME_BUDGET_MS, Math.max(MIN_ATTEMPT_MS, remainingMs));
     try {
       const res = await generateGeminiJson<T>(prompt, {
         temperature: ATTEMPT_TEMPERATURES[attempt],
         maxOutputTokens,
-        timeoutMs: Math.min(AI_TIME_BUDGET_MS, Math.max(MIN_ATTEMPT_MS, remainingMs)),
+        timeoutMs: primaryOnly ? Math.min(budgetMs, primaryTimeoutMs(maxOutputTokens)) : budgetMs,
         systemInstruction: SYSTEM_INSTRUCTION,
+        ...(primaryOnly ? { models: [CANDIDATE_MODELS[0]] } : {}),
       });
       tally.inputTokens += res.usage.promptTokenCount;
       tally.outputTokens += res.usage.candidatesTokenCount;
@@ -209,7 +231,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "So'rov noto'g'ri yuborildi." }, { status: 400 });
+    }
     const {
       topic,
       sourceText = "",
@@ -228,7 +253,8 @@ export async function POST(req: NextRequest) {
       Math.max(Number.isFinite(parsedCount) && parsedCount > 0 ? parsedCount : 10, 1),
       100
     );
-    const cleanTopic = topic.trim();
+    // Topics are a line or two; the cap keeps a pasted essay from inflating every AI prompt.
+    const cleanTopic = topic.trim().replace(/\s+/g, " ").slice(0, MAX_TOPIC_CHARS);
     const input: DeckPromptInput = {
       topic: cleanTopic,
       count,
@@ -249,7 +275,8 @@ export async function POST(req: NextRequest) {
       if (count >= 4) {
         const raw = await requestJson<unknown>(
           buildOutlinePrompt(input),
-          Math.min(8192, 600 + count * 90),
+          // ~100 tokens per planned slide; 8192 cut 100-slide plans short.
+          Math.min(16384, 800 + count * 130),
           startTime,
           tally,
           hasSlides,
@@ -259,9 +286,10 @@ export async function POST(req: NextRequest) {
       }
 
       // 3. Full slides, written in parallel batches.
+      const plan = batchPlan(count);
       const batches: OutlineSlide[][] = [];
-      for (let i = 0; i < outline.length; i += BATCH_SIZE)
-        batches.push(outline.slice(i, i + BATCH_SIZE));
+      for (let i = 0; i < outline.length; i += plan.size)
+        batches.push(outline.slice(i, i + plan.size));
       const results = await runLimited(
         batches.map(
           (batch, b) => () =>
@@ -274,7 +302,7 @@ export async function POST(req: NextRequest) {
               `batch ${b + 1}`
             )
         ),
-        MAX_PARALLEL_BATCHES
+        plan.parallel
       );
 
       const slides: (SlideItem | null)[] = new Array(count).fill(null);

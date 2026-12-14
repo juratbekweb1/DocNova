@@ -196,6 +196,80 @@ function cardNeed(card: SlideCard, w: number, size: number): number {
   return h;
 }
 
+const MIN_SIZE = 6.5;
+
+/** Cuts text at a word boundary to about `share` of its length and adds "…". */
+function shorten(text: string, share: number): string {
+  const target = Math.max(12, Math.floor(text.replace(/…$/, "").length * share));
+  const base = text.replace(/…$/, "");
+  if (base.length <= target) return base.length > 12 ? base.slice(0, -4).trimEnd() + "…" : base;
+  const cut = base.slice(0, target);
+  const space = cut.lastIndexOf(" ");
+  return (space > target * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.–-]+$/, "") + "…";
+}
+
+/** `text` shortened with "…" until it fits `w` x `h` at `min` pt. */
+function fitShort(text: string, w: number, h: number, min: number, bold = false): string {
+  let out = text;
+  for (let guard = 0; guard < 40 && out.length > 14; guard++) {
+    if (textHeight([plain(out, { bold })], w, min) <= h) break;
+    out = shorten(out, 0.85);
+  }
+  return out;
+}
+
+/**
+ * Cards whose text fits once `fits` says yes at the smallest font: the longest point is cut
+ * first, then the last point of the fullest card is dropped. Too much AI text would otherwise
+ * spill out of the card in PowerPoint. The slide's full text stays in the editor.
+ */
+function trimCards(cards: SlideCard[], fits: (cards: SlideCard[]) => boolean): SlideCard[] {
+  if (fits(cards)) return cards;
+  let out = cards.map((c) => ({ heading: c.heading, points: [...c.points] }));
+  for (let guard = 0; guard < 200 && !fits(out); guard++) {
+    let ci = -1;
+    let pi = -1;
+    let longest = 0;
+    out.forEach((c, i) =>
+      c.points.forEach((p, j) => {
+        if (p.length > longest) {
+          longest = p.length;
+          ci = i;
+          pi = j;
+        }
+      })
+    );
+    if (longest > 40) {
+      out[ci].points[pi] = shorten(out[ci].points[pi], 0.8);
+      continue;
+    }
+    const fullest = out.reduce(
+      (best, c, i) => (c.points.length > out[best].points.length ? i : best),
+      0
+    );
+    if (out[fullest].points.length > 1) {
+      out[fullest].points.pop();
+      continue;
+    }
+    // One short point per card left: shorten headings, then points, as a last resort.
+    const longHead = out.reduce(
+      (best, c, i) => (c.heading.length > out[best].heading.length ? i : best),
+      0
+    );
+    if (out[longHead].heading.length > 20) {
+      out[longHead].heading = shorten(out[longHead].heading, 0.75);
+      continue;
+    }
+    if (longest > 14) {
+      out[ci].points[pi] = shorten(out[ci].points[pi], 0.75);
+      continue;
+    }
+    out = out.map((c) => ({ heading: c.heading, points: [] }));
+    break;
+  }
+  return out;
+}
+
 function cardPrims(
   box: Box,
   card: SlideCard,
@@ -249,6 +323,10 @@ function stackCards(
 ): Prim[] {
   if (cards.length === 0) return [];
   const avail = box.h - GAP * (cards.length - 1);
+  cards = trimCards(
+    cards,
+    (cs) => cs.reduce((sum, c) => sum + cardNeed(c, box.w, MIN_SIZE), 0) <= avail
+  );
   let size = 6.5;
   for (let s = maxSize; s >= 6.5; s -= 0.5) {
     if (cards.reduce((sum, c) => sum + cardNeed(c, box.w, s), 0) <= avail) {
@@ -286,6 +364,7 @@ function rowCards(
 ): Prim[] {
   if (cards.length === 0) return [];
   const w = (box.w - GAP * (cards.length - 1)) / cards.length;
+  cards = cards.map((c) => trimCards([c], ([one]) => cardNeed(one, w, MIN_SIZE) <= box.h)[0]);
   let size = 6.5;
   for (let s = maxSize; s >= 6.5; s -= 0.5) {
     if (cards.every((c) => cardNeed(c, w, s) <= box.h)) {
@@ -408,9 +487,14 @@ function calloutPrims(box: Box, c: SlideCallout, theme: DeckTheme, dark = false)
     bottom -= noteH + 0.03;
   }
   const h = Math.max(0.15, bottom - y);
-  const size = fitSize([plain(c.text, { bold: true })], inner, h, dark ? 9 : 12, 6.5);
+  let body = c.text;
+  for (let guard = 0; guard < 40 && body.length > 14; guard++) {
+    if (textHeight([plain(body, { bold: true })], inner, MIN_SIZE) <= h) break;
+    body = shorten(body, 0.85);
+  }
+  const size = fitSize([plain(body, { bold: true })], inner, h, dark ? 9 : 12, MIN_SIZE);
   prims.push(
-    text({ x: box.x + 0.15, y, w: inner, h }, [plain(c.text)], size, ink, {
+    text({ x: box.x + 0.15, y, w: inner, h }, [plain(body)], size, ink, {
       bold: !dark,
       align: dark ? "left" : "center",
       valign: "middle",
@@ -474,15 +558,17 @@ function tablePrims(table: SlideTable, box: Box, theme: DeckTheme): { prims: Pri
 function stepsPrims(steps: SlideCard[], box: Box, theme: DeckTheme): Prim[] {
   const ARROW = 0.22;
   const w = (box.w - ARROW * (steps.length - 1)) / steps.length;
-  const numbered = steps.map((s, i) => ({
-    // Headings that already start with their number ("1-bosqich: …") keep it.
-    heading: !s.heading
-      ? `${i + 1}-bosqich`
-      : /^\d/.test(s.heading)
-        ? s.heading
-        : `${i + 1}. ${s.heading}`,
-    points: s.points,
-  }));
+  const numbered = steps
+    .map((s, i) => ({
+      // Headings that already start with their number ("1-bosqich: …", "II bosqich") keep it.
+      heading: !s.heading
+        ? `${i + 1}-bosqich`
+        : /^(\d|[IVX]{1,4}[\s.)-])/.test(s.heading)
+          ? s.heading
+          : `${i + 1}. ${s.heading}`,
+      points: s.points,
+    }))
+    .map((c) => trimCards([c], ([one]) => cardNeed(one, w, MIN_SIZE) <= box.h)[0]);
   let size = 6.5;
   for (let s = 9.5; s >= 6.5; s -= 0.5) {
     if (numbered.every((c) => cardNeed(c, w, s) <= box.h)) {
@@ -778,20 +864,20 @@ function coverSlide(slide: SlideItem, opts: LayoutOptions): SlideLayout {
   prims.push(...t.prims);
   let y = t.bottom + 0.12;
   if (slide.subtitle) {
-    const size = fitSize([plain(slide.subtitle)], colW, 0.85, 11, 8);
-    prims.push(
-      text({ x: 0.44, y, w: colW, h: 0.85 }, [plain(slide.subtitle)], size, theme.onDarkMuted)
-    );
+    const sub = fitShort(slide.subtitle, colW, 0.85, 8);
+    const size = fitSize([plain(sub)], colW, 0.85, 11, 8);
+    prims.push(text({ x: 0.44, y, w: colW, h: 0.85 }, [plain(sub)], size, theme.onDarkMuted));
     y += 0.95;
   }
-  const caption = slide.callout?.text || slide.bulletPoints.slice(0, 3).join(" • ");
+  const fullCaption = slide.callout?.text || slide.bulletPoints.slice(0, 3).join(" • ");
   if (photo) {
     prims.push({ kind: "image", x: 4.52, y: 0.85, w: 5.17, h: 2.92, line: theme.accent });
   }
-  if (caption) {
+  if (fullCaption) {
     const box = photo
       ? { x: 4.52, y: 3.88, w: 5.17, h: 0.72 }
       : { x: 0.42, y: Math.max(y, 3.2), w: 9.2, h: 0.72 };
+    const caption = fitShort(fullCaption, box.w - 0.4, box.h - 0.2, 7);
     const size = fitSize([plain(caption)], box.w - 0.4, box.h - 0.2, 9.5, 7);
     prims.push(
       {
@@ -814,8 +900,8 @@ function coverSlide(slide: SlideItem, opts: LayoutOptions): SlideLayout {
     );
   }
   if (opts.author) {
-    const label = opts.author;
     const box = { x: photo ? 4.0 : 0.42, y: 4.8, w: photo ? 5.69 : 9.2, h: 0.5 };
+    const label = fitShort(opts.author, box.w - 0.3, 0.36, 8);
     const size = fitSize([plain(label)], box.w - 0.3, 0.36, 13, 8);
     prims.push(
       {

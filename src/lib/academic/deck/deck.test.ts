@@ -561,3 +561,54 @@ describe("writeDeck", () => {
       writeFileSync(process.env.DECK_SAMPLE_JSON, JSON.stringify(slides));
   });
 });
+
+describe("overfull slides", () => {
+  const long = (n: number) => "so‘z ".repeat(n).trim();
+  const texts = (s: SlideItem, hasPhoto = false) =>
+    layoutSlide(s, { index: 1, total: 5, theme: deckTheme("academic"), hasPhoto }).prims.filter(
+      (p): p is Extract<Prim, { kind: "text" }> => p.kind === "text"
+    );
+
+  it("cuts card text that cannot fit even at the smallest size", () => {
+    const slide = normalizeSlide(
+      {
+        type: "content",
+        title: "Juda ko‘p matn",
+        cards: Array.from({ length: 5 }, (_, i) => ({
+          heading: `Kartochka ${i + 1}`,
+          points: Array.from({ length: 4 }, () => `Atama: ${long(30)}`),
+        })),
+        callout: { title: "Formula", text: long(48), note: "Manba" },
+      },
+      1,
+      5
+    );
+    for (const p of texts(slide, true)) {
+      expect(textHeight(p.paras, p.w, p.size)).toBeLessThanOrEqual(p.h + 0.08);
+    }
+    const all = texts(slide, true)
+      .flatMap((p) => p.paras.flatMap((q) => q.runs.map((r) => r.text)))
+      .join(" ");
+    expect(all).toContain("…");
+  });
+
+  it("does not number steps that already carry a number", () => {
+    const slide = normalizeSlide(
+      {
+        type: "content",
+        title: "Bosqichlar",
+        steps: [
+          { heading: "I bosqich", points: ["a"] },
+          { heading: "2-bosqich: Sinov", points: ["b"] },
+          { heading: "Tahlil", points: ["c"] },
+        ],
+      },
+      1,
+      5
+    );
+    const heads = texts(slide).map((p) => p.paras[0]?.runs.map((r) => r.text).join(""));
+    expect(heads).toContain("I bosqich");
+    expect(heads).toContain("2-bosqich: Sinov");
+    expect(heads).toContain("3. Tahlil");
+  });
+});

@@ -759,16 +759,40 @@ function PresentationContent() {
   const handleCopyAll = async () => {
     if (slides.length === 0) return;
     const text = slides
-      .map(
-        (s) =>
-          `=== SLAYD ${s.slideNumber}: ${s.title.toUpperCase()} ===\n` +
-          (s.subtitle ? `Qism: ${s.subtitle}\n` : "") +
-          `Tezislar:\n${s.bulletPoints.map((b) => `• ${b}`).join("\n")}\n\n` +
+      .map((s, i) => {
+        // Everything the slide shows: cards, steps, table and callout, not only the short bullets.
+        const body =
+          [
+            s.steps?.length ? cardsToText(s.steps) : "",
+            cardsToText(s.cards) || s.bulletPoints.map((b) => `- ${b}`).join("\n"),
+            s.table ? [s.table.headers, ...s.table.rows].map((r) => r.join(" | ")).join("\n") : "",
+            s.chart ? `Diagramma: ${s.chart.title}` : "",
+            s.callout?.text
+              ? `${s.callout.title ? `${s.callout.title}: ` : ""}${s.callout.text}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n") || "-";
+        return (
+          `=== SLAYD ${i + 1}: ${s.title.toUpperCase()} ===\n` +
+          (s.subtitle ? `${s.subtitle}\n` : "") +
+          `\n${body}\n\n` +
           `🎤 Ma'ruzachi nutqi (Speaker Notes):\n${s.speakerNotes}\n`
-      )
+        );
+      })
       .join("\n" + "-".repeat(40) + "\n\n");
 
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      toast({
+        title: "Nusxalab bo'lmadi",
+        description:
+          "Brauzer buferga yozishga ruxsat bermadi. Sahifani bosib, qayta urinib ko'ring.",
+        variant: "destructive",
+      });
+      return;
+    }
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
     toast({

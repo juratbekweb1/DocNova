@@ -39,6 +39,8 @@ export const genAI = {
 
 export interface GeminiGenerateOptions {
   modelName?: string;
+  /** Only these models, in this order (default: modelName, then CANDIDATE_MODELS). */
+  models?: string[];
   temperature?: number;
   maxOutputTokens?: number;
   timeoutMs?: number;
@@ -302,9 +304,11 @@ async function generateGeminiContentInner(
     jsonMode = false,
   } = options;
 
-  const rawModelsToTry = preferredModel
-    ? [preferredModel, ...CANDIDATE_MODELS.filter((m) => m !== preferredModel)]
-    : CANDIDATE_MODELS;
+  const rawModelsToTry = options.models?.length
+    ? options.models
+    : preferredModel
+      ? [preferredModel, ...CANDIDATE_MODELS.filter((m) => m !== preferredModel)]
+      : CANDIDATE_MODELS;
   const modelsToTry = rateLimiter.rankModels(rawModelsToTry);
 
   const startTime = Date.now();

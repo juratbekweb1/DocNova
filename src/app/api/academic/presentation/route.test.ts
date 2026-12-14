@@ -34,6 +34,7 @@ vi.mock("@/lib/limits", () => ({
 }));
 
 vi.mock("@/lib/gemini", () => ({
+  CANDIDATE_MODELS: ["gemini-primary", "gemini-fallback"],
   generateGeminiJson: mockGenerateGeminiJson,
   GeminiError: class GeminiError extends Error {
     constructor(
@@ -214,7 +215,7 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     expect(second).not.toBe(first);
   });
 
-  it("gives up after three failed attempts without charging", async () => {
+  it("gives up after six failed attempts without charging", async () => {
     mockGenerateGeminiJson.mockRejectedValue(new Error("Gemini busy"));
     const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
       method: "POST",
@@ -225,8 +226,42 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     const res = await presentationPost(req);
 
     expect(res.status).toBe(503);
-    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(3);
+    expect(mockGenerateGeminiJson).toHaveBeenCalledTimes(6);
     expect(mockDeductUserAiCredit).not.toHaveBeenCalled();
+    // The slow fallback model is only allowed on the last attempt.
+    const opts = mockGenerateGeminiJson.mock.calls.map((c) => c[1]);
+    expect(opts[0].models).toEqual(["gemini-primary"]);
+    expect(opts[0].timeoutMs).toBeLessThanOrEqual(90_000);
+    expect(opts[1].models).toEqual(["gemini-primary"]);
+    expect(opts[4].models).toEqual(["gemini-primary"]);
+    expect(opts[5].models).toBeUndefined();
+  });
+
+  it("rejects a broken request body and caps very long topics", async () => {
+    const bad = await presentationPost(
+      new NextRequest("http://localhost:3000/api/academic/presentation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "not-json",
+      })
+    );
+    expect(bad.status).toBe(400);
+    expect(mockGenerateGeminiJson).not.toHaveBeenCalled();
+
+    mockGenerateGeminiJson.mockResolvedValue({
+      data: { slides: [{ title: "A", bulletPoints: ["a"] }] },
+      modelUsed: "gemini-test",
+      usage: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2, durationMs: 1 },
+    });
+    await presentationPost(
+      new NextRequest("http://localhost:3000/api/academic/presentation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: "uzun ".repeat(5000), slidesCount: 1 }),
+      })
+    );
+    const prompt = mockGenerateGeminiJson.mock.calls[0][0] as string;
+    expect(prompt.length).toBeLessThan(12_000);
   });
 
   it("does not retry when the user's AI budget is used up", async () => {
@@ -394,11 +429,15 @@ describe("Academic presentation rounding & anonymous docx export", () => {
       title: `S${i + 1}`,
       cards: [{ heading: "K", points: ["p"] }],
     }));
-    mockGenerateGeminiJson
-      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
-      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
-      .mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage })
-      .mockResolvedValueOnce({ data: { slides: slides.slice(0, 5) }, modelUsed: "m", usage });
+    // Every outline attempt comes back empty, so the fixed outline is used.
+    for (let i = 0; i < 6; i++) {
+      mockGenerateGeminiJson.mockResolvedValueOnce({ data: { slides: [] }, modelUsed: "m", usage });
+    }
+    mockGenerateGeminiJson.mockResolvedValueOnce({
+      data: { slides: slides.slice(0, 5) },
+      modelUsed: "m",
+      usage,
+    });
 
     const req = new NextRequest("http://localhost:3000/api/academic/presentation", {
       method: "POST",
