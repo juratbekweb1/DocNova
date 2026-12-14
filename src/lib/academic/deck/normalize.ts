@@ -5,12 +5,15 @@
  */
 import type {
   SlideCallout,
+  SlideCompare,
   SlideCard,
   SlideChart,
   SlideChartType,
   SlideItem,
   SlideKind,
+  SlideStat,
   SlideTable,
+  SlideTimelineItem,
 } from "./types";
 
 const KINDS: SlideKind[] = [
@@ -43,6 +46,11 @@ export const LIMITS = {
   tableRows: 6,
   tableCell: 110,
   calloutText: 240,
+  stats: 4,
+  statValue: 12,
+  statLabel: 60,
+  timeline: 6,
+  pyramid: 5,
   note: 150,
 } as const;
 
@@ -147,6 +155,41 @@ function cleanTable(value: unknown): SlideTable | undefined {
   return { headers, rows };
 }
 
+function cleanStats(value: unknown): SlideStat[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const stats = value
+    .filter(isRecord)
+    .map((s) => ({
+      value: cleanText(s.value ?? s.number, LIMITS.statValue),
+      label: cleanText(s.label ?? s.title, LIMITS.statLabel),
+      note: cleanText(s.note ?? s.text, 90) || undefined,
+    }))
+    .filter((s) => s.value && s.label)
+    .slice(0, LIMITS.stats);
+  return stats.length >= 2 ? stats : undefined;
+}
+
+function cleanTimeline(value: unknown): SlideTimelineItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const items = value
+    .filter(isRecord)
+    .map((t) => ({
+      when: cleanText(t.when ?? t.year ?? t.date, 14),
+      title: cleanText(t.title ?? t.heading, 50),
+      text: cleanText(t.text ?? t.note, 110) || undefined,
+    }))
+    .filter((t) => t.when && t.title)
+    .slice(0, LIMITS.timeline);
+  return items.length >= 3 ? items : undefined;
+}
+
+function cleanCompare(value: unknown): SlideCompare | undefined {
+  if (!isRecord(value)) return undefined;
+  const [left] = cleanCards([value.left], 1);
+  const [right] = cleanCards([value.right], 1);
+  return left && right ? { left, right } : undefined;
+}
+
 function cleanCallout(value: unknown): SlideCallout | undefined {
   if (!isRecord(value)) return undefined;
   const text = cleanText(value.text ?? value.formula, LIMITS.calloutText);
@@ -195,6 +238,13 @@ export function normalizeSlide(raw: unknown, index: number, total: number): Slid
     steps: steps.length >= 2 ? steps : undefined,
     chart: cleanChart(s.chart),
     table: cleanTable(s.table),
+    stats: cleanStats(s.stats),
+    timeline: cleanTimeline(s.timeline),
+    compare: cleanCompare(s.compare),
+    pyramid: (() => {
+      const levels = cleanCards(s.pyramid, LIMITS.pyramid);
+      return levels.length >= 3 ? levels : undefined;
+    })(),
     callout: cleanCallout(s.callout),
     speakerNotes,
     highlightMetric: cleanText(s.highlightMetric, 40) || undefined,

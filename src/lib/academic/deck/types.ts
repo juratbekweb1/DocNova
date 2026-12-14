@@ -50,6 +50,26 @@ export interface SlideTable {
   rows: string[][];
 }
 
+/** One big figure of an infographic row, e.g. "85%" with what it measures. */
+export interface SlideStat {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+/** One point on a timeline: a year or stage, a short title and an optional line. */
+export interface SlideTimelineItem {
+  when: string;
+  title: string;
+  text?: string;
+}
+
+/** Two approaches side by side ("before / after", "A vs B"). */
+export interface SlideCompare {
+  left: SlideCard;
+  right: SlideCard;
+}
+
 /** Light-blue box: a formula, model or key conclusion with a small note. */
 export interface SlideCallout {
   title: string;
@@ -72,6 +92,12 @@ export interface SlideItem {
   steps?: SlideCard[];
   chart?: SlideChart;
   table?: SlideTable;
+  /** Infographics. A slide uses at most one of chart, table, steps, stats, timeline, compare, pyramid. */
+  stats?: SlideStat[];
+  timeline?: SlideTimelineItem[];
+  compare?: SlideCompare;
+  /** Levels from the top (narrowest) to the base (widest). */
+  pyramid?: SlideCard[];
   callout?: SlideCallout;
   speakerNotes: string;
   highlightMetric?: string;

@@ -11,6 +11,7 @@ import {
 import { CANDIDATE_MODELS, generateGeminiJson, GeminiError } from "@/lib/gemini";
 import { AI_UNAVAILABLE_MESSAGE } from "@/lib/academic/section-writer";
 import { cleanImageQuery, findSlideImages } from "@/lib/academic/slide-images";
+import { generateSlideImages } from "@/lib/academic/slide-ai-images";
 import { normalizeSlide } from "@/lib/academic/deck/normalize";
 import { slideUsesPhoto } from "@/lib/academic/deck/layout";
 import {
@@ -150,21 +151,34 @@ function hasSlides(data: unknown): boolean {
   return (slidesOf(data)?.length ?? 0) > 0;
 }
 
-/** Keeps only the visual the outline chose, so the deck keeps its planned variety. */
+const VISUAL_KEYS = ["chart", "table", "steps", "stats", "timeline", "compare", "pyramid"] as const;
+
+/**
+ * Keeps only the visual the outline chose, so the deck keeps its planned variety. When the AI
+ * skipped that visual, the one it did write stays; a slide left with nothing to show gets its
+ * speech as points, never an empty slide.
+ */
 function applyOutline(slide: SlideItem, plan: OutlineSlide): SlideItem {
   const out: SlideItem = {
     ...slide,
     type: plan.type,
     sectionLabel: slide.sectionLabel || plan.sectionLabel,
   };
-  if (plan.type === "content") {
-    if (plan.visual !== "chart") delete out.chart;
-    if (plan.visual !== "table") delete out.table;
-    if (plan.visual !== "steps") delete out.steps;
-  } else {
-    delete out.chart;
-    delete out.table;
-    delete out.steps;
+  const planned = VISUAL_KEYS.find((k) => k === plan.visual && out[k]);
+  // Another visual the AI wrote only stands in when the slide would show nothing else.
+  const keep =
+    plan.type !== "content"
+      ? null
+      : (planned ?? (out.cards?.length ? null : VISUAL_KEYS.find((k) => out[k])));
+  for (const k of VISUAL_KEYS) if (k !== keep) delete out[k];
+  if (plan.type === "content" && !keep && !out.cards?.length) {
+    const points = (out.speakerNotes || "")
+      .split(/(?<=[.!?])\s+/)
+      .map((p) => p.trim())
+      .filter((p) => p.length > 20)
+      .slice(0, 4)
+      .map((p) => (p.length > 140 ? `${p.slice(0, 137).replace(/\s+\S*$/, "")}…` : p));
+    if (points.length) out.cards = [{ heading: "", points }];
   }
   return out;
 }
@@ -353,14 +367,26 @@ export async function POST(req: NextRequest) {
       imageQuery: imageQueries[i] || undefined,
     }));
     try {
-      const images = await findSlideImages(imageQueries, {
-        fallbackQuery: imageQueries.find(Boolean) || cleanTopic,
-        pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
-        // Charts, tables and steps leave no room for a photo: no search for those slides.
-        wanted: generatedSlides.map(slideUsesPhoto),
-      });
+      // Charts, tables, steps and infographics leave no room for a photo: none for those slides.
+      const wanted = generatedSlides.map(slideUsesPhoto);
+      // AI pictures (when switched on) and the stock photo search run side by side; a slide
+      // shows its AI picture, else its stock photo.
+      const [images, aiImages] = await Promise.all([
+        findSlideImages(imageQueries, {
+          fallbackQuery: imageQueries.find(Boolean) || cleanTopic,
+          pexelsApiKey: process.env.PEXELS_API_KEY || undefined,
+          wanted,
+          fillGaps: generatedSlides.map((s) => s.type === "title" || s.type === "section"),
+        }),
+        generateSlideImages(
+          generatedSlides.map((s, i) => ({ title: s.title, type: s.type, query: imageQueries[i] })),
+          wanted,
+          cleanTopic,
+          Math.min(45_000, maxDuration * 1000 - (Date.now() - startTime) - 8_000)
+        ),
+      ]);
       generatedSlides = generatedSlides.map((s, i) => {
-        const image = images[i];
+        const image = aiImages[i] ?? images[i];
         return image ? { ...s, image } : s;
       });
     } catch (imageErr) {

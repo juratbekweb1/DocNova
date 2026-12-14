@@ -332,7 +332,7 @@ describe("Academic presentation rounding & anonymous docx export", () => {
           sectionLabel: "I. Asos",
           title: "Tavsif",
           focus: "f",
-          visual: "photo",
+          visual: "compare",
         },
         {
           n: 7,
@@ -369,7 +369,18 @@ describe("Academic presentation rounding & anonymous docx export", () => {
     mockGenerateGeminiJson
       .mockResolvedValueOnce({ data: outline, modelUsed: "gemini-test", usage })
       .mockResolvedValueOnce({
-        data: { slides: [1, 2, 3, 4, 5, 6].map(slide) },
+        data: {
+          slides: [
+            ...[1, 2, 3, 4, 5].map(slide),
+            // The AI skipped the planned comparison and wrote no cards.
+            {
+              n: 6,
+              title: "Slayd 6",
+              speakerNotes:
+                "Birinchi yondashuv arzonroq va soddaroq. Ikkinchi yondashuv tezroq va aniqroq ishlaydi.",
+            },
+          ],
+        },
         modelUsed: "gemini-test",
         usage,
       })
@@ -412,6 +423,11 @@ describe("Academic presentation rounding & anonymous docx export", () => {
       false,
     ]);
     expect(json.slides[2].sectionLabel).toBe("I BO‘LIM | ASOS");
+    // A slide whose planned visual never came still shows its speech as points.
+    expect(json.slides[5].cards[0].points).toEqual([
+      "Birinchi yondashuv arzonroq va soddaroq.",
+      "Ikkinchi yondashuv tezroq va aniqroq ishlaydi.",
+    ]);
     expect(mockTrackAIUsage).toHaveBeenCalledWith(
       expect.objectContaining({ status: "SUCCESS", inputTokens: 30, outputTokens: 30 })
     );

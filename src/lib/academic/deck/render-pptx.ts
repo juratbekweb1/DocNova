@@ -124,14 +124,19 @@ function addPrim(pres: PptxGenJS, slide: PptxSlide, p: Prim, photo: string | nul
   switch (p.kind) {
     case "rect": {
       const radius = p.radius ?? 0;
-      slide.addShape(radius > 0 ? pres.ShapeType.roundRect : pres.ShapeType.rect, {
+      const shape = p.ellipse
+        ? pres.ShapeType.ellipse
+        : radius > 0
+          ? pres.ShapeType.roundRect
+          : pres.ShapeType.rect;
+      slide.addShape(shape, {
         x: p.x,
         y: p.y,
         w: p.w,
         h: p.h,
         fill: p.fill ? { color: p.fill } : { type: "none" },
         line: p.line ? { color: p.line, width: p.lineW ?? 0.75 } : { type: "none" },
-        ...(radius > 0 ? { rectRadius: radius } : {}),
+        ...(radius > 0 && !p.ellipse ? { rectRadius: radius } : {}),
       });
       return;
     }

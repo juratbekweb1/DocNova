@@ -13,7 +13,7 @@ export interface SlideImage {
   width: number;
   height: number;
   credit: string;
-  source: "wikimedia" | "pexels" | "user";
+  source: "wikimedia" | "pexels" | "user" | "ai";
 }
 
 interface Candidate extends SlideImage {
@@ -238,6 +238,28 @@ export function cleanImageQuery(raw: unknown): string {
 }
 
 /**
+ * The file name without digits, so shots of one series ("Lecture hall - 20230921065435.jpg",
+ * "Lecture hall - 20230921065401.jpg") count as the same photo.
+ */
+export function photoSeries(url: string): string {
+  let name = url.split("?")[0].split("/").pop() ?? url;
+  try {
+    name = decodeURIComponent(name);
+  } catch {
+    // Keep the raw name.
+  }
+  return (
+    "series:" +
+    name
+      .replace(/^\d+px-/, "")
+      .replace(/\.[a-z0-9]+$/i, "")
+      .toLowerCase()
+      .replace(/[^\p{L}]+/gu, " ")
+      .trim()
+  );
+}
+
+/**
  * The phrase itself, then shorter forms of it. Commons search needs every word to match, so
  * AI phrases like "kindergarten teacher reading circle" often find nothing while
  * "kindergarten teacher" finds good photos. One word alone brought off-topic photos.
@@ -278,6 +300,12 @@ export interface FindSlideImagesOptions {
   pexelsApiKey?: string;
   /** Slides that show a photo; the others get null without a search. Default: all. */
   wanted?: boolean[];
+  /**
+   * Slides that may take a photo of the topic in general when their own search finds none
+   * (cover, section openers). Text slides only take a photo of their own subject: a wrong
+   * photo next to the text misleads more than none. Default: every wanted slide.
+   */
+  fillGaps?: boolean[];
 }
 
 /**
@@ -286,7 +314,13 @@ export interface FindSlideImagesOptions {
  */
 export async function findSlideImages(
   queries: string[],
-  { fallbackQuery = "", timeoutMs = 10_000, pexelsApiKey, wanted }: FindSlideImagesOptions = {}
+  {
+    fallbackQuery = "",
+    timeoutMs = 10_000,
+    pexelsApiKey,
+    wanted,
+    fillGaps,
+  }: FindSlideImagesOptions = {}
 ): Promise<(SlideImage | null)[]> {
   if (queries.length === 0) return [];
   const signal = AbortSignal.timeout(timeoutMs);
@@ -318,9 +352,19 @@ export async function findSlideImages(
   const effective = queries.map((q, i) => (isWanted(i) ? cleanImageQuery(q) || cleanFallback : ""));
 
   // The first variant of each phrase that finds anything; searched in parallel.
+  // A shorter form only counts with a photo of the phrase's subject: "cybersecurity server
+  // room technology" must not settle for a reading room found by "room technology".
   const firstHit = async (q: string): Promise<Candidate[]> => {
-    for (const variant of queryVariants(q)) {
-      const found = await search(variant);
+    const subject = q
+      .toLowerCase()
+      .split(" ")
+      .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+      .slice(0, 2)
+      .map((w) => w.slice(0, 5));
+    for (const [k, variant] of queryVariants(q).entries()) {
+      const found = (await search(variant)).filter(
+        (c) => k === 0 || subject.some((w) => photoSeries(c.url).includes(w))
+      );
       if (found.length > 0) return found;
     }
     return [];
@@ -331,9 +375,10 @@ export async function findSlideImages(
   // Hand out photos in slide order so no two slides show the same picture.
   const used = new Set<string>();
   const take = (pool: Candidate[]): SlideImage | null => {
-    const pick = pool.find((c) => !used.has(c.url));
+    const pick = pool.find((c) => !used.has(c.url) && !used.has(photoSeries(c.url)));
     if (!pick) return null;
     used.add(pick.url);
+    used.add(photoSeries(pick.url));
     return {
       url: pick.url,
       width: pick.width,
@@ -342,10 +387,13 @@ export async function findSlideImages(
       source: pick.source,
     };
   };
-  const out = effective.map((q, i) => (q ? take(own[i]) || take(fallbackPool) : null));
+  const mayFill = (i: number) => fillGaps?.[i] ?? true;
+  const out = effective.map((q, i) =>
+    q ? take(own[i]) || (mayFill(i) ? take(fallbackPool) : null) : null
+  );
 
   // Slides still without a photo get the best unused photo found for the other slides of the
   // same deck: those searches were all about this topic too.
   const leftovers = own.flat().sort((a, b) => b.score - a.score);
-  return out.map((img, i) => (img || !effective[i] ? img : take(leftovers)));
+  return out.map((img, i) => (img || !effective[i] || !mayFill(i) ? img : take(leftovers)));
 }

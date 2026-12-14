@@ -4,7 +4,8 @@
  * content of the slides in small batches that run in parallel.
  */
 
-export type SlideVisual = "chart" | "table" | "steps" | "photo" | "cards";
+export type SlideVisual =
+  "chart" | "table" | "steps" | "photo" | "cards" | "stats" | "timeline" | "compare" | "pyramid";
 
 export interface OutlineSlide {
   n: number;
@@ -68,12 +69,16 @@ ${count >= 2 ? `- Oxirgi (${count}-) slayd: type "conclusion" — xulosa va tavs
 - Taqdimot ${sections} bo‘limga (bobga) bo‘linsin. ${count >= 9 ? `Har bo‘lim boshida bitta type "section" slayd bo‘lsin (sectionLabel: "I BO‘LIM | BO‘LIM NOMI" kabi, visual "photo").` : "Section slaydlari shart emas."}
 - Qolganlari type "content". Ularning sectionLabel qiymati — o‘zi tegishli bo‘lim nomi (masalan "I. Nazariy-metodologik asoslar").
 - "visual" — content slaydning asosiy ko‘rgazmasi. Taqsimot (taxminan):
-  • "chart" — 35–45% (raqamli taqqoslash, dinamika, ulush, profil bo‘lsa);
-  • "photo" — 20–25% (tavsif, jarayon, obyekt ko‘rinishi);
-  • "table" — 10–15% (tasnif, qiyoslash, usullar jadvali);
-  • "steps" — 10% (algoritm, bosqichlar, jarayon ketma-ketligi);
+  • "chart" — 25–30% (raqamli taqqoslash, dinamika, ulush, profil bo‘lsa);
+  • "photo" — 20–25% (tavsif, obyekt yoki jarayonning ko‘rinishi — rasm slayd mazmunini tushuntirsin);
+  • "stats" — 10% (3–4 ta asosiy raqam: foiz, soni, o‘sish);
+  • "timeline" — 5–10% (tarix, rivojlanish yillari, davrlar — faqat mavzuda shunday ketma-ketlik bo‘lsa);
+  • "compare" — 5–10% (ikki yondashuv, "an’anaviy va zamonaviy", afzallik va kamchilik);
+  • "table" — 5–10% (tasnif, usullar jadvali);
+  • "steps" — 5–10% (algoritm, bosqichlar ketma-ketligi);
+  • "pyramid" — ko‘pi bilan 1 ta (ierarxiya, darajalar, model qatlamlari);
   • "cards" — qolgani.
-  Ketma-ket ikkita slaydda bir xil visual bo‘lmasin (chart bundan mustasno emas).
+  Visual mazmunga mos tanlansin. Ketma-ket ikkita slaydda bir xil visual bo‘lmasin.
 - Har sarlavha qisqa va aniq (5–10 so‘z), mavzuga 100% bog‘langan, takrorlanmasin.
 - "focus" — shu slaydda nima yoritilishini 1 jumlada yozing.
 
@@ -122,12 +127,16 @@ HAR SLAYD UCHUN MAYDONLAR:
   • Qiymatlar mavzuga mos, real manbalar va ilmiy adabiyotdagi ma’lumotlarga yaqin, ichki mantiqan izchil bo‘lsin. Caption’da manba yoki hisob asosini qisqa yozing.
 - "table" (faqat visual "table" bo‘lsa): {"headers": [3–4 ta ustun], "rows": [4–5 qator, har katak max 60 belgi]}.
 - "steps" (faqat visual "steps" bo‘lsa): 4 ta {"heading": "bosqich nomi", "points": ["1 qisqa jumla"]}.
+- "stats" (faqat visual "stats" bo‘lsa): 3–4 ta {"value": "85%" yoki "2,4 mln" (max 8 belgi), "label": "nimani o‘lchaydi (max 50 belgi)", "note": "manba yoki yil (max 70 belgi)"}. Raqamlar real manbalarga yaqin bo‘lsin. Bunda "cards" — 2–3 ta, har birida 1–2 point (raqamlarning izohi).
+- "timeline" (faqat visual "timeline" bo‘lsa): 4–6 ta {"when": "1956" yoki "I bosqich" (max 12 belgi), "title": "voqea (max 5 so‘z)", "text": "1 qisqa jumla (max 90 belgi)"}, vaqt tartibida. "cards" kerak emas.
+- "compare" (faqat visual "compare" bo‘lsa): {"left": {"heading": "1-yondashuv", "points": [3–4 point]}, "right": {"heading": "2-yondashuv", "points": [3–4 point]}}; ikki tomon pointlari bir-biriga mos (bir xil mezon bo‘yicha). "cards" kerak emas.
+- "pyramid" (faqat visual "pyramid" bo‘lsa): 3–5 daraja, yuqoridan (eng tor, eng oliy) pastga (eng keng, asos): {"heading": "daraja nomi (max 4 so‘z)", "points": ["1 qisqa jumla, max 90 belgi"]}. "cards" kerak emas.
 - "callout": ko‘k ramkali muhim blok {"title": "...", "text": "...", "note": "..."}.
   • content slaydlarning taxminan yarmida bo‘lsin (chart, photo, steps slaydlarida ko‘proq). Mavzu aniq fanga oid bo‘lsa text — formula yoki model (masalan "E = (A + B) / C"), gumanitar mavzuda — asosiy xulosa yoki ta’rif (max 120 belgi). note — manba yoki izoh.
   • title slaydda: {"text": "tadqiqot bazasi yoki asosiy g‘oya (1 jumla)"}.
   • conclusion slaydda: {"title": "", "text": "Asosiy adabiyotlar: 1) Muallif. Nomi; 2) ...; 3) ..." (3–5 ta haqiqiy manba)}.
 - "speakerNotes": talaba komissiya oldida shu slaydda aytadigan 4–6 jumlalik ravon nutq.
-- "imageQuery": INGLIZ TILIDA 2–4 so‘z, suratga olish mumkin bo‘lgan aniq obyekt/joy (masalan "athlete treadmill laboratory"). Mavhum so‘zlar yozmang.
+- "imageQuery": INGLIZ TILIDA 2–4 so‘z, aynan shu slayd mazmunini ko‘rsatadigan, suratga olish mumkin bo‘lgan aniq obyekt/joy/jarayon (masalan "athlete treadmill laboratory"). Eng aniq so‘z (joy nomi yoki asosiy obyekt) birinchi turadi: "Bukhara old city madrasa", "server room cybersecurity". Har slaydda boshqacha bo‘lsin. Mavhum so‘zlar yozmang.
 
 QOIDALAR:
 - Faqat «${input.topic}» mavzusi haqida yozing, umumiy gaplar va takrorlardan qoching.
@@ -142,10 +151,12 @@ export function fallbackOutline(topic: string, count: number): OutlineSlide[] {
   const visuals: SlideVisual[] = [
     "chart",
     "photo",
+    "stats",
     "table",
     "chart",
-    "steps",
+    "compare",
     "photo",
+    "steps",
     "chart",
     "cards",
   ];
@@ -186,7 +197,17 @@ export function fallbackOutline(topic: string, count: number): OutlineSlide[] {
   });
 }
 
-const VISUALS: SlideVisual[] = ["chart", "table", "steps", "photo", "cards"];
+const VISUALS: SlideVisual[] = [
+  "chart",
+  "table",
+  "steps",
+  "photo",
+  "cards",
+  "stats",
+  "timeline",
+  "compare",
+  "pyramid",
+];
 
 /** The slide list of an AI reply: {"slides": [...]} or a bare [...] array. */
 export function slidesOf(raw: unknown): unknown[] | null {

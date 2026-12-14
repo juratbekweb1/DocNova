@@ -7,7 +7,16 @@
  * its box in PowerPoint, Google Slides and the canvas alike.
  */
 import type { DeckTheme } from "./theme";
-import type { SlideCallout, SlideCard, SlideChart, SlideItem, SlideTable } from "./types";
+import type {
+  SlideCallout,
+  SlideCard,
+  SlideChart,
+  SlideCompare,
+  SlideItem,
+  SlideStat,
+  SlideTable,
+  SlideTimelineItem,
+} from "./types";
 
 export const SLIDE_W = 10;
 export const SLIDE_H = 5.625;
@@ -47,6 +56,8 @@ export type Prim =
       lineW?: number;
       /** Corner radius in inches. */
       radius?: number;
+      /** Draw an ellipse filling the box instead of a rectangle. */
+      ellipse?: boolean;
     })
   | (Box & {
       kind: "text";
@@ -602,6 +613,414 @@ function stepsPrims(steps: SlideCard[], box: Box, theme: DeckTheme): Prim[] {
 }
 
 // ---------------------------------------------------------------------------
+// Infographics
+// ---------------------------------------------------------------------------
+
+/** Strong colours for infographics (the first chart colour is a pale grey meant for "before"). */
+function infoColor(theme: DeckTheme, i: number): string {
+  const list = theme.chart.slice(1);
+  return list[i % list.length];
+}
+
+/** White or dark text, whichever reads better on `fill`. */
+function inkOn(fill: string, theme: DeckTheme): string {
+  const n = parseInt(fill, 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.55 ? theme.ink : "FFFFFF";
+}
+
+/** Largest size from `max` down to `min` at which `value` stays on one line of width `w`. */
+function oneLineSize(value: string, w: number, max: number, min: number): number {
+  for (let s = max; s > min; s -= 1) {
+    if (measureLines(plain(value, { bold: true }), w, s) === 1) return s;
+  }
+  return min;
+}
+
+/** Heading line plus a lighter line under it, in one text box, sized to fit `w` x `h`. */
+function titledText(
+  box: Box,
+  heading: string,
+  body: string,
+  theme: DeckTheme,
+  max: number,
+  align: Align = "left"
+): TextPrim {
+  const fit = trimCards([{ heading, points: body ? [body] : [] }], ([c]) => {
+    const paras = [plain(c.heading, { bold: true }), ...c.points.map((p) => plain(p))];
+    return textHeight(paras, box.w, MIN_SIZE) <= box.h;
+  })[0];
+  const paras: Para[] = [
+    { runs: [{ text: fit.heading, bold: true, color: theme.ink }], spaceAfter: 3 },
+    ...fit.points.map((p) => ({ runs: [{ text: p, color: theme.muted }] })),
+  ];
+  const size = fitSize(paras, box.w, box.h, max, MIN_SIZE);
+  return text(box, paras, size, theme.ink, { align });
+}
+
+/** Height the stats tiles need in a row `w` wide. */
+function statsNeed(stats: SlideStat[], w: number): number {
+  const tileW = (w - 0.16 * (stats.length - 1)) / stats.length - 0.34;
+  const valueSize = Math.min(...stats.map((st) => oneLineSize(st.value, tileW, 36, 14)));
+  const textH = Math.max(
+    ...stats.map((st) =>
+      textHeight(
+        [
+          { ...plain(st.label, { bold: true }), spaceAfter: 3 },
+          ...(st.note ? [plain(st.note)] : []),
+        ],
+        tileW,
+        11
+      )
+    )
+  );
+  return 0.2 + (valueSize / 72) * LINE_SPACING + 0.08 + textH + 0.22;
+}
+
+/** Row of big-number tiles: "85%" over what it measures. */
+function statsPrims(stats: SlideStat[], box: Box, theme: DeckTheme): Prim[] {
+  const gap = 0.16;
+  const w = (box.w - gap * (stats.length - 1)) / stats.length;
+  const inner = w - 0.34;
+  const valueSize = Math.min(
+    ...stats.map((st) => oneLineSize(st.value, inner, box.h > 1.6 ? 36 : 28, 14))
+  );
+  const valueH = (valueSize / 72) * LINE_SPACING + 0.04;
+  const prims: Prim[] = [];
+  stats.forEach((st, i) => {
+    const x = box.x + i * (w + gap);
+    const color = infoColor(theme, i);
+    const top = box.y + 0.2;
+    prims.push(
+      {
+        kind: "rect",
+        x,
+        y: box.y,
+        w,
+        h: box.h,
+        fill: theme.card,
+        line: theme.cardBorder,
+        lineW: 0.75,
+        radius: 0.06,
+      },
+      { kind: "rect", x, y: box.y, w: 0.07, h: box.h, fill: color },
+      text({ x: x + 0.2, y: top, w: inner, h: valueH }, [plain(st.value)], valueSize, color, {
+        bold: true,
+      })
+    );
+    const y = top + valueH + 0.04;
+    prims.push(
+      titledText(
+        { x: x + 0.2, y, w: inner, h: box.y + box.h - 0.12 - y },
+        st.label,
+        st.note ?? "",
+        theme,
+        11
+      )
+    );
+  });
+  return prims;
+}
+
+/** Horizontal timeline: a line through numbered dots, the date above and the event below. */
+function timelinePrims(items: SlideTimelineItem[], area: Box, theme: DeckTheme): Prim[] {
+  const n = items.length;
+  const colW = area.w / n;
+  const inner = colW - 0.14;
+  const DOT = 0.34;
+  const textW = inner - 0.24;
+  // Cards as tall as the fullest one needs, the whole group centred in the area.
+  const paras = (it: SlideTimelineItem) => [
+    plain(it.title, { bold: true }),
+    ...(it.text ? [plain(it.text)] : []),
+  ];
+  const maxCardH = area.h - 0.62 - DOT / 2 - 0.14;
+  let size = MIN_SIZE;
+  for (let s = 11; s >= MIN_SIZE; s -= 0.5) {
+    if (items.every((it) => textHeight(paras(it), textW, s) + 0.3 <= Math.min(maxCardH, 2.2))) {
+      size = s;
+      break;
+    }
+  }
+  const cardH = Math.min(
+    maxCardH,
+    Math.max(1.15, ...items.map((it) => textHeight(paras(it), textW, size) + 0.34))
+  );
+  const blockH = 0.62 + DOT / 2 + 0.14 + cardH;
+  const box = { ...area, y: area.y + Math.max(0, (area.h - blockH) / 2) };
+  const lineY = box.y + 0.62;
+  const prims: Prim[] = [
+    {
+      kind: "rect",
+      x: box.x + colW / 2,
+      y: lineY - 0.02,
+      w: box.w - colW,
+      h: 0.04,
+      fill: theme.cardBorder,
+    },
+  ];
+  const whenSize = Math.min(...items.map((it) => oneLineSize(it.when, inner, 16, 8)));
+  items.forEach((it, i) => {
+    const cx = box.x + colW * i + colW / 2;
+    const x = cx - inner / 2;
+    const color = infoColor(theme, i);
+    const top = lineY + DOT / 2 + 0.14;
+    prims.push(
+      text({ x, y: box.y, w: inner, h: 0.38 }, [plain(it.when)], whenSize, color, {
+        bold: true,
+        align: "center",
+        valign: "bottom",
+      }),
+      {
+        kind: "rect",
+        x: cx - DOT / 2,
+        y: lineY - DOT / 2,
+        w: DOT,
+        h: DOT,
+        fill: color,
+        line: theme.light,
+        lineW: 2,
+        ellipse: true,
+      },
+      text(
+        { x: cx - DOT / 2, y: lineY - DOT / 2, w: DOT, h: DOT },
+        [plain(String(i + 1))],
+        9.5,
+        inkOn(color, theme),
+        { bold: true, align: "center", valign: "middle" }
+      ),
+      {
+        kind: "rect",
+        x,
+        y: top,
+        w: inner,
+        h: cardH,
+        fill: theme.card,
+        line: theme.cardBorder,
+        lineW: 0.75,
+        radius: 0.05,
+      },
+      { kind: "rect", x, y: top, w: inner, h: 0.05, fill: color },
+      titledText(
+        { x: x + 0.12, y: top + 0.15, w: textW, h: cardH - 0.25 },
+        it.title,
+        it.text ?? "",
+        theme,
+        size,
+        "center"
+      )
+    );
+  });
+  return prims;
+}
+
+/** Two panels side by side with a round "VS" badge between them. */
+function comparePrims(cmp: SlideCompare, area: Box, theme: DeckTheme): Prim[] {
+  const MID = 0.56;
+  const w = (area.w - MID) / 2;
+  const HEAD = 0.56;
+  const inner = w - 0.4;
+  const sides = [cmp.left, cmp.right];
+  const colors = [theme.chart[0], infoColor(theme, 0)];
+  const maxBody = area.h - HEAD - 0.3;
+  const pointsH = (c: SlideCard, sz: number) =>
+    textHeight(
+      c.points.map((p) => ({ ...pointPara(p), spaceAfter: 8 })),
+      inner,
+      sz
+    );
+  const fitted = sides.map(
+    (c) =>
+      trimCards(
+        [{ heading: "", points: c.points }],
+        ([one]) => pointsH(one, MIN_SIZE) <= maxBody
+      )[0]
+  );
+  let size = MIN_SIZE;
+  for (let sz = 13; sz >= MIN_SIZE; sz -= 0.5) {
+    if (fitted.every((c) => pointsH(c, sz) <= maxBody)) {
+      size = sz;
+      break;
+    }
+  }
+  const bodyH = Math.min(maxBody, Math.max(...fitted.map((c) => pointsH(c, size))) + 0.1);
+  const h = Math.max(Math.min(area.h, 2.4), HEAD + bodyH + 0.3);
+  const box = { ...area, y: area.y + (area.h - h) / 2, h };
+  const prims: Prim[] = [];
+  sides.forEach((side, i) => {
+    const x = box.x + i * (w + MID);
+    const heading = fitShort(side.heading || (i === 0 ? "A" : "B"), inner, HEAD - 0.1, 9, true);
+    const ink = inkOn(colors[i], theme);
+    prims.push(
+      {
+        kind: "rect",
+        x,
+        y: box.y,
+        w,
+        h: box.h,
+        fill: theme.card,
+        line: theme.cardBorder,
+        lineW: 0.75,
+        radius: 0.06,
+      },
+      { kind: "rect", x, y: box.y, w, h: HEAD, fill: colors[i], radius: 0.06 },
+      { kind: "rect", x, y: box.y + HEAD - 0.08, w, h: 0.08, fill: colors[i] },
+      text(
+        { x: x + 0.2, y: box.y, w: inner, h: HEAD },
+        [plain(heading)],
+        fitSize([plain(heading, { bold: true })], inner, HEAD - 0.06, 14, 9),
+        ink,
+        { bold: true, valign: "middle" }
+      ),
+      text(
+        { x: x + 0.2, y: box.y + HEAD + 0.18, w: inner, h: box.h - HEAD - 0.28 },
+        fitted[i].points.map((p) => ({ ...pointPara(p), spaceAfter: 8 })),
+        size,
+        theme.ink,
+        { bulletColor: colors[i] === theme.chart[0] ? theme.muted : colors[i] }
+      )
+    );
+  });
+  const D = 0.5;
+  const cx = box.x + w + MID / 2;
+  const cy = box.y + box.h / 2;
+  prims.push(
+    {
+      kind: "rect",
+      x: cx - D / 2,
+      y: cy - D / 2,
+      w: D,
+      h: D,
+      fill: theme.dark,
+      line: theme.light,
+      lineW: 3,
+      ellipse: true,
+    },
+    text({ x: cx - D / 2, y: cy - D / 2, w: D, h: D }, [plain("VS")], 11, theme.onDark, {
+      bold: true,
+      align: "center",
+      valign: "middle",
+    })
+  );
+  return prims;
+}
+
+/** Levels stacked from a narrow top to a wide base, each explained in a card on the right. */
+function pyramidPrims(levels: SlideCard[], box: Box, theme: DeckTheme): Prim[] {
+  const n = levels.length;
+  const gap = 0.08;
+  const h = (box.h - gap * (n - 1)) / n;
+  const pyrW = Math.min(4.1, box.w * 0.44);
+  const cx = box.x + pyrW / 2;
+  const descX = box.x + pyrW + 0.35;
+  const descW = box.x + box.w - descX;
+  const descInner = descW - 0.3;
+  const descs = levels.map((l) => l.points.join(" "));
+  const shortDescs = descs.map((d) => (d ? fitShort(d, descInner, h - 0.12, MIN_SIZE) : ""));
+  const descSize = Math.min(
+    ...shortDescs.map((d) => (d ? fitSize([plain(d)], descInner, h - 0.12, 12, MIN_SIZE) : 12))
+  );
+  const prims: Prim[] = [];
+  levels.forEach((lvl, i) => {
+    const y = box.y + i * (h + gap);
+    const lw = pyrW * (0.36 + (0.64 * (i + 1)) / n);
+    const color = infoColor(theme, i);
+    const heading = fitShort(lvl.heading || `${i + 1}-daraja`, lw - 0.24, h - 0.06, 8, true);
+    const right = cx + lw / 2;
+    prims.push(
+      { kind: "rect", x: cx - lw / 2, y, w: lw, h, fill: color, radius: 0.05 },
+      text(
+        { x: cx - lw / 2 + 0.12, y, w: lw - 0.24, h },
+        [plain(heading)],
+        fitSize([plain(heading, { bold: true })], lw - 0.24, h - 0.06, 13, 8),
+        inkOn(color, theme),
+        { bold: true, align: "center", valign: "middle" }
+      ),
+      {
+        kind: "rect",
+        x: right + 0.06,
+        y: y + h / 2 - 0.012,
+        w: descX - right - 0.06,
+        h: 0.024,
+        fill: color,
+      }
+    );
+    if (shortDescs[i]) {
+      prims.push(
+        {
+          kind: "rect",
+          x: descX,
+          y,
+          w: descW,
+          h,
+          fill: theme.card,
+          line: theme.cardBorder,
+          lineW: 0.75,
+          radius: 0.05,
+        },
+        { kind: "rect", x: descX, y, w: 0.06, h, fill: color },
+        text({ x: descX + 0.18, y, w: descInner, h }, [plain(shortDescs[i])], descSize, theme.ink, {
+          valign: "middle",
+        })
+      );
+    }
+  });
+  return prims;
+}
+
+/** The slide's infographic, if it has one, drawn in `body` with an optional callout under it. */
+function infographicSlide(slide: SlideItem, body: Box, prims: Prim[], theme: DeckTheme): boolean {
+  const kind = slide.stats
+    ? "stats"
+    : slide.timeline
+      ? "timeline"
+      : slide.compare
+        ? "compare"
+        : slide.pyramid
+          ? "pyramid"
+          : null;
+  if (!kind) return false;
+  const calloutH = slide.callout ? 0.85 : 0;
+  const cards = (slide.cards ?? []).slice(0, 3);
+  let h = body.h - (calloutH ? calloutH + GAP : 0);
+  let top = body.y;
+  // Stats tiles and the cards under them take what they need, a little more if there is
+  // room, and sit centred in the space.
+  let cardsBox: Box | null = null;
+  if (kind === "stats") {
+    const room = h;
+    const cardsNeed = cards.length ? rowNeed(cards, body.w, 0.85, 1.9, 9.5) + 0.2 : 0;
+    const statH = Math.min(
+      room - (cards.length ? cardsNeed + GAP + 0.04 : 0),
+      Math.max(1.5, statsNeed(slide.stats!, body.w) + 0.25)
+    );
+    const cardsH = cards.length ? Math.min(room - statH - GAP - 0.04, cardsNeed + 0.35) : 0;
+    const used = statH + (cards.length ? GAP + 0.04 + cardsH : 0);
+    top = body.y + Math.max(0, (room - used) / 2);
+    if (cards.length) {
+      cardsBox = { x: body.x, y: top + statH + GAP + 0.04, w: body.w, h: cardsH };
+    }
+    h = statH;
+  }
+  const box = { ...body, y: top, h };
+  if (kind === "stats") prims.push(...statsPrims(slide.stats!, box, theme));
+  if (kind === "timeline") prims.push(...timelinePrims(slide.timeline!, box, theme));
+  if (kind === "compare") prims.push(...comparePrims(slide.compare!, box, theme));
+  if (kind === "pyramid") prims.push(...pyramidPrims(slide.pyramid!, box, theme));
+  if (cardsBox) prims.push(...rowCards(cards, cardsBox, theme, 2));
+  if (slide.callout) {
+    prims.push(
+      ...calloutPrims(
+        { x: body.x, y: BODY_BOTTOM - calloutH, w: body.w, h: calloutH },
+        slide.callout,
+        theme
+      )
+    );
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
 // Slide layouts
 // ---------------------------------------------------------------------------
 
@@ -695,6 +1114,10 @@ function contentSlide(slide: SlideItem, opts: LayoutOptions): SlideLayout {
   const leftW = 4.12;
   const rightX = BODY_X + leftW + 0.15;
   const rightW = BODY_W - leftW - 0.15;
+
+  if (!slide.table && !slide.steps && !slide.chart && infographicSlide(slide, body, prims, theme)) {
+    return { background: theme.light, prims };
+  }
 
   if (slide.table) {
     const below = [...cards.slice(0, 3)];
@@ -1054,6 +1477,15 @@ export function slideUsesPhoto(slide: SlideItem): boolean {
     case "qa":
       return false;
     default:
-      return !slide.table && !slide.steps && !slide.chart && (slide.cards?.length ?? 0) > 0;
+      return (
+        !slide.table &&
+        !slide.steps &&
+        !slide.chart &&
+        !slide.stats &&
+        !slide.timeline &&
+        !slide.compare &&
+        !slide.pyramid &&
+        (slide.cards?.length ?? 0) > 0
+      );
   }
 }

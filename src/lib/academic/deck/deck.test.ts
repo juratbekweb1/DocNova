@@ -612,3 +612,112 @@ describe("overfull slides", () => {
     expect(heads).toContain("3. Tahlil");
   });
 });
+
+describe("infographic slides", () => {
+  const raw = [
+    {
+      type: "content",
+      title: "Asosiy raqamlar",
+      stats: [
+        { value: "86%", label: "talabalar AI vositalaridan foydalanadi", note: "DEC, 2024" },
+        { value: "3,2x", label: "o‘zlashtirish o‘sishi" },
+        { value: "", label: "qiymatsiz — tashlab yuboriladi" },
+      ],
+      cards: [{ heading: "Talabalar", points: ["Shaxsiy o‘quv yo‘li"] }],
+    },
+    {
+      type: "content",
+      title: "Rivojlanish tarixi",
+      timeline: [
+        { year: "1960", title: "PLATO", text: "Birinchi kompyuterli o‘qitish" },
+        { when: "1980", heading: "Tyutorlar" },
+        { when: "2023", title: "Generativ AI", note: "ChatGPT" },
+      ],
+    },
+    {
+      type: "content",
+      title: "Taqqoslash",
+      compare: {
+        left: { heading: "An’anaviy", points: ["Yagona dastur", "Kech baholash"] },
+        right: { heading: "AI asosida", points: ["Moslashuvchan", "Darhol baholash"] },
+      },
+    },
+    {
+      type: "content",
+      title: "Darajalar",
+      pyramid: [
+        { heading: "Transformatsiya", points: ["Ekotizim"] },
+        { heading: "Moslashuv", points: ["Dastur o‘zgaradi"] },
+        { heading: "Raqamlashtirish", points: ["LMS"] },
+      ],
+      callout: { text: "Har daraja quyisiga tayanadi" },
+    },
+  ];
+  const slides = raw.map((r, i) => normalizeSlide(r, i + 1, raw.length + 2));
+
+  it("cleans the AI's infographic data", () => {
+    expect(slides[0].stats).toHaveLength(2);
+    expect(slides[1].timeline?.map((t) => t.when)).toEqual(["1960", "1980", "2023"]);
+    expect(slides[1].timeline?.[1].title).toBe("Tyutorlar");
+    expect(slides[2].compare?.right.heading).toBe("AI asosida");
+    expect(slides[3].pyramid).toHaveLength(3);
+    // Too few items is no infographic at all.
+    const thin = normalizeSlide(
+      { title: "x", stats: [{ value: "1", label: "a" }], timeline: [], compare: { left: {} } },
+      1,
+      3
+    );
+    expect(thin.stats).toBeUndefined();
+    expect(thin.timeline).toBeUndefined();
+    expect(thin.compare).toBeUndefined();
+  });
+
+  it("draws each infographic on the slide with its text fitting", () => {
+    for (const theme of ["academic", "modern", "minimalist"]) {
+      slides.forEach((slide, index) => {
+        const { prims } = layoutSlide(slide, {
+          index,
+          total: slides.length,
+          theme: deckTheme(theme),
+          hasPhoto: true,
+        });
+        // An infographic slide shows no photo.
+        expect(prims.some((p) => p.kind === "image")).toBe(false);
+        for (const p of prims) {
+          expect(p.x).toBeGreaterThanOrEqual(-0.001);
+          expect(p.y + p.h).toBeLessThanOrEqual(SLIDE_H + 0.001);
+          expect(p.x + p.w).toBeLessThanOrEqual(SLIDE_W + 0.001);
+          if (p.kind === "text") {
+            expect(textHeight(p.paras, p.w, p.size)).toBeLessThanOrEqual(p.h + 0.06);
+          }
+        }
+        const words = prims.flatMap((p) =>
+          p.kind === "text" ? p.paras.flatMap((pa) => pa.runs.map((r) => r.text)) : []
+        );
+        if (index === 0) expect(words).toContain("86%");
+        if (index === 1) expect(words).toContain("1960");
+        if (index === 2) expect(words).toContain("VS");
+        if (index === 3) expect(words).toContain("Transformatsiya");
+      });
+    }
+  });
+
+  it("writes the infographics into the PPTX with round dots", async () => {
+    const shapes: string[] = [];
+    const pres = new PptxGenJS();
+    const addSlide = pres.addSlide.bind(pres);
+    pres.addSlide = ((props?: PptxGenJS.AddSlideProps) => {
+      const slide = addSlide(props);
+      const addShape = slide.addShape.bind(slide);
+      slide.addShape = (shape, opts) => {
+        shapes.push(String(shape));
+        return addShape(shape, opts);
+      };
+      return slide;
+    }) as typeof pres.addSlide;
+    writeDeck(pres, slides, { theme: deckTheme("academic"), photos: slides.map(() => null) });
+    expect(shapes).toContain(pres.ShapeType.ellipse);
+    const buf = (await pres.write({ outputType: "nodebuffer" })) as Buffer;
+    expect(buf.length).toBeGreaterThan(10_000);
+  });
+});

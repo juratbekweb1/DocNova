@@ -5,6 +5,7 @@ import {
   findSlideImages,
   isAllowedImageUrl,
   isBadTitle,
+  photoSeries,
   titleMatchesQuery,
 } from "./slide-images";
 import { coverCrop } from "./slide-image-client";
@@ -208,5 +209,43 @@ describe("isBadTitle", () => {
     expect(isBadTitle("File:Cotton field (Tashkent region, Uzbekistan)-02.jpg")).toBe(false);
     expect(isBadTitle("File:ATM-Croatia-2024.jpg")).toBe(false);
     expect(isBadTitle("File:Students using a computer laptop.jpg")).toBe(false);
+  });
+});
+
+describe("photoSeries", () => {
+  it("treats shots of one series as the same photo", () => {
+    const a =
+      "https://upload.wikimedia.org/x/1280px-Lecture_Theatre_Block%2C_Brunel_University_-_20230921065435.jpg?utm=1";
+    const b =
+      "https://upload.wikimedia.org/y/1280px-Lecture_Theatre_Block%2C_Brunel_University_-_20230921065401.jpg";
+    expect(photoSeries(a)).toBe(photoSeries(b));
+    expect(photoSeries(a)).not.toBe(photoSeries("https://x/1280px-Solar_farm.jpg"));
+  });
+});
+
+describe("findSlideImages fillGaps", () => {
+  it("gives a general topic photo only to slides allowed to take one", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request) => {
+        const q = new URL(String(url)).searchParams.get("gsrsearch") ?? "";
+        return q.startsWith("solar farm filetype")
+          ? wikimediaResponse([
+              wikimediaPage(1, "Solar farm.jpg"),
+              wikimediaPage(2, "Solar farm field.jpg"),
+            ])
+          : wikimediaResponse([]);
+      })
+    );
+    const result = await findSlideImages(
+      ["solar farm", "quantum flux capacitor", "zebra unicorn"],
+      {
+        fillGaps: [true, false, true],
+      }
+    );
+    expect(result[0]?.url).toContain("Solar%20farm");
+    // A text slide whose own search found nothing shows no photo rather than an unrelated one.
+    expect(result[1]).toBeNull();
+    expect(result[2]?.url).toContain("Solar%20farm%20field");
   });
 });

@@ -86,7 +86,7 @@ function wrapPara(
   for (const run of para.runs) {
     const bold = run.bold ?? base.bold ?? false;
     const italic = run.italic ?? base.italic ?? false;
-    const color = run.color ?? base.color;
+    const color = run.color ? hex(run.color) : base.color;
     ctx.font = font(size, ppi, bold, italic);
     const space = ctx.measureText(" ").width;
     const words = run.text.split(/(\s+)/).filter((w) => w.length > 0);
@@ -562,7 +562,12 @@ export function drawSlide(ctx: Ctx, slide: SlideItem, opts: CanvasSlideOptions):
         const y = p.y * ppi;
         const w = p.w * ppi;
         const h = p.h * ppi;
-        roundRectPath(ctx, x, y, w, h, (p.radius ?? 0) * ppi);
+        if (p.ellipse) {
+          ctx.beginPath();
+          ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+        } else {
+          roundRectPath(ctx, x, y, w, h, (p.radius ?? 0) * ppi);
+        }
         if (p.fill) {
           ctx.fillStyle = hex(p.fill);
           ctx.fill();

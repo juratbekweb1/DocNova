@@ -767,6 +767,12 @@ function PresentationContent() {
             cardsToText(s.cards) || s.bulletPoints.map((b) => `- ${b}`).join("\n"),
             s.table ? [s.table.headers, ...s.table.rows].map((r) => r.join(" | ")).join("\n") : "",
             s.chart ? `Diagramma: ${s.chart.title}` : "",
+            s.stats?.map((st) => `${st.value} — ${st.label}`).join("\n") ?? "",
+            s.timeline
+              ?.map((t) => `${t.when}: ${t.title}${t.text ? ` — ${t.text}` : ""}`)
+              .join("\n") ?? "",
+            s.compare ? cardsToText([s.compare.left, s.compare.right]) : "",
+            s.pyramid ? cardsToText(s.pyramid) : "",
             s.callout?.text
               ? `${s.callout.title ? `${s.callout.title}: ` : ""}${s.callout.text}`
               : "",
