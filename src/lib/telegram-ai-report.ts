@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { monthlyValueIfActive } from "@/lib/admin/queries/finance";
 import { PLAN_LIMITS } from "@/lib/limits";
 
 export interface UserAiSummary {
@@ -113,6 +114,29 @@ function escapeTelegramMarkdown(text: string): string {
   return text.replace(/([_*`\[])/g, "\\$1");
 }
 
+/**
+ * MRR from real subscription payments that still cover `now` (a yearly payment counts as 1/12),
+ * one subscription per user. Plans an admin granted without payment bring no money and are not
+ * counted.
+ */
+export function paidMonthlyRecurringRevenue(
+  payments: Array<{
+    amount: number | null;
+    createdAt: Date;
+    userId: string;
+    itemType: string | null;
+  }>,
+  now: Date
+): number {
+  const perUser = new Map<string, number>();
+  for (const p of payments) {
+    if (p.itemType && p.itemType !== "SUBSCRIPTION") continue;
+    const monthly = monthlyValueIfActive(p.amount || 0, p.createdAt, now);
+    if (monthly !== null && monthly > (perUser.get(p.userId) ?? 0)) perUser.set(p.userId, monthly);
+  }
+  return Math.round(Array.from(perUser.values()).reduce((sum, v) => sum + v, 0));
+}
+
 export async function getDetailedAiReport(): Promise<PlatformAiSummary> {
   const safe = <T>(p: Promise<T>, fallback: T): Promise<T> =>
     p.catch((err) => {
@@ -207,7 +231,7 @@ export async function getDetailedAiReport(): Promise<PlatformAiSummary> {
     safe(
       prisma.transaction.findMany({
         where: { status: { in: ["PAID", "COMPLETED", "success", "SUCCESS"] } },
-        select: { amount: true, createdAt: true },
+        select: { amount: true, createdAt: true, userId: true, itemType: true },
       }),
       []
     ),
@@ -438,9 +462,9 @@ export async function getDetailedAiReport(): Promise<PlatformAiSummary> {
     if (tr.createdAt >= startOfToday) todayRevenueUzs += tr.amount || 0;
   }
 
-  const estimatedMrrUzs =
-    planBreakdown.PRO.usersCount * 39000 + planBreakdown.PREMIUM.usersCount * 69000;
-  const netMarginUzs = Math.max(monthRevenueUzs, estimatedMrrUzs) - monthBucket.costUzs;
+  const estimatedMrrUzs = paidMonthlyRecurringRevenue(transactionsDb, now);
+  // Real profit this month: money actually received minus this month's AI cost.
+  const netMarginUzs = Math.round(monthRevenueUzs - monthBucket.costUzs);
 
   const allTimeTokens =
     allTimeAiAgg._sum.totalTokens ||
@@ -586,8 +610,8 @@ export function formatTelegramReport(summary: PlatformAiSummary): string {
 ${allTime ? `• Barcha vaqt xarajati: *$${allTime.costUsd.toFixed(2)}* (~*${allTime.costUzs.toLocaleString()} so'm*)` : ""}
 
 💰 *MOLIYA VA KONTENT STATISTIKASI:*
-• Shu oy tushumi: *${(month.revenueUzs ?? 0).toLocaleString()} so'm* | Obunalar (MRR): *${(platformStats?.estimatedMrrUzs ?? 0).toLocaleString()} so'm*
-• Sof foyda (Margin): *${(platformStats?.netMarginUzs ?? 0).toLocaleString()} so'm*
+• Shu oy tushumi: *${(month.revenueUzs ?? 0).toLocaleString()} so'm* | To'langan obunalar (MRR): *${(platformStats?.estimatedMrrUzs ?? 0).toLocaleString()} so'm*
+• Sof foyda (tushum − AI xarajati): *${(platformStats?.netMarginUzs ?? 0).toLocaleString()} so'm*
 • Yaratilgan hujjatlar: *${platformStats?.totalDocuments ?? 0} ta* (+${today.documentsCreated ?? 0} bugun)
 • CV/ATS tahlillar: *${platformStats?.totalAtsAnalyses ?? 0} ta* | Mock test: *${platformStats?.totalMockTests ?? 0} ta* | Chat: *${platformStats?.totalChatMessages ?? 0} ta*
 
