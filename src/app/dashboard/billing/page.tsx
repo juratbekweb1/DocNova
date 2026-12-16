@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getUserSubscription } from "@/lib/billing/subscription";
+import { isPaidTransactionStatus } from "@/lib/billing/payment-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, CreditCard } from "lucide-react";
@@ -90,7 +91,7 @@ export default async function BillingPage() {
                     <td className="px-6 py-4">
                       <span
                         className={`rounded-full px-2 py-1 text-xs font-bold ${
-                          ["PAID", "COMPLETED", "success"].includes(t.status)
+                          isPaidTransactionStatus(t.status)
                             ? "bg-emerald-500/10 text-emerald-400"
                             : t.status === "PENDING"
                               ? "bg-amber-500/10 text-amber-400"

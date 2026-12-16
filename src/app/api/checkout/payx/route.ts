@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { resolveTokenPackById, buildCustomTokenPack } from "@/lib/billing/token-packs";
 import { checkoutRateLimiter } from "@/lib/security/rate-limiter";
 
+/** PayX invoice call limit; the user is waiting on the checkout button. */
+const PAYX_TIMEOUT_MS = 15_000;
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -51,6 +54,16 @@ export async function POST(req: Request) {
           ? 374_000
           : 39_000;
 
+    // No key, no invoice: say so before a transaction row is written.
+    const PAYX_API_KEY = process.env.PAYX_API_KEY;
+    if (!PAYX_API_KEY) {
+      console.error("[PAYX_CHECKOUT_ERR] PAYX_API_KEY is not configured.");
+      return NextResponse.json(
+        { error: "Payment gateway credentials are not configured" },
+        { status: 503 }
+      );
+    }
+
     // Create a pending transaction
     const transaction = await prisma.transaction.create({
       data: {
@@ -62,38 +75,44 @@ export async function POST(req: Request) {
       },
     });
 
-    const PAYX_API_KEY = process.env.PAYX_API_KEY;
-    if (!PAYX_API_KEY) {
-      console.error("[PAYX_CHECKOUT_ERR] PAYX_API_KEY is not configured.");
-      return NextResponse.json(
-        { error: "Payment gateway credentials are not configured", transactionId: transaction.id },
-        { status: 503 }
-      );
-    }
+    // A checkout whose invoice never came cannot be paid: mark it FAILED so it does not sit as
+    // PENDING forever and skew the admin checkout-to-payment figures.
+    const failCheckout = async (reason: string) => {
+      console.error("[PAYX_CHECKOUT_ERR]", reason);
+      await prisma.transaction
+        .update({ where: { id: transaction.id }, data: { status: "FAILED" } })
+        .catch(() => undefined);
+      return NextResponse.json({ error: "Payment gateway error" }, { status: 502 });
+    };
 
     // Call PayX invoice creation API
-    const payxRes = await fetch("https://backend.payx.uz/api/v1/invoice", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${PAYX_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        payer_reference: transaction.id,
-        amount,
-      }),
-    });
-
-    if (!payxRes.ok) {
-      const errorText = await payxRes.text();
-      console.error("PayX Error:", errorText);
-      return NextResponse.json({ error: "Payment gateway error" }, { status: 502 });
+    let payxRes: Response;
+    try {
+      payxRes = await fetch("https://backend.payx.uz/api/v1/invoice", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${PAYX_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          payer_reference: transaction.id,
+          amount,
+        }),
+        signal: AbortSignal.timeout(PAYX_TIMEOUT_MS),
+      });
+    } catch (err) {
+      return failCheckout(`invoice request failed: ${err instanceof Error ? err.name : "error"}`);
     }
 
-    const payxData = await payxRes.json();
+    if (!payxRes.ok) {
+      const errorText = await payxRes.text().catch(() => "");
+      return failCheckout(`invoice HTTP ${payxRes.status}: ${errorText.slice(0, 300)}`);
+    }
 
-    if (!payxData.pay_url) {
-      return NextResponse.json({ error: "Invalid response from payment gateway" }, { status: 502 });
+    const payxData = (await payxRes.json().catch(() => null)) as { pay_url?: unknown } | null;
+
+    if (!payxData || typeof payxData.pay_url !== "string" || !payxData.pay_url) {
+      return failCheckout("invoice response has no pay_url");
     }
 
     return NextResponse.json({
