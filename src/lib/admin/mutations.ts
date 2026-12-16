@@ -2,6 +2,7 @@ import { Prisma, SubscriptionTier, UserRole } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { AdminActor } from "@/lib/admin/authz";
 import { logAdminAction } from "@/lib/admin/audit";
+import { settlePaidTransaction } from "@/lib/billing/payx";
 
 /**
  * Sensitive admin mutations. Each one takes an actor that the caller already resolved with
@@ -344,6 +345,46 @@ export async function updatePlanPricing(
     entityType: "Plan",
     entityId: planId,
     metadata: { before, after: { priceMonthly, priceYearly, aiDailyLimit } },
+  });
+  return { ok: true };
+}
+
+/**
+ * Records a pending payment as paid after the admin has seen the money arrive in the payment
+ * provider's cabinet (for example a PayX payment whose webhook never reached the site). It goes
+ * through the normal fulfilment, so the plan or tokens are granted once, revenue and the Telegram
+ * report count it, and the admins get the usual "new payment" message.
+ */
+export async function confirmPendingPayment(
+  actor: AdminActor,
+  input: { transactionId: unknown }
+): Promise<MutationResult> {
+  const denied = requireSuperAdmin(actor);
+  if (denied) return denied;
+
+  const transactionId = cleanId(input.transactionId);
+  if (!transactionId) return fail("INVALID_INPUT");
+
+  const tx = await prisma.transaction.findUnique({
+    where: { id: transactionId },
+    select: { id: true, status: true, provider: true, amount: true, userId: true },
+  });
+  if (!tx) return fail("TRANSACTION_NOT_FOUND");
+  if (tx.status.toUpperCase() !== "PENDING") return fail("NOT_PENDING");
+
+  const result = await settlePaidTransaction(tx.id, tx.provider.toUpperCase());
+
+  await logAdminAction({
+    actor,
+    action: "ADMIN_PAYMENT_CONFIRM",
+    entityType: "Transaction",
+    entityId: tx.id,
+    metadata: {
+      provider: tx.provider,
+      amount: tx.amount,
+      userId: tx.userId,
+      alreadyProcessed: result.alreadyProcessed,
+    },
   });
   return { ok: true };
 }

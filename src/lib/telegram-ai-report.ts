@@ -637,7 +637,11 @@ async function sendTelegramMessageWithFallback(
   return true;
 }
 
-export async function sendAiReportToTelegram(): Promise<{ success: boolean; message: string }> {
+/**
+ * Sends a text to every admin Telegram chat (TELEGRAM_ADMIN_CHAT_ID plus linked SUPER_ADMIN
+ * accounts), trying each bot token until one delivers. Throws when nothing was delivered.
+ */
+export async function sendAdminTelegramText(text: string): Promise<number> {
   const tokens = [process.env.TELEGRAM_BOT_TOKEN, process.env.DOCNOVA_AI_BOT_TOKEN].filter(
     (t): t is string => Boolean(t)
   );
@@ -665,9 +669,6 @@ export async function sendAiReportToTelegram(): Promise<{ success: boolean; mess
     throw new Error("TELEGRAM_BOT_TOKEN yoki TELEGRAM_ADMIN_CHAT_ID sozlanmagan.");
   }
 
-  const summary = await getDetailedAiReport();
-  const text = formatTelegramReport(summary);
-
   let sentCount = 0;
   let lastError = "";
 
@@ -686,8 +687,14 @@ export async function sendAiReportToTelegram(): Promise<{ success: boolean; mess
   }
 
   if (sentCount === 0) {
-    throw new Error(lastError || "Telegramga hisobot yuborilmadi.");
+    throw new Error(lastError || "Telegramga xabar yuborilmadi.");
   }
+  return sentCount;
+}
+
+export async function sendAiReportToTelegram(): Promise<{ success: boolean; message: string }> {
+  const summary = await getDetailedAiReport();
+  await sendAdminTelegramText(formatTelegramReport(summary));
 
   return {
     success: true,

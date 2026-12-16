@@ -19,6 +19,11 @@ const DEFAULT_FREE_PLAN_FEATURES = {
 const subscriptionCache = new Map<string, { data: SubscriptionStatus; expiresAt: number }>();
 const SUBSCRIPTION_CACHE_TTL_MS = 15_000;
 
+/** Drops the cached plan of a user whose purchase was just recorded. */
+export function invalidateSubscriptionCache(userId: string): void {
+  subscriptionCache.delete(userId);
+}
+
 /**
  * Validates if the user currently has an active Pro/Premium subscription
  * by checking both their Personal Organization's Subscription and the User record.

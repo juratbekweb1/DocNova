@@ -4,6 +4,7 @@ import { requireAdminApi } from "@/lib/admin/authz";
 import { logAdminAction } from "@/lib/admin/audit";
 import { getDetailedAiReport, sendAiReportToTelegram } from "@/lib/telegram-ai-report";
 import { verifySharedSecret } from "@/lib/security/internal-secret";
+import { reconcilePendingPayx } from "@/lib/billing/payx";
 
 function hasCronSecret(req: Request): boolean {
   // Header only: a secret in the query string ends up in access logs.
@@ -19,6 +20,8 @@ async function handleDailyReport(req: Request) {
     const url = new URL(req.url);
     const force = url.searchParams.get("force") === "true";
 
+    // Count PayX payments whose webhook never arrived before the day's figures are taken.
+    await reconcilePendingPayx({ sinceHours: 24 * 7 });
     const summary = await getDetailedAiReport();
     const reportDateStr = summary.reportDateStr;
     const { today } = summary;

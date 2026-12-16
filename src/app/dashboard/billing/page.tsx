@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getUserSubscription } from "@/lib/billing/subscription";
 import { isPaidTransactionStatus } from "@/lib/billing/payment-status";
+import { reconcilePendingPayx } from "@/lib/billing/payx";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, CreditCard } from "lucide-react";
@@ -15,6 +16,8 @@ export default async function BillingPage() {
     redirect("/login");
   }
 
+  // A PayX payment the webhook has not confirmed yet is checked with PayX before it is listed.
+  await reconcilePendingPayx({ userId: session.user.id, limit: 3 });
   const subscription = await getUserSubscription(session.user.id);
   const transactions = await prisma.transaction.findMany({
     where: { userId: session.user.id },

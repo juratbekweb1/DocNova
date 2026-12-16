@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getUserSubscription } from "@/lib/billing/subscription";
+import { reconcilePendingPayx } from "@/lib/billing/payx";
 import { getAllUserSectionLimits } from "@/lib/limits";
 import { getDocuments } from "@/actions/document-actions";
 import { getSuperAdminSiteReport } from "@/lib/super-admin-analytics";
@@ -23,6 +24,9 @@ export default async function DashboardPage() {
   if (!session?.user) {
     redirect("/login");
   }
+
+  // A PayX payment the webhook has not confirmed yet is checked with PayX before the plan shows.
+  await reconcilePendingPayx({ userId: session.user.id, limit: 3 });
 
   const [dbUser, subscription, limits, sectionLimits, documents] = await Promise.all([
     prisma.user.findUnique({

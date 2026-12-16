@@ -1,23 +1,23 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockSession, mockCreate, mockUpdate, mockLimit } = vi.hoisted(() => ({
+const { mockSession, mockCreate, mockLimit } = vi.hoisted(() => ({
   mockSession: vi.fn(),
   mockCreate: vi.fn(),
-  mockUpdate: vi.fn(),
   mockLimit: vi.fn(),
 }));
 
 vi.mock("next-auth", () => ({ getServerSession: mockSession }));
 vi.mock("@/lib/auth-options", () => ({ authOptions: {} }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { transaction: { create: mockCreate, update: mockUpdate } },
-}));
+vi.mock("@/lib/prisma", () => ({ prisma: { transaction: { create: mockCreate } } }));
 vi.mock("@/lib/security/rate-limiter", () => ({
   checkoutRateLimiter: { checkDistributed: mockLimit },
 }));
+vi.mock("@/lib/telegram-ai-report", () => ({ sendAdminTelegramText: vi.fn() }));
 
 import { POST } from "./route";
+
+const UUID = "1f2e3d4c-0000-1111-2222-abcdefabcdef";
 
 function checkout(body: unknown) {
   return POST(
@@ -35,8 +35,7 @@ describe("POST /api/checkout/payx", () => {
     vi.stubEnv("PAYX_API_KEY", "payx-test-key");
     mockSession.mockResolvedValue({ user: { id: "u1" } });
     mockLimit.mockResolvedValue({ allowed: true });
-    mockCreate.mockImplementation(async ({ data }) => ({ id: "tx1", ...data }));
-    mockUpdate.mockResolvedValue({});
+    mockCreate.mockImplementation(async ({ data }) => ({ ...data }));
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -50,9 +49,9 @@ describe("POST /api/checkout/payx", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
-  it("sets the price on the server, whatever amount the browser sends", async () => {
+  it("stores the checkout under the PayX invoice uuid with a server-set price", async () => {
     const fetchMock = vi.fn(async () =>
-      Response.json({ pay_url: "https://pay.payx.uz/i/abc" }, { status: 200 })
+      Response.json({ uuid: UUID, pay_url: `https://payx.uz/pay/${UUID}` }, { status: 200 })
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -60,9 +59,11 @@ describe("POST /api/checkout/payx", () => {
     const json = await res.json();
 
     expect(res.status).toBe(200);
-    expect(json.paymentUrl).toBe("https://pay.payx.uz/i/abc");
+    expect(json.paymentUrl).toBe(`https://payx.uz/pay/${UUID}`);
+    expect(json.transactionId).toBe(UUID);
     expect(mockCreate).toHaveBeenCalledWith({
       data: expect.objectContaining({
+        id: UUID,
         userId: "u1",
         amount: 662_000,
         provider: "PAYX",
@@ -70,14 +71,29 @@ describe("POST /api/checkout/payx", () => {
         itemType: "SUBSCRIPTION",
       }),
     });
-    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://backend.payx.uz/api/v1/invoice");
     const sent = JSON.parse(String(init.body));
-    expect(sent).toEqual({ payer_reference: "tx1", amount: 662_000 });
+    expect(sent.amount).toBe(662_000);
+    expect(sent.payer_reference).toMatch(/^dn-/);
   });
 
-  it("rejects an unknown plan without writing a transaction", async () => {
+  it("takes the uuid from the pay link when PayX leaves it out", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ pay_url: `https://payx.uz/pay/${UUID}` }))
+    );
+    const res = await checkout({ plan: "pro" });
+    expect(res.status).toBe(200);
+    expect(mockCreate.mock.calls[0][0].data.id).toBe(UUID);
+  });
+
+  it("rejects an unknown plan without contacting PayX", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const res = await checkout({ plan: "gold" });
     expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
@@ -88,17 +104,13 @@ describe("POST /api/checkout/payx", () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
-  it("marks the checkout FAILED when PayX refuses the invoice", async () => {
+  it("writes no transaction when PayX refuses, times out or sends no link", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response("bad", { status: 500 }))
     );
-    const res = await checkout({ plan: "pro" });
-    expect(res.status).toBe(502);
-    expect(mockUpdate).toHaveBeenCalledWith({ where: { id: "tx1" }, data: { status: "FAILED" } });
-  });
+    expect((await checkout({ plan: "pro" })).status).toBe(502);
 
-  it("marks the checkout FAILED when PayX cannot be reached or sends no link", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => {
@@ -109,10 +121,11 @@ describe("POST /api/checkout/payx", () => {
 
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => Response.json({}, { status: 200 }))
+      vi.fn(async () => Response.json({}))
     );
     expect((await checkout({ plan: "pro" })).status).toBe(502);
-    expect(mockUpdate).toHaveBeenCalledTimes(2);
+
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
   it("limits how many payment links one user can create", async () => {

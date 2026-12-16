@@ -1,12 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { resolveTokenPackById, buildCustomTokenPack } from "@/lib/billing/token-packs";
 import { checkoutRateLimiter } from "@/lib/security/rate-limiter";
-
-/** PayX invoice call limit; the user is waiting on the checkout button. */
-const PAYX_TIMEOUT_MS = 15_000;
+import { createPayxInvoice } from "@/lib/billing/payx";
 
 export async function POST(req: Request) {
   try {
@@ -55,8 +54,7 @@ export async function POST(req: Request) {
           : 39_000;
 
     // No key, no invoice: say so before a transaction row is written.
-    const PAYX_API_KEY = process.env.PAYX_API_KEY;
-    if (!PAYX_API_KEY) {
+    if (!process.env.PAYX_API_KEY?.trim()) {
       console.error("[PAYX_CHECKOUT_ERR] PAYX_API_KEY is not configured.");
       return NextResponse.json(
         { error: "Payment gateway credentials are not configured" },
@@ -64,60 +62,37 @@ export async function POST(req: Request) {
       );
     }
 
-    // Create a pending transaction
+    const itemType = tokenPack ? "TOKEN_PACK" : "SUBSCRIPTION";
+    const description = tokenPack
+      ? `DocNova: ${tokenPack.tokens} token`
+      : `DocNova ${rawPlan === "premium" ? "Premium" : "Pro"} (${isYearly ? "1 yil" : "1 oy"})`;
+
+    // The invoice comes first: the transaction is stored under the PayX invoice uuid, so the
+    // site can later ask PayX for the payment's real state even if the webhook never arrives.
+    // payer_reference is our own fallback key, used only if PayX gives no uuid.
+    const payerReference = `dn-${randomUUID()}`;
+    let invoice: { uuid: string | null; payUrl: string };
+    try {
+      invoice = await createPayxInvoice({ payerReference, amount, description });
+    } catch (err) {
+      console.error("[PAYX_CHECKOUT_ERR]", err instanceof Error ? err.message : err);
+      return NextResponse.json({ error: "Payment gateway error" }, { status: 502 });
+    }
+
     const transaction = await prisma.transaction.create({
       data: {
+        id: invoice.uuid ?? payerReference,
         userId: session.user.id,
         amount,
         provider: "PAYX",
         status: "PENDING",
-        itemType: tokenPack ? "TOKEN_PACK" : "SUBSCRIPTION",
+        itemType,
       },
     });
 
-    // A checkout whose invoice never came cannot be paid: mark it FAILED so it does not sit as
-    // PENDING forever and skew the admin checkout-to-payment figures.
-    const failCheckout = async (reason: string) => {
-      console.error("[PAYX_CHECKOUT_ERR]", reason);
-      await prisma.transaction
-        .update({ where: { id: transaction.id }, data: { status: "FAILED" } })
-        .catch(() => undefined);
-      return NextResponse.json({ error: "Payment gateway error" }, { status: 502 });
-    };
-
-    // Call PayX invoice creation API
-    let payxRes: Response;
-    try {
-      payxRes = await fetch("https://backend.payx.uz/api/v1/invoice", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${PAYX_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          payer_reference: transaction.id,
-          amount,
-        }),
-        signal: AbortSignal.timeout(PAYX_TIMEOUT_MS),
-      });
-    } catch (err) {
-      return failCheckout(`invoice request failed: ${err instanceof Error ? err.name : "error"}`);
-    }
-
-    if (!payxRes.ok) {
-      const errorText = await payxRes.text().catch(() => "");
-      return failCheckout(`invoice HTTP ${payxRes.status}: ${errorText.slice(0, 300)}`);
-    }
-
-    const payxData = (await payxRes.json().catch(() => null)) as { pay_url?: unknown } | null;
-
-    if (!payxData || typeof payxData.pay_url !== "string" || !payxData.pay_url) {
-      return failCheckout("invoice response has no pay_url");
-    }
-
     return NextResponse.json({
-      pay_url: payxData.pay_url,
-      paymentUrl: payxData.pay_url,
+      pay_url: invoice.payUrl,
+      paymentUrl: invoice.payUrl,
       transactionId: transaction.id,
     });
   } catch (error: unknown) {

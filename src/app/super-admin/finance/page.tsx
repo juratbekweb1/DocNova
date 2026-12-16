@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Download, Search } from "lucide-react";
 import { getAdminActor } from "@/lib/admin/authz";
+import { reconcilePendingPayx } from "@/lib/billing/payx";
+import { confirmPaymentAction } from "./actions";
 import { parseDateRange, type DateRange } from "@/lib/admin/date-range";
 import {
   getFinanceData,
@@ -37,6 +39,17 @@ const STATUS_LABELS: Record<StatusGroup, string> = {
   FAILED: "Xato",
   OTHER: "Boshqa",
 };
+const RESULT_MESSAGES: Record<string, { tone: "ok" | "error"; text: string }> = {
+  PAYMENT_CONFIRMED: {
+    tone: "ok",
+    text: "To'lov tasdiqlandi: tarif yoki tokenlar foydalanuvchiga berildi va Telegramga xabar yuborildi.",
+  },
+  NOT_PENDING: { tone: "error", text: "Bu to'lov endi kutilayotgan holatda emas." },
+  TRANSACTION_NOT_FOUND: { tone: "error", text: "To'lov topilmadi." },
+  INVALID_INPUT: { tone: "error", text: "Noto'g'ri so'rov." },
+  FORBIDDEN: { tone: "error", text: "Bu amal faqat Super Admin uchun." },
+};
+
 const STATUS_TONE: Record<StatusGroup, BadgeTone> = {
   PAID: "emerald",
   PENDING: "amber",
@@ -74,9 +87,14 @@ export default async function SuperAdminFinancePage({
     redirect("/dashboard?error=access_denied");
   }
 
+  // Payments PayX took but never reported by webhook are picked up here.
+  await reconcilePendingPayx({ sinceHours: 24 * 7 });
+
   const params = await searchParams;
   const range = parseDateRange(params);
   const filters = parseTransactionFilters(params);
+  const resultKey = typeof params.r === "string" ? params.r : "";
+  const result = RESULT_MESSAGES[resultKey];
   const [{ revenue, subscriptions }, transactions] = await Promise.all([
     getFinanceData(range),
     listTransactions(filters, range).catch((error: unknown) => {
@@ -108,6 +126,19 @@ export default async function SuperAdminFinancePage({
           </div>
           <RangeFilter range={range} basePath="/super-admin/finance" />
         </header>
+
+        {result && (
+          <p
+            role="status"
+            className={`rounded-lg border px-4 py-2.5 text-sm ${
+              result.tone === "ok"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+                : "border-rose-500/30 bg-rose-500/10 text-rose-200"
+            }`}
+          >
+            {result.text}
+          </p>
+        )}
 
         {revenue.ok ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -403,6 +434,30 @@ export default async function SuperAdminFinancePage({
                           <Badge tone={STATUS_TONE[group]}>
                             {group === "OTHER" ? t.status : STATUS_LABELS[group]}
                           </Badge>
+                          {group === "PENDING" && (
+                            <details className="mt-1.5 text-xs">
+                              <summary className="cursor-pointer text-cyan-300 hover:text-cyan-200">
+                                To&apos;landi deb tasdiqlash
+                              </summary>
+                              <form
+                                action={confirmPaymentAction}
+                                className="mt-2 max-w-[240px] space-y-2"
+                              >
+                                <input type="hidden" name="id" value={t.id} />
+                                <p className="text-slate-400">
+                                  Faqat pul {PROVIDER_LABELS[provider] ?? provider} kabinetida
+                                  tushganini ko&apos;rgan bo&apos;lsangiz bosing: foydalanuvchiga
+                                  xarid beriladi.
+                                </p>
+                                <button
+                                  type="submit"
+                                  className="rounded-md bg-emerald-500/15 px-2.5 py-1 font-medium text-emerald-300 hover:bg-emerald-500/25"
+                                >
+                                  Ha, pul tushgan
+                                </button>
+                              </form>
+                            </details>
+                          )}
                         </td>
                         <td className="px-5 py-2.5 text-right font-medium text-slate-100 tabular-nums">
                           {formatUzs(t.amount)}
