@@ -33,6 +33,9 @@ import {
   ImageOff,
 } from "lucide-react";
 import { StudentSubNav } from "@/components/academic/student-sub-nav";
+import { useDocUzScript } from "@/hooks/use-doc-uz-script";
+import { applyUzScript } from "@/lib/uzbek-new-alphabet";
+import { slideToNewUzbek } from "@/lib/academic/deck/new-alphabet";
 import { useToast } from "@/hooks/use-toast";
 import type { SlideItem } from "@/lib/academic/deck/types";
 import { cardsToText, textToCards } from "@/lib/academic/deck/normalize";
@@ -218,10 +221,16 @@ function PresentationContent() {
     () => searchParams.get("module") || searchParams.get("type") || "coursework"
   );
   const [language, setLanguage] = useState<"uz" | "uz-cyrl" | "ru" | "en">("uz");
+  /** Uzbek Latin spelling of the deck: old (1995) or the 2026 alphabet. */
+  const [docUzScript, setDocUzScript] = useDocUzScript();
+  const newAlphabet = language === "uz" && docUzScript === "new";
   /** "Tayyorladi" name(s) shown on the cover slide. */
   const [author, setAuthor] = useState("");
   const authorLine = author.trim()
-    ? `${language === "ru" ? "ВЫПОЛНИЛ(А)" : language === "en" ? "PREPARED BY" : "TAYYORLADI"}: ${author.trim()}`
+    ? applyUzScript(
+        `${language === "ru" ? "ВЫПОЛНИЛ(А)" : language === "en" ? "PREPARED BY" : "TAYYORLADI"}: ${author.trim()}`,
+        newAlphabet ? "new" : "old"
+      )
     : undefined;
 
   // Output & viewer state
@@ -378,7 +387,10 @@ function PresentationContent() {
       }
 
       setSlides(
-        (data.slides as SlideItem[]).map((slide) => ({ ...slide, autoImage: slide.image }))
+        (data.slides as SlideItem[]).map((slide) => ({
+          ...(newAlphabet ? slideToNewUzbek(slide) : slide),
+          autoImage: slide.image,
+        }))
       );
       setCurrentSlideIndex(0);
       toast({
@@ -1197,18 +1209,46 @@ function PresentationContent() {
                   <label className="text-foreground-secondary mb-1 block text-xs font-semibold">
                     Yozish tili
                   </label>
-                  <div className="grid grid-cols-3 gap-1">
+                  <div className="grid grid-cols-2 gap-1" data-uz-keep>
                     {[
-                      { id: "uz" as const, label: "O'zbek", flag: "🇺🇿" },
-                      { id: "ru" as const, label: "Русский", flag: "🇷🇺" },
-                      { id: "en" as const, label: "English", flag: "🇬🇧" },
+                      {
+                        key: "uz",
+                        id: "uz" as const,
+                        script: "old" as const,
+                        label: "O'zbek",
+                        flag: "🇺🇿",
+                      },
+                      {
+                        key: "uz-new",
+                        id: "uz" as const,
+                        script: "new" as const,
+                        label: "Özbek (yangi imlo)",
+                        flag: "🇺🇿",
+                      },
+                      {
+                        key: "ru",
+                        id: "ru" as const,
+                        script: "old" as const,
+                        label: "Русский",
+                        flag: "🇷🇺",
+                      },
+                      {
+                        key: "en",
+                        id: "en" as const,
+                        script: "old" as const,
+                        label: "English",
+                        flag: "🇬🇧",
+                      },
                     ].map((lang) => (
                       <button
-                        key={lang.id}
+                        key={lang.key}
                         type="button"
-                        onClick={() => setLanguage(lang.id)}
+                        onClick={() => {
+                          setLanguage(lang.id);
+                          setDocUzScript(lang.script);
+                        }}
                         className={`flex cursor-pointer items-center justify-center gap-1 rounded-lg border py-2 text-xs font-semibold transition-all ${
-                          language === lang.id
+                          language === lang.id && (lang.id !== "uz" || docUzScript === lang.script)
                             ? "bg-primary border-primary text-white"
                             : "bg-background border-border text-foreground hover:bg-surface-elevated"
                         }`}

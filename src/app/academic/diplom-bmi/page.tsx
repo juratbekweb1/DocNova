@@ -45,6 +45,8 @@ import {
   academicPdfPages,
 } from "@/components/academic/paged-academic-document";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { useDocUzScript } from "@/hooks/use-doc-uz-script";
+import { applyUzScript } from "@/lib/uzbek-new-alphabet";
 import { AntiplagiatCertificateModal } from "@/components/academic/antiplagiat-certificate-modal";
 import { QuickTokenModal } from "@/components/academic/quick-token-modal";
 
@@ -218,6 +220,9 @@ export default function DiplomBmiPage() {
     creditRefunded?: boolean;
   } | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  /** Uzbek Latin spelling of the work: old (1995) or the 2026 alphabet. */
+  const [docUzScript, setDocUzScript] = useDocUzScript();
+  const resultScript = formData.language === "uz" ? docUzScript : "old";
   const [copied, setCopied] = useState(false);
   const [slidesCount, setSlidesCount] = useState<number>(15);
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false);
@@ -328,7 +333,7 @@ export default function DiplomBmiPage() {
 
       setProgressPercent(100);
       setCurrentStepIdx(GENERATION_STEPS.length - 1);
-      setResult(data.result);
+      setResult(applyUzScript(data.result, resultScript));
       toast({
         title: "Diplom (BMI) muvaffaqiyatli tayyorlandi! 🎓",
         description:
@@ -381,6 +386,7 @@ export default function DiplomBmiPage() {
         studentName: formData.studentName,
         teacherName: formData.teacherName,
         language: formData.language,
+        uzScript: resultScript,
       });
 
       if (exported.deliveryMethod !== "cancelled") {
@@ -773,18 +779,36 @@ export default function DiplomBmiPage() {
                 <label className="text-foreground-secondary mb-1 block text-xs font-semibold">
                   Tadqiqot tili
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2" data-uz-keep>
                   <button
                     type="button"
-                    onClick={() => setFormData({ ...formData, language: "uz" })}
-                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold transition-all ${
-                      formData.language === "uz"
+                    onClick={() => {
+                      setFormData({ ...formData, language: "uz" });
+                      setDocUzScript("old");
+                    }}
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-1.5 py-2 text-center text-xs leading-tight font-semibold transition-all ${
+                      formData.language === "uz" && docUzScript === "old"
                         ? "border-amber-500 bg-amber-600 font-bold text-white shadow-sm"
                         : "bg-background border-border text-foreground hover:bg-surface-elevated"
                     }`}
                   >
                     <span>🇺🇿</span>
                     <span>O&apos;zbek tili (Lotin)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormData({ ...formData, language: "uz" });
+                      setDocUzScript("new");
+                    }}
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-1.5 py-2 text-center text-xs leading-tight font-semibold transition-all ${
+                      formData.language === "uz" && docUzScript === "new"
+                        ? "border-amber-500 bg-amber-600 font-bold text-white shadow-sm"
+                        : "bg-background border-border text-foreground hover:bg-surface-elevated"
+                    }`}
+                  >
+                    <span>🇺🇿</span>
+                    <span>Özbek (yangi imlo)</span>
                   </button>
                   <button
                     type="button"

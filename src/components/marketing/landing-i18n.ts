@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage, type Lang } from "@/components/providers/language-provider";
+import { toNewUzbekDeep } from "@/lib/uzbek-new-alphabet";
 
 /**
  * Landing / marketing copy in all four interface languages.
@@ -1260,7 +1261,13 @@ const tr: LandingCopy = {
 
 const copy: Record<Lang, LandingCopy> = { uz, ru, en, tr };
 
+let uzNewAlphabet: LandingCopy | null = null;
+
 export function useLandingCopy(): LandingCopy {
-  const { lang } = useLanguage();
+  const { lang, isNewUz } = useLanguage();
+  if (isNewUz) {
+    uzNewAlphabet ??= toNewUzbekDeep(uz);
+    return uzNewAlphabet;
+  }
   return copy[lang] ?? uz;
 }

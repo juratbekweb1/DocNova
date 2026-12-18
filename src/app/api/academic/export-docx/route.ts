@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth-options";
 import { generateAcademicDocx } from "@/lib/academic-docx-exporter";
+import { convertDocxToNewUzbek } from "@/lib/docx-new-alphabet";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -55,6 +56,8 @@ const ExportDocxSchema = z.object({
   studentName: z.string().max(150).optional().default("Talaba"),
   teacherName: z.string().max(150).optional(),
   language: z.enum(["uz", "uz-cyrl", "ru", "en"]).optional().default("uz"),
+  /** Uzbek Latin spelling: "new" writes the file in the 2026 alphabet (ö, ğ, ş, ç). */
+  uzScript: z.enum(["old", "new"]).optional().default("old"),
   year: z.union([z.string(), z.number()]).optional(),
   documentId: z.string().max(100).optional(),
   includeQrVerification: z.boolean().optional().default(false),
@@ -149,6 +152,9 @@ export async function POST(req: NextRequest) {
       includeQrVerification: data.includeQrVerification,
       qrOnSeparatePage: data.qrOnSeparatePage,
     });
+    if (data.language === "uz" && data.uzScript === "new") {
+      exported.buffer = await convertDocxToNewUzbek(exported.buffer);
+    }
 
     // Telegram / In-App brauzer fallback uchun 5 daqiqalik yuklab olish tokenini saqlash
     const downloadToken = crypto.randomBytes(16).toString("hex");

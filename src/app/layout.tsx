@@ -95,6 +95,8 @@ export default async function RootLayout({
     : { isPremium: false, features: {} };
 
   const initialLang = (cookieStore.get("NEXT_LOCALE")?.value as Lang) || "uz";
+  // Uzbek Latin spelling: old (1995) or the new 2026 alphabet. Same name as UZ_SCRIPT_COOKIE.
+  const initialUzScript = cookieStore.get("NEXT_UZ_SCRIPT")?.value === "new" ? "new" : "old";
   const nonce = headerStore.get("x-nonce") ?? undefined;
 
   return (
@@ -116,7 +118,7 @@ export default async function RootLayout({
           <ThemeEnforcer />
           <AuthSessionProvider session={session}>
             <SubscriptionProvider initialData={subscription}>
-              <LanguageProvider initialLang={initialLang}>
+              <LanguageProvider initialLang={initialLang} initialUzScript={initialUzScript}>
                 <AppLayoutWrapper>{children}</AppLayoutWrapper>
               </LanguageProvider>
             </SubscriptionProvider>

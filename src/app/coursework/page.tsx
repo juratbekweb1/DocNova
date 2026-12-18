@@ -44,6 +44,8 @@ import {
   inAppHint,
 } from "@/lib/pdf-export";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { useDocUzScript } from "@/hooks/use-doc-uz-script";
+import { applyUzScript, applyUzScriptToPages } from "@/lib/uzbek-new-alphabet";
 import { useToast } from "@/hooks/use-toast";
 import type { CourseworkOutline, CourseworkPage } from "@/app/api/generate-coursework/route";
 import { UpgradeModal } from "@/components/modals/upgrade-modal";
@@ -309,6 +311,9 @@ export default function CourseworkGenerator() {
     language: "uz" as "uz" | "uz-cyrl" | "ru",
     templateText: "",
   });
+  /** Uzbek Latin spelling of the work: old (1995) or the 2026 alphabet. */
+  const [docUzScript, setDocUzScript] = useDocUzScript();
+  const resultScript = formData.language === "uz" ? docUzScript : "old";
 
   const [image, setImage] = useState<string | null>(null);
   const [imageFileName, setImageFileName] = useState<string>("");
@@ -507,8 +512,8 @@ export default function CourseworkGenerator() {
       }
 
       setProgressPercent(100);
-      setResult(data.result);
-      setPages(data.pages || []);
+      setResult(applyUzScript(data.result, resultScript));
+      setPages(applyUzScriptToPages(data.pages || [], resultScript));
       if (data.outline) setOutline(data.outline);
       setCurrentStep(4);
       toast({
@@ -771,9 +776,9 @@ export default function CourseworkGenerator() {
       }
 
       setProgressPercent(100);
-      setResult(data.result);
+      setResult(applyUzScript(data.result, resultScript));
       if (data.pages && Array.isArray(data.pages) && data.pages.length > 0) {
-        setPages(data.pages);
+        setPages(applyUzScriptToPages(data.pages, resultScript));
       }
       setActivePageIndex(0);
 
@@ -833,6 +838,7 @@ export default function CourseworkGenerator() {
         studentName: formData.studentName,
         teacherName: formData.teacherName,
         language: formData.language,
+        uzScript: resultScript,
         year: formData.year,
       });
 
@@ -1482,17 +1488,40 @@ export default function CourseworkGenerator() {
                     <label className="text-foreground mb-1.5 block text-xs font-bold">
                       Hujjat tili
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-3 gap-2" data-uz-keep>
                       {[
-                        { id: "uz" as const, label: "O'zbek (Lotin)", flag: "🇺🇿" },
-                        { id: "ru" as const, label: "Русский", flag: "🇷🇺" },
+                        {
+                          key: "uz",
+                          id: "uz" as const,
+                          script: "old" as const,
+                          label: "O'zbek (Lotin)",
+                          flag: "🇺🇿",
+                        },
+                        {
+                          key: "uz-new",
+                          id: "uz" as const,
+                          script: "new" as const,
+                          label: "Özbek (yangi imlo)",
+                          flag: "🇺🇿",
+                        },
+                        {
+                          key: "ru",
+                          id: "ru" as const,
+                          script: "old" as const,
+                          label: "Русский",
+                          flag: "🇷🇺",
+                        },
                       ].map((lang) => (
                         <button
-                          key={lang.id}
+                          key={lang.key}
                           type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, language: lang.id }))}
-                          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition-all ${
-                            formData.language === lang.id
+                          onClick={() => {
+                            setFormData((prev) => ({ ...prev, language: lang.id }));
+                            setDocUzScript(lang.script);
+                          }}
+                          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center text-xs leading-tight font-semibold transition-all ${
+                            formData.language === lang.id &&
+                            (lang.id !== "uz" || docUzScript === lang.script)
                               ? "bg-primary border-primary text-white shadow-sm"
                               : "bg-surface-elevated border-border text-foreground hover:bg-border/40"
                           }`}

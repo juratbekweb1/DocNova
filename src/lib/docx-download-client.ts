@@ -18,6 +18,11 @@ export interface DocxClientDownloadParams {
   studentName?: string;
   teacherName?: string;
   language?: "uz" | "uz-cyrl" | "ru" | "en";
+  /**
+   * Uzbek Latin spelling of the file. Left out, it follows the interface choice
+   * ("Özbek (yangi imlo)" in the language menu).
+   */
+  uzScript?: "old" | "new";
   year?: string | number;
   qrOnSeparatePage?: boolean;
 }
@@ -41,6 +46,18 @@ interface TelegramWebAppWindow {
   };
 }
 
+/** The alphabet the user picked for the interface (saved by LanguageProvider). */
+function getSavedUzScript(): "old" | "new" {
+  try {
+    return localStorage.getItem("DocNova-lang") === "uz" &&
+      localStorage.getItem("DocNova-uz-script") === "new"
+      ? "new"
+      : "old";
+  } catch {
+    return "old";
+  }
+}
+
 const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /**
@@ -62,7 +79,7 @@ export async function downloadAcademicDocx(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(params),
+      body: JSON.stringify({ ...params, uzScript: params.uzScript ?? getSavedUzScript() }),
       signal: controller.signal,
     });
   } catch (err) {

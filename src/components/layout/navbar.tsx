@@ -20,20 +20,14 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import { useLanguage, Lang } from "@/components/providers/language-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LANGUAGE_OPTIONS, findLanguageOption } from "@/components/providers/language-options";
 import { UsageIndicator } from "./usage-indicator";
 import { useTheme } from "next-themes";
 
-const languages: { code: Lang; label: string }[] = [
-  { code: "uz", label: "O'zbek" },
-  { code: "ru", label: "Русский" },
-  { code: "en", label: "English" },
-  { code: "tr", label: "Türkçe" },
-];
-
 export function Navbar() {
   const { data: session } = useSession();
-  const { lang, setLang, t } = useLanguage();
+  const { lang, uzScript, setLang, t } = useLanguage();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     () => () => {},
@@ -63,7 +57,7 @@ export function Navbar() {
     await signOut({ callbackUrl: "/login", redirect: true });
   };
 
-  const currentLang = languages.find((l) => l.code === lang) || languages[0];
+  const currentLang = findLanguageOption(lang, uzScript);
   const isDark = mounted ? resolvedTheme === "dark" || theme === "dark" : true;
 
   return (
@@ -122,18 +116,19 @@ export function Navbar() {
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  className="border-border bg-surface absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
+                  data-uz-keep
+                  className="border-border bg-surface absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
                 >
-                  {languages.map((l) => (
+                  {LANGUAGE_OPTIONS.map((l) => (
                     <button
-                      key={l.code}
+                      key={l.id}
                       type="button"
                       onClick={() => {
-                        setLang(l.code);
+                        setLang(l.lang, l.uzScript);
                         setLangDropdownOpen(false);
                       }}
                       className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
-                        lang === l.code
+                        currentLang.id === l.id
                           ? "bg-surface-elevated text-foreground font-medium"
                           : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
                       }`}
@@ -142,9 +137,14 @@ export function Navbar() {
                         <span className="text-foreground-muted w-5 font-mono text-[10px] tracking-wider uppercase">
                           {l.code}
                         </span>
-                        <span>{l.label}</span>
+                        <span lang={l.labelLang}>{l.label}</span>
+                        {l.badge && (
+                          <span className="bg-gilt/15 text-gilt rounded-md px-1.5 py-0.5 text-[9px] font-medium">
+                            {l.badge}
+                          </span>
+                        )}
                       </div>
-                      {lang === l.code && <Check className="text-gilt h-3.5 w-3.5" />}
+                      {currentLang.id === l.id && <Check className="text-gilt h-3.5 w-3.5" />}
                     </button>
                   ))}
                 </motion.div>

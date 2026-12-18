@@ -2,18 +2,12 @@
 
 import * as React from "react";
 import { Globe, ChevronDown, Check } from "lucide-react";
-import { useLanguage, Lang } from "@/components/providers/language-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LANGUAGE_OPTIONS, findLanguageOption } from "@/components/providers/language-options";
 import { motion, AnimatePresence } from "motion/react";
 
-const languages: { code: Lang; label: string }[] = [
-  { code: "uz", label: "O'zbek" },
-  { code: "ru", label: "Русский" },
-  { code: "en", label: "English" },
-  { code: "tr", label: "Türkçe" },
-];
-
 export function LanguageToggle() {
-  const { lang, setLang } = useLanguage();
+  const { lang, uzScript, setLang } = useLanguage();
   const [isOpen, setIsOpen] = React.useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
@@ -27,7 +21,7 @@ export function LanguageToggle() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentLang = languages.find((l) => l.code === lang) || languages[0];
+  const currentLang = findLanguageOption(lang, uzScript);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -52,18 +46,19 @@ export function LanguageToggle() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="border-border bg-surface-elevated absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border py-1 shadow-xl"
+            data-uz-keep
+            className="border-border bg-surface-elevated absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-xl border py-1 shadow-xl"
           >
-            {languages.map((l) => (
+            {LANGUAGE_OPTIONS.map((l) => (
               <button
-                key={l.code}
+                key={l.id}
                 type="button"
                 onClick={() => {
-                  setLang(l.code);
+                  setLang(l.lang, l.uzScript);
                   setIsOpen(false);
                 }}
                 className={`flex w-full items-center justify-between px-3.5 py-2 text-xs font-medium transition-colors ${
-                  lang === l.code
+                  currentLang.id === l.id
                     ? "bg-primary/10 text-primary font-bold"
                     : "text-foreground-secondary hover:bg-border/50 hover:text-foreground"
                 }`}
@@ -72,9 +67,14 @@ export function LanguageToggle() {
                   <span className="bg-surface text-foreground-muted border-border rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase">
                     {l.code}
                   </span>
-                  <span>{l.label}</span>
+                  <span lang={l.labelLang}>{l.label}</span>
+                  {l.badge && (
+                    <span className="bg-primary/10 text-primary rounded px-1 py-0.5 text-[9px] font-medium">
+                      {l.badge}
+                    </span>
+                  )}
                 </div>
-                {lang === l.code && <Check className="text-primary h-3.5 w-3.5" />}
+                {currentLang.id === l.id && <Check className="text-primary h-3.5 w-3.5" />}
               </button>
             ))}
           </motion.div>

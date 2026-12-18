@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { toNewUzbekDeep, type UzScript } from "@/lib/uzbek-new-alphabet";
+import { UzScriptDomConverter } from "./uz-script-dom-converter";
 
 export type Lang = "uz" | "ru" | "en" | "tr";
 
@@ -1854,34 +1856,68 @@ export const translations = {
 
 type Translations = { [K in keyof typeof translations.en]: string };
 
+export type { UzScript };
+
+/** Cookie the server layout reads so the first paint already uses the chosen alphabet. */
+export const UZ_SCRIPT_COOKIE = "NEXT_UZ_SCRIPT";
+const UZ_SCRIPT_STORAGE = "DocNova-uz-script";
+
+let newUzTranslations: Translations | null = null;
+function getNewUzTranslations(): Translations {
+  if (!newUzTranslations) {
+    newUzTranslations = toNewUzbekDeep({ ...translations.uz }) as Translations;
+  }
+  return newUzTranslations;
+}
+
 interface LanguageContextType {
   lang: Lang;
-  setLang: (lang: Lang) => void;
+  /** Uzbek Latin spelling: "old" (1995) or "new" (2026 alphabet: ö, ğ, ş, ç). */
+  uzScript: UzScript;
+  /** True when the interface shows Uzbek in the new 2026 alphabet. */
+  isNewUz: boolean;
+  setLang: (lang: Lang, uzScript?: UzScript) => void;
   t: Translations;
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   lang: "uz",
+  uzScript: "old",
+  isNewUz: false,
   setLang: () => {},
   t: translations.uz,
 });
 
+function isLang(value: unknown): value is Lang {
+  return value === "uz" || value === "ru" || value === "en" || value === "tr";
+}
+
 export function LanguageProvider({
   children,
   initialLang = "uz",
+  initialUzScript = "old",
 }: {
   children: React.ReactNode;
   initialLang?: Lang;
+  initialUzScript?: UzScript;
 }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
+  const [uzScript, setUzScriptState] = useState<UzScript>(initialUzScript);
 
   // Sync state with localStorage on client mount if available
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("DocNova-lang") as Lang;
-      if (saved && (saved === "uz" || saved === "ru" || saved === "en" || saved === "tr")) {
-        if (saved !== lang) {
+      const saved = localStorage.getItem("DocNova-lang");
+      const savedScript = localStorage.getItem(UZ_SCRIPT_STORAGE);
+      if (savedScript === "old" || savedScript === "new") {
+        if (savedScript !== uzScript) {
           // eslint-disable-next-line react-hooks/set-state-in-effect
+          setUzScriptState(savedScript);
+        }
+        document.cookie = `${UZ_SCRIPT_COOKIE}=${savedScript}; path=/; max-age=31536000; SameSite=Lax`;
+      }
+      if (isLang(saved)) {
+        if (saved !== lang) {
           setLangState(saved);
         }
         document.cookie = `NEXT_LOCALE=${saved}; path=/; max-age=31536000; SameSite=Lax`;
@@ -1899,14 +1935,17 @@ export function LanguageProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setLang = React.useCallback((l: Lang) => {
+  const setLang = React.useCallback((l: Lang, script: UzScript = "old") => {
     setLangState(l);
+    setUzScriptState(script);
     try {
       if (typeof document !== "undefined") {
         document.documentElement.lang = l;
       }
       localStorage.setItem("DocNova-lang", l);
+      localStorage.setItem(UZ_SCRIPT_STORAGE, script);
       document.cookie = `NEXT_LOCALE=${l}; path=/; max-age=31536000; SameSite=Lax`;
+      document.cookie = `${UZ_SCRIPT_COOKIE}=${script}; path=/; max-age=31536000; SameSite=Lax`;
     } catch (e) {
       console.error(e);
     }
@@ -1920,16 +1959,27 @@ export function LanguageProvider({
     }
   }, []);
 
+  const isNewUz = lang === "uz" && uzScript === "new";
+
   const contextValue = React.useMemo(
     () => ({
       lang,
+      uzScript,
+      isNewUz,
       setLang,
-      t: (translations[lang] || translations.uz) as Translations,
+      t: isNewUz
+        ? getNewUzTranslations()
+        : ((translations[lang] || translations.uz) as Translations),
     }),
-    [lang, setLang]
+    [lang, uzScript, isNewUz, setLang]
   );
 
-  return <LanguageContext.Provider value={contextValue}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={contextValue}>
+      {isNewUz && <UzScriptDomConverter />}
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 export function useLanguage() {

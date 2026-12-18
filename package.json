@@ -59,6 +59,7 @@
     "html2canvas-pro": "^2.5.0",
     "html2pdf.js": "^0.14.0",
     "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.25.0",
     "mammoth": "^1.13.0",
     "motion": "^12.42.2",

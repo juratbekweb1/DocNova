@@ -32,6 +32,8 @@ import {
   inAppHint,
 } from "@/lib/pdf-export";
 import { downloadAcademicDocx } from "@/lib/docx-download-client";
+import { useDocUzScript } from "@/hooks/use-doc-uz-script";
+import { useUzScriptDomScope } from "@/components/providers/uz-script-dom-converter";
 import {
   AmaliyIshChart,
   AmaliyIshDocument,
@@ -758,6 +760,9 @@ export default function AmaliyIshPage() {
   });
 
   // Pre-load the 18-variant sample immediately so users see the exact PDF solution right away
+  /** Uzbek Latin spelling of the work: old (1995) or the 2026 alphabet. */
+  const [docUzScript, setDocUzScript] = useDocUzScript();
+  const resultScript = formData.language === "uz" ? docUzScript : "old";
   const [doc, setDoc] = useState<AmaliyIshDocument>(() =>
     generateDeterministicAmaliyIsh({
       university: "Toshkent to'qimachilik va yengil sanoat instituti",
@@ -788,6 +793,8 @@ export default function AmaliyIshPage() {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const documentRef = useRef<HTMLDivElement>(null);
   const resultPreviewRef = useRef<HTMLDivElement>(null);
+  // The preview (and the PDF taken from it) follows the chosen alphabet.
+  useUzScriptDomScope(resultPreviewRef, resultScript === "new");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -996,6 +1003,7 @@ export default function AmaliyIshPage() {
             : (generatedWorksMarkdown ? formData.language : doc.meta.language) === "en"
               ? "en"
               : "uz",
+        uzScript: resultScript,
       });
 
       if (exported.deliveryMethod !== "cancelled") {
@@ -1451,11 +1459,24 @@ export default function AmaliyIshPage() {
                   </label>
                   <select
                     name="language"
-                    value={formData.language}
-                    onChange={handleChange}
+                    data-uz-keep
+                    value={
+                      formData.language === "uz" && docUzScript === "new"
+                        ? "uz-new"
+                        : formData.language
+                    }
+                    onChange={(e) => {
+                      const isNew = e.target.value === "uz-new";
+                      setDocUzScript(isNew ? "new" : "old");
+                      setFormData((prev) => ({
+                        ...prev,
+                        language: (isNew ? "uz" : e.target.value) as typeof prev.language,
+                      }));
+                    }}
                     className="border-border bg-background text-foreground min-h-[40px] w-full rounded-xl border px-3 py-2 text-xs font-semibold focus:border-indigo-400 focus:outline-none"
                   >
                     <option value="uz">O&apos;zbek tili (UZ)</option>
+                    <option value="uz-new">Özbek (yangi imlo)</option>
                     <option value="ru">Русский язык (RU)</option>
                     <option value="en">English (EN)</option>
                   </select>
