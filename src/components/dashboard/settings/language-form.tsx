@@ -23,27 +23,30 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/components/providers/language-provider";
+import { LANGUAGE_OPTIONS, findLanguageOption } from "@/components/providers/language-options";
 import { Card } from "@/components/ui/card";
 
 const languageFormSchema = z.object({
-  language: z.enum(["en", "uz", "ru"]),
+  // Option ids from LANGUAGE_OPTIONS: "uz", "uz-new" (2026 alphabet), "ru", "en", "tr".
+  language: z.string().refine((id) => LANGUAGE_OPTIONS.some((o) => o.id === id)),
 });
 
 type LanguageFormValues = z.infer<typeof languageFormSchema>;
 
 export function LanguageForm() {
-  const { lang, setLang } = useLanguage();
+  const { lang, uzScript, setLang } = useLanguage();
   const { toast } = useToast();
 
   const form = useForm<LanguageFormValues>({
     resolver: zodResolver(languageFormSchema),
     defaultValues: {
-      language: (lang as "en" | "uz" | "ru") || "en",
+      language: findLanguageOption(lang, uzScript).id,
     },
   });
 
   function onSubmit(data: LanguageFormValues) {
-    setLang(data.language);
+    const option = LANGUAGE_OPTIONS.find((o) => o.id === data.language) ?? LANGUAGE_OPTIONS[0];
+    setLang(option.lang, option.uzScript);
     toast({
       title: "Language updated",
       description: "Your language preference has been saved.",
@@ -68,9 +71,14 @@ export function LanguageForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="en">English (US)</SelectItem>
-                    <SelectItem value="uz">O&apos;zbekcha</SelectItem>
-                    <SelectItem value="ru">Русский</SelectItem>
+                    {LANGUAGE_OPTIONS.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {/* data-uz-keep: "O'zbek" must not turn into "Özbek" in the new-alphabet view */}
+                        <span data-uz-keep lang={o.labelLang}>
+                          {o.badge ? `${o.label} (${o.badge})` : o.label}
+                        </span>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormDescription>
