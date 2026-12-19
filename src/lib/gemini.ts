@@ -590,3 +590,155 @@ export async function generateGeminiContent(
     await leaveRequestSlot(ctx);
   }
 }
+
+/** One turn of a chat conversation, oldest first. */
+export interface GeminiChatTurn {
+  role: "user" | "model";
+  text: string;
+}
+
+export interface GeminiChatStreamOptions {
+  systemInstruction?: string;
+  temperature?: number;
+  maxOutputTokens?: number;
+  /** How long to wait for a model to start answering before trying the next one. */
+  connectTimeoutMs?: number;
+  /** Aborts the model request, e.g. when the browser closes the connection. */
+  signal?: AbortSignal;
+}
+
+export interface GeminiChatStream {
+  modelUsed: string;
+  /** Yields the answer piece by piece and returns the token usage when it ends. */
+  chunks: AsyncGenerator<string, GeminiUsageMetadata, void>;
+}
+
+/**
+ * Streams a chat answer, keeping the whole conversation as context. The model is picked
+ * with the same failover as generateGeminiContent: a model that refuses to start (429,
+ * 503, timeout) is skipped. It resolves once a model has started answering, so a failure
+ * to start throws here (before anything is sent to the user). When the request is bound
+ * to a user (aiFairShareGate), the user's hourly token budget and concurrent slot apply
+ * and the tokens spent are recorded.
+ */
+export async function streamGeminiChat(
+  turns: GeminiChatTurn[],
+  options: GeminiChatStreamOptions = {}
+): Promise<GeminiChatStream> {
+  const currentApiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!currentApiKey || currentApiKey.length < 10) {
+    throw new GeminiError(
+      "Valid GEMINI_API_KEY environment variable is not configured.",
+      "NO_API_KEY"
+    );
+  }
+  if (turns.length === 0 || turns[turns.length - 1].role !== "user") {
+    throw new GeminiError("The last chat turn must come from the user.", "GENERATION_FAILED");
+  }
+
+  const {
+    systemInstruction,
+    temperature = 0.6,
+    maxOutputTokens = 4096,
+    connectTimeoutMs = 25_000,
+    signal,
+  } = options;
+
+  // Captured now: the stream is read later, outside this request's async context.
+  const ctx = getAiFairShareContext();
+  if (ctx) {
+    await assertTokenBudget(ctx);
+    await enterRequestSlot(ctx);
+  }
+
+  const contents = turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] }));
+  const promptChars = turns.reduce((sum, turn) => sum + turn.text.length, 0);
+  const aiClient = getGenAI(currentApiKey);
+  const startTime = Date.now();
+  let lastError: unknown = null;
+
+  try {
+    for (const modelCandidate of rateLimiter.rankModels(CANDIDATE_MODELS)) {
+      if (signal?.aborted) break;
+      let acquired = false;
+      try {
+        await rateLimiter.acquire(modelCandidate);
+        acquired = true;
+        const model = aiClient.getGenerativeModel({
+          model: modelCandidate,
+          systemInstruction: systemInstruction
+            ? { role: "system", parts: [{ text: systemInstruction }] }
+            : undefined,
+          generationConfig: { temperature, maxOutputTokens },
+        });
+        const result = await withTimeout(
+          model.generateContentStream({ contents }, { signal }),
+          connectTimeoutMs,
+          `Gemini chat stream with ${modelCandidate}`
+        );
+        rateLimiter.release(modelCandidate);
+        acquired = false;
+        rateLimiter.recordSuccess(modelCandidate);
+
+        const chunks = (async function* (): AsyncGenerator<string, GeminiUsageMetadata, void> {
+          let answerChars = 0;
+          let usageMetadata: UsageMetadata | undefined;
+          try {
+            for await (const chunk of result.stream) {
+              let text = "";
+              try {
+                text = chunk.text();
+              } catch {
+                text = ""; // a blocked or empty candidate: nothing to show
+              }
+              if (chunk.usageMetadata) usageMetadata = chunk.usageMetadata;
+              if (text) {
+                answerChars += text.length;
+                yield text;
+              }
+            }
+            const promptTokenCount = usageMetadata?.promptTokenCount || Math.ceil(promptChars / 4);
+            const candidatesTokenCount =
+              usageMetadata?.candidatesTokenCount || Math.ceil(answerChars / 4);
+            const totalTokenCount =
+              usageMetadata?.totalTokenCount || promptTokenCount + candidatesTokenCount;
+            if (ctx) await recordTokens(ctx.userId, totalTokenCount);
+            return {
+              promptTokenCount,
+              candidatesTokenCount,
+              totalTokenCount,
+              durationMs: Date.now() - startTime,
+            };
+          } finally {
+            if (ctx) await leaveRequestSlot(ctx);
+          }
+        })();
+
+        return { modelUsed: modelCandidate, chunks };
+      } catch (err: unknown) {
+        lastError = err;
+        const errMsg = err instanceof Error ? err.message : String(err);
+        const isTimeout = err instanceof GeminiError && err.code === "TIMEOUT";
+        const isRateLimit = errMsg.includes("429") || errMsg.includes("RESOURCE_EXHAUSTED");
+        const isDailyQuota =
+          isRateLimit && (errMsg.includes("PerDay") || errMsg.includes("quotaId"));
+        if (isRateLimit || isTimeout || errMsg.includes("503")) {
+          rateLimiter.recordThrottle(modelCandidate, isDailyQuota, !isRateLimit);
+        }
+        console.warn(`[GeminiChatStream] Model ${modelCandidate} failed to start: ${errMsg}`);
+      } finally {
+        if (acquired) rateLimiter.release(modelCandidate);
+      }
+    }
+  } catch (err) {
+    if (ctx) await leaveRequestSlot(ctx);
+    throw err;
+  }
+
+  if (ctx) await leaveRequestSlot(ctx);
+  throw new GeminiError(
+    `All candidate Gemini models failed to start the chat. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+    "GENERATION_FAILED",
+    lastError
+  );
+}

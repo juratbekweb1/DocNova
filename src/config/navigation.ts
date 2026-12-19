@@ -21,6 +21,11 @@ export const mainNavConfig: NavItem[] = [
     key: "imageTopics",
   },
   {
+    title: "AI Chat",
+    href: "/ai-chat",
+    key: "aiChat",
+  },
+  {
     title: "Xizmatlar",
     href: "/tools",
     key: "services",

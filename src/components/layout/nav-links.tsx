@@ -6,7 +6,15 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { mainNavConfig } from "@/config/navigation";
 import { useLanguage } from "@/components/providers/language-provider";
-import { Home, LayoutGrid, GraduationCap, Gem, HelpCircle, ImagePlus } from "lucide-react";
+import {
+  Home,
+  LayoutGrid,
+  GraduationCap,
+  Gem,
+  HelpCircle,
+  ImagePlus,
+  MessageSquareText,
+} from "lucide-react";
 
 interface NavLinksProps {
   className?: string;
@@ -19,6 +27,7 @@ const navIcons: Record<string, React.ElementType> = {
   services: LayoutGrid,
   students: GraduationCap,
   imageTopics: ImagePlus,
+  aiChat: MessageSquareText,
   pricing: Gem,
   help: HelpCircle,
 };
@@ -36,6 +45,8 @@ export function NavLinks({ className, itemClassName, onLinkClick }: NavLinksProp
         return safeT.navServices || defaultTitle;
       case "/academic/referat?mode=image":
         return safeT.navImage || defaultTitle;
+      case "/ai-chat":
+        return t.navAiChat || defaultTitle;
       case "/academic":
       case "/coursework":
         return t.navStudents || defaultTitle;
@@ -64,7 +75,7 @@ export function NavLinks({ className, itemClassName, onLinkClick }: NavLinksProp
             href={item.href}
             onClick={onLinkClick}
             className={cn(
-              "group relative flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200",
+              "group relative flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 xl:px-1.5 2xl:px-3.5",
               isActive ? "text-foreground" : "text-foreground-secondary hover:text-foreground",
               itemClassName
             )}
