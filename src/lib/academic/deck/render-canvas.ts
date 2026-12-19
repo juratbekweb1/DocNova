@@ -2,7 +2,7 @@
  * Draws a laid-out slide on a 2D canvas: used for the on-screen preview and
  * for the PDF export, so both look like the .pptx file.
  */
-import { coverCrop } from "@/lib/academic/slide-image-client";
+import { drawFittedPhoto } from "@/lib/academic/slide-image-client";
 import {
   BULLET_INDENT,
   LINE_SPACING,
@@ -529,8 +529,8 @@ function drawImage(
   const y = p.y * ppi;
   const w = p.w * ppi;
   const h = p.h * ppi;
-  const crop = coverCrop(size.width, size.height, w, h);
-  ctx.drawImage(photo, crop.sx, crop.sy, crop.sw, crop.sh, x, y, w, h);
+  // Photos fill the box; a table or diagram that would lose its edges is shown whole.
+  drawFittedPhoto(ctx, photo, size.width, size.height, x, y, w, h);
   if (p.line) {
     ctx.strokeStyle = hex(p.line);
     ctx.lineWidth = 1.5;

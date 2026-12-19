@@ -26,6 +26,74 @@ export function coverCrop(imgW: number, imgH: number, boxW: number, boxH: number
   return { sx: 0, sy: (imgH - sh) / 2, sw: imgW, sh };
 }
 
+/**
+ * Share of the picture that "cover" may cut away. A photo cropped by a fifth still reads well;
+ * a table, chart or diagram cut more than that loses its edge labels (the "Innovative",
+ * "Advanced"... row names of a risk table were cut in half).
+ */
+export const MAX_COVER_LOSS = 0.2;
+
+/** True when filling the box would cut away more of the picture than MAX_COVER_LOSS. */
+export function needsContain(imgW: number, imgH: number, boxW: number, boxH: number): boolean {
+  if (imgW <= 0 || imgH <= 0 || boxW <= 0 || boxH <= 0) return false;
+  const c = coverCrop(imgW, imgH, boxW, boxH);
+  return 1 - (c.sw * c.sh) / (imgW * imgH) > MAX_COVER_LOSS;
+}
+
+/** Where the whole picture sits, centred, inside the box ("contain"). */
+export function containRect(
+  imgW: number,
+  imgH: number,
+  boxW: number,
+  boxH: number
+): { dx: number; dy: number; dw: number; dh: number } {
+  const scale = Math.min(boxW / imgW, boxH / imgH);
+  const dw = imgW * scale;
+  const dh = imgH * scale;
+  return { dx: (boxW - dw) / 2, dy: (boxH - dh) / 2, dw, dh };
+}
+
+/**
+ * Draws a slide picture into the box at (x, y, w, h). Photos fill the box; a picture that would
+ * lose its edges is shown whole, on a blurred, darkened copy of itself so the box has no bare
+ * bands. The blur is a down- and up-scale, which works in every browser (ctx.filter does not).
+ */
+export function drawFittedPhoto(
+  ctx: CanvasRenderingContext2D,
+  img: CanvasImageSource,
+  imgW: number,
+  imgH: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+): void {
+  const crop = coverCrop(imgW, imgH, w, h);
+  if (!needsContain(imgW, imgH, w, h)) {
+    ctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, x, y, w, h);
+    return;
+  }
+  ctx.save();
+  try {
+    const tiny = document.createElement("canvas");
+    tiny.width = 24;
+    tiny.height = Math.max(1, Math.round((24 * h) / w));
+    const tctx = tiny.getContext("2d");
+    if (tctx) {
+      tctx.drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, tiny.width, tiny.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(tiny, x, y, w, h);
+    }
+  } catch {
+    // No blurred backdrop: the plain fill below still frames the picture.
+  }
+  ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+  ctx.fillRect(x, y, w, h);
+  const r = containRect(imgW, imgH, w, h);
+  ctx.drawImage(img, 0, 0, imgW, imgH, x + r.dx, y + r.dy, r.dw, r.dh);
+  ctx.restore();
+}
+
 export function slideImageProxyUrl(url: string): string {
   return `/api/slide-image?url=${encodeURIComponent(url)}`;
 }
@@ -126,7 +194,7 @@ export function loadSlideImage(url: string | undefined): Promise<HTMLImageElemen
   return hit;
 }
 
-/** Crops the photo to the box ratio and returns a JPEG data URL (for PPTX). */
+/** Fits the photo to the box ratio (see drawFittedPhoto) and returns a JPEG data URL (for PPTX). */
 export function cropToJpegDataUrl(
   img: HTMLImageElement,
   boxW: number,
@@ -141,8 +209,7 @@ export function cropToJpegDataUrl(
     canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    const { sx, sy, sw, sh } = coverCrop(img.naturalWidth, img.naturalHeight, boxW, boxH);
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    drawFittedPhoto(ctx, img, img.naturalWidth, img.naturalHeight, 0, 0, outW, outH);
     const data = canvas.toDataURL("image/jpeg", 0.86);
     canvas.width = 0;
     canvas.height = 0;
