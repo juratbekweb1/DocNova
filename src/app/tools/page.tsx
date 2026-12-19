@@ -20,6 +20,7 @@ import {
   BrainCircuit,
   BarChart,
   Clock,
+  MessagesSquare,
 } from "lucide-react";
 import { ToolCard } from "@/components/tools/ToolCard";
 import { Input } from "@/components/ui/input";
@@ -159,6 +160,14 @@ export default function ToolsHubPage() {
           icon: GraduationCap,
           href: "/academic/referat?mode=image",
           badge: "Rasm AI",
+        },
+        {
+          title: t.navAiChat || "AI Chat",
+          description:
+            "O'qish va akademik yozuv bo'yicha savol bering: mavzuni tushuntiradi, reja tuzadi, matnni tahrirlaydi.",
+          icon: MessagesSquare,
+          href: "/ai-chat",
+          badge: "NEW",
         },
         {
           title: "Universal Mock Test",

@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Award,
   Brain,
+  MessagesSquare,
   Calculator,
   CheckCircle2,
   CheckSquare,
@@ -52,6 +53,8 @@ type StudentModule = {
   /** OKLCH hue of this card's colour */
   hue: number;
   featured?: boolean;
+  /** Spans the whole row (placed after the token card), laid out like the featured card. */
+  wide?: boolean;
   points?: string[];
 };
 
@@ -142,6 +145,25 @@ const studentModules: StudentModule[] = [
     hue: 195,
     cta: "Tilni tanlash",
     icon: Globe2,
+  },
+  {
+    id: "ai-chat",
+    title: "AI Chat",
+    description:
+      "O‘qish va akademik yozuv bo‘yicha savollaringizga darhol javob: mavzuni sodda tushuntiradi, reja tuzadi, matnni ilmiy uslubga keltiradi va suhbatni eslab qoladi.",
+    meta: "Savol-javob — 24/7",
+    badge: "Yangi",
+    href: "/ai-chat",
+    hue: 72,
+    cta: "Chatni ochish",
+    icon: MessagesSquare,
+    wide: true,
+    points: [
+      "Mavzuni tushuntirish",
+      "Reja va kirish",
+      "Matnni tahrirlash",
+      "Suhbatni eslab qoladi",
+    ],
   },
 ];
 
@@ -239,16 +261,20 @@ function ModuleCard({
   imageLabel: string;
 }) {
   const Icon = module.icon;
+  const isLarge = module.featured || module.wide;
   return (
     <TiltCard
       hue={module.hue}
-      max={module.featured ? 4 : 7}
-      className={cn(module.featured && "md:col-span-2")}
+      max={isLarge ? 4 : 7}
+      className={cn(
+        module.featured && "md:col-span-2",
+        module.wide && "md:col-span-2 lg:col-span-3"
+      )}
     >
       <article
         className={cn(
           "group relative isolate flex h-full flex-col p-6 sm:p-7",
-          module.featured && "md:p-9"
+          isLarge && "md:p-9"
         )}
       >
         <NovaStar className="text-gilt absolute top-6 right-6 h-3 w-3 scale-50 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100" />
@@ -268,7 +294,7 @@ function ModuleCard({
         <div
           className={cn(
             "mt-6 flex flex-1 flex-col",
-            module.featured && "md:grid md:grid-cols-[1.25fr_1fr] md:gap-10"
+            isLarge && "md:grid md:grid-cols-[1.25fr_1fr] md:gap-10"
           )}
         >
           <div className="flex flex-col">
@@ -280,9 +306,7 @@ function ModuleCard({
               <h3
                 className={cn(
                   "font-display text-foreground leading-[1.1] tracking-[-0.01em] sm:mt-5",
-                  module.featured
-                    ? "text-[1.75rem] sm:text-[2.5rem]"
-                    : "text-[1.5rem] sm:text-[1.625rem]"
+                  isLarge ? "text-[1.75rem] sm:text-[2.5rem]" : "text-[1.5rem] sm:text-[1.625rem]"
                 )}
               >
                 {module.title}
@@ -296,7 +320,7 @@ function ModuleCard({
             </p>
           </div>
 
-          {module.featured && module.points && (
+          {isLarge && module.points && (
             <ul className="mt-6 hidden self-end md:mt-0 md:block">
               {module.points.map((point) => (
                 <li
@@ -484,10 +508,22 @@ export function ServicesGridSection() {
         {activeTab === "students" ? (
           <motion.div key="students" {...fade} className="mt-10">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {modules.map((module, i) => (
-                <ModuleCard key={module.id} module={module} index={i} imageLabel={c.image} />
-              ))}
+              {modules
+                .filter((module) => !module.wide)
+                .map((module, i) => (
+                  <ModuleCard key={module.id} module={module} index={i} imageLabel={c.image} />
+                ))}
               <TokenCard />
+              {modules
+                .filter((module) => module.wide)
+                .map((module, i) => (
+                  <ModuleCard
+                    key={module.id}
+                    module={module}
+                    index={modules.length - 1 + i}
+                    imageLabel={c.image}
+                  />
+                ))}
             </div>
 
             {/* Quick tools */}

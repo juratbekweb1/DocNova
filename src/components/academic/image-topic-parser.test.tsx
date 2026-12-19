@@ -548,7 +548,7 @@ describe("<ImageTopicParser />", () => {
     const { unmount } = render(<ServicesGridSection />);
 
     expect(
-      screen.getByRole("tab", { name: /Talabalar uchun \(7 ta bo‘lim\)/i })
+      screen.getByRole("tab", { name: /Talabalar uchun \(8 ta bo‘lim\)/i })
     ).toBeInTheDocument();
     const homeRasmLinks = screen.getAllByRole("button", { name: /Rasm tashlash/i });
     expect(homeRasmLinks.length).toBeGreaterThanOrEqual(2);

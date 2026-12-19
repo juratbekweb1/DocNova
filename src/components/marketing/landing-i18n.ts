@@ -33,7 +33,7 @@ const uz = {
     titleB: "o‘quv yili.",
     lead: "Kurs ishidan himoya slaydlarigacha — har bir bo‘lim OTM talablari asosida qurilgan. Bo‘limni tanlang yoki mavzular yozilgan rasmni yuklang.",
     image: "Rasm tashlash",
-    tabStudents: "Talabalar uchun (7 ta bo‘lim)",
+    tabStudents: "Talabalar uchun (8 ta bo‘lim)",
     tabServices: "Asosiy xizmatlar (9 ta bo‘lim)",
     modules: {
       coursework: {
@@ -87,6 +87,20 @@ const uz = {
           "Ingliz, rus yoki turk tilida test topshiring va AI orqali Band / CEFR darajangiz hisobotini oling.",
         meta: "IELTS · TRKI · TÖMER",
         cta: "Tilni tanlash",
+      },
+      "ai-chat": {
+        title: "AI Chat",
+        description:
+          "O‘qish va akademik yozuv bo‘yicha savollaringizga darhol javob: mavzuni sodda tushuntiradi, reja tuzadi, matnni ilmiy uslubga keltiradi va suhbatni eslab qoladi.",
+        meta: "Savol-javob — 24/7",
+        badge: "Yangi",
+        cta: "Chatni ochish",
+        points: [
+          "Mavzuni tushuntirish",
+          "Reja va kirish",
+          "Matnni tahrirlash",
+          "Suhbatni eslab qoladi",
+        ],
       },
     } as Record<
       string,
@@ -356,7 +370,7 @@ const ru: LandingCopy = {
     titleB: "учебный год.",
     lead: "От курсовой до слайдов для защиты — каждый раздел построен по требованиям вузов. Выберите раздел или загрузите фото со списком тем.",
     image: "Загрузить фото",
-    tabStudents: "Студентам (7 разделов)",
+    tabStudents: "Студентам (8 разделов)",
     tabServices: "Основные сервисы (9 разделов)",
     modules: {
       coursework: {
@@ -414,6 +428,15 @@ const ru: LandingCopy = {
           "Пройдите тест на английском, русском или турецком и получите отчёт ИИ об уровне Band / CEFR.",
         meta: "IELTS · ТРКИ · TÖMER",
         cta: "Выбрать язык",
+      },
+      "ai-chat": {
+        title: "AI Чат",
+        description:
+          "Мгновенные ответы на вопросы по учёбе и академическому письму: просто объясняет тему, составляет план, приводит текст к научному стилю и помнит разговор.",
+        meta: "Вопрос-ответ — 24/7",
+        badge: "Новое",
+        cta: "Открыть чат",
+        points: ["Объяснение темы", "План и введение", "Редактура текста", "Помнит разговор"],
       },
     },
     token: {
@@ -671,7 +694,7 @@ const en: LandingCopy = {
     titleB: "academic year.",
     lead: "From coursework to defence slides — every section follows university requirements. Pick a section or upload a photo of your topic list.",
     image: "Upload a photo",
-    tabStudents: "For students (7 sections)",
+    tabStudents: "For students (8 sections)",
     tabServices: "Core services (9 sections)",
     modules: {
       coursework: {
@@ -730,6 +753,20 @@ const en: LandingCopy = {
           "Take a test in English, Russian or Turkish and get an AI report of your Band / CEFR level.",
         meta: "IELTS · TRKI · TÖMER",
         cta: "Choose a language",
+      },
+      "ai-chat": {
+        title: "AI Chat",
+        description:
+          "Instant answers to your study and academic writing questions: explains topics simply, drafts outlines, polishes your text into academic style and remembers the conversation.",
+        meta: "Questions & answers — 24/7",
+        badge: "New",
+        cta: "Open the chat",
+        points: [
+          "Explains topics",
+          "Outlines & introductions",
+          "Edits your text",
+          "Remembers the conversation",
+        ],
       },
     },
     token: {
@@ -980,7 +1017,7 @@ const tr: LandingCopy = {
     titleB: "eğitim yılı.",
     lead: "Dönem ödevinden savunma slaytlarına kadar her bölüm üniversite gerekliliklerine göre hazırlandı. Bir bölüm seçin ya da konu listesinin fotoğrafını yükleyin.",
     image: "Fotoğraf yükle",
-    tabStudents: "Öğrenciler için (7 bölüm)",
+    tabStudents: "Öğrenciler için (8 bölüm)",
     tabServices: "Temel hizmetler (9 bölüm)",
     modules: {
       coursework: {
@@ -1033,6 +1070,15 @@ const tr: LandingCopy = {
           "İngilizce, Rusça veya Türkçe sınava girin ve yapay zekâdan Band / CEFR seviye raporu alın.",
         meta: "IELTS · TRKI · TÖMER",
         cta: "Dil seç",
+      },
+      "ai-chat": {
+        title: "AI Chat",
+        description:
+          "Ders çalışma ve akademik yazım sorularınıza anında yanıt: konuyu sade anlatır, plan hazırlar, metni bilimsel üsluba getirir ve sohbeti hatırlar.",
+        meta: "Soru-cevap — 7/24",
+        badge: "Yeni",
+        cta: "Sohbeti aç",
+        points: ["Konuyu anlatma", "Plan ve giriş", "Metin düzenleme", "Sohbeti hatırlar"],
       },
     },
     token: {
