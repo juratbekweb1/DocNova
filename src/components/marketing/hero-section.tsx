@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, MessagesSquare } from "lucide-react";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
 import { useLandingCopy } from "./landing-i18n";
 
@@ -257,6 +257,16 @@ export function HeroSection() {
             >
               {c.hero.primary}
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href="/ai-chat"
+              className="border-gilt/50 bg-gilt/10 text-foreground hover:bg-gilt/20 inline-flex h-13 items-center gap-2.5 rounded-full border px-6 text-[0.9375rem] font-medium transition-colors"
+            >
+              <MessagesSquare className="text-gilt h-4 w-4" />
+              {c.hero.aiChat}
+              <span className="bg-gilt text-background rounded-full px-2 py-0.5 text-[10px] font-bold uppercase">
+                {c.hero.newBadge}
+              </span>
             </Link>
             <a
               href="#how"
