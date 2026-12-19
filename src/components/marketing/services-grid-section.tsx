@@ -180,7 +180,7 @@ const coreServices = [
     title: "Karyera va suhbat maslahatchisi",
     description: "Rezyumeni kuchaytirish va suhbatdan o‘tish bo‘yicha doimiy AI maslahatchi.",
     meta: "24/7",
-    href: "/chat",
+    href: "/ai-chat",
     hue: 300,
     icon: Brain,
   },
