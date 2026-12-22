@@ -414,7 +414,7 @@ Quyidagi tuzilmani qat'iy saqla:
                     onClick={downloadWordDoc}
                     className="border-border h-8"
                   >
-                    <FileDown className="mr-1.5 h-4 w-4" /> Word (.doc)
+                    <FileDown className="mr-1.5 h-4 w-4" /> Word (.docx)
                   </Button>
                   <Button
                     variant="outline"

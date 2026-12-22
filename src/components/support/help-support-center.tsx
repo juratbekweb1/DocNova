@@ -79,8 +79,8 @@ const FAQ_ITEMS = [
     a: "Click yoki Payme orqali to'lov amalga oshirilgach tarif odatda 5-15 soniyada avtomatik faollashadi. Agar kechikish bo'lsa, 'To'lov / Limit muammosi' bo'limini tanlab, to'lov vaqti va telefon raqamingizni yozib yuboring — adminlarimiz darhol tekshirib yoqib berishadi.",
   },
   {
-    q: "Tayyor bo'lgan hujjatni Microsoft Word (.docx / .doc) formatda qanday yuklab olaman?",
-    a: "Akademik bo'limda (Kurs ishi, Referat, BMI) hujjat yaratilgach, natija oynasining yuqori o'ng burchagida 'Word (.doc) yuklab olish' tugmasi chiqadi. Shuningdek, @DocNovaAI_bot Telegram botimiz orqali ham tayyor Word faylni qabul qilib olishingiz mumkin.",
+    q: "Tayyor bo'lgan hujjatni Microsoft Word (.docx) formatda qanday yuklab olaman?",
+    a: "Akademik bo'limda (Kurs ishi, Referat, BMI) hujjat yaratilgach, natija oynasining yuqori o'ng burchagida 'Word (.docx) yuklab olish' tugmasi chiqadi. Shuningdek, @DocNovaAI_bot Telegram botimiz orqali ham tayyor Word faylni qabul qilib olishingiz mumkin.",
   },
   {
     q: "Yaratilgan kurs ishi yoki referat menga yoqmasa qayta o'zgartira olamanmi?",

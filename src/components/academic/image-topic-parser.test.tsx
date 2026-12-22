@@ -48,6 +48,12 @@ vi.mock("next/link", () => ({
 
 const mockFetch = vi.fn();
 
+/** The topic in the latest request for a Word file. */
+const exportedDocxTopic = () => {
+  const call = mockFetch.mock.calls.filter(([url]) => url === "/api/academic/export-docx").at(-1);
+  return call && JSON.parse(call[1].body).topic;
+};
+
 describe("<ImageTopicParser />", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", mockFetch);
@@ -1042,7 +1048,7 @@ describe("<ImageTopicParser />", () => {
     );
   });
 
-  it("uses generated work title in AmaliyIsh .doc and .pdf filenames (no 18-variant) and scrolls result into view on mobile across pages", async () => {
+  it("uses generated work title in AmaliyIsh .docx and .pdf filenames (no 18-variant) and scrolls result into view on mobile across pages", async () => {
     const scrollIntoViewMock = vi.fn();
     const originalScrollIntoView = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoViewMock;
@@ -1051,12 +1057,7 @@ describe("<ImageTopicParser />", () => {
     const originalRevokeObjectURL = URL.revokeObjectURL;
     URL.createObjectURL = vi.fn(() => "blob:amaliy-test");
     URL.revokeObjectURL = vi.fn();
-    let capturedDownloadName = "";
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement
-    ) {
-      capturedDownloadName = this.download;
-    });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     const exportPdfSpy = vi
       .spyOn(pdfExport, "exportElementsToPdf")
       .mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
@@ -1109,10 +1110,9 @@ describe("<ImageTopicParser />", () => {
         expect(scrollIntoViewMock).toHaveBeenCalled();
       });
 
-      // Word (.doc) export uses generated topic name without "18-variant" / "18_variant"
-      fireEvent.click(screen.getByRole("button", { name: /Word \(\.doc\)/i }));
-      expect(capturedDownloadName).toBe("Amaliy_ish_Kredit_portfeli_tahlili.doc");
-      expect(capturedDownloadName).not.toMatch(/18[-_]variant/i);
+      // The Word (.docx) file is named after the topic that is sent: no "18-variant"
+      fireEvent.click(screen.getByRole("button", { name: /Word \(\.docx\)/i }));
+      await waitFor(() => expect(exportedDocxTopic()).toBe("Kredit portfeli tahlili"));
 
       // PDF export uses generated topic name without "18-variant" / "18_variant"
       fireEvent.click(screen.getByRole("button", { name: /PDF \(\.pdf\)/i }));
@@ -1210,12 +1210,7 @@ describe("<ImageTopicParser />", () => {
     const originalRevokeObjectURL = URL.revokeObjectURL;
     URL.createObjectURL = vi.fn(() => "blob:cyrillic-test");
     URL.revokeObjectURL = vi.fn();
-    let capturedDownloadName = "";
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement
-    ) {
-      capturedDownloadName = this.download;
-    });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     const exportPdfSpy = vi
       .spyOn(pdfExport, "exportElementsToPdf")
       .mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
@@ -1341,7 +1336,7 @@ describe("<ImageTopicParser />", () => {
       });
       unmountBmi();
 
-      // 4. AmaliyIshPage preserves Cyrillic and handles Uzbek apostrophes in .doc/.pdf filenames
+      // 4. AmaliyIshPage preserves Cyrillic and handles Uzbek apostrophes in .docx/.pdf filenames
       mockFetch.mockImplementation((url: string) => {
         if (url === "/api/parse-topics") {
           return Promise.resolve(
@@ -1383,8 +1378,8 @@ describe("<ImageTopicParser />", () => {
       fireEvent.click(screen.getByRole("button", { name: /5 bet Amaliy ish yozish/i }));
       expect(await screen.findByText(/Rasmdan 1 ta mavzu \(5 bet\) tayyor/i)).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /Word \(\.doc\)/i }));
-      expect(capturedDownloadName).toBe("Amaliy_ish_Ахборот_хавфсизлиги_асослари.doc");
+      fireEvent.click(screen.getByRole("button", { name: /Word \(\.docx\)/i }));
+      await waitFor(() => expect(exportedDocxTopic()).toBe("Ахборот хавфсизлиги асослари"));
 
       fireEvent.click(screen.getByRole("button", { name: /PDF \(\.pdf\)/i }));
       await waitFor(() => {

@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import { describe, expect, it, vi } from "vitest";
 import {
   generateAcademicDocx,
@@ -129,5 +130,19 @@ Mavzuning dolzarbligi **«O'zbekiston — 2030» strategiyasi** doirasida raqaml
     const code1 = generateVerificationCode("Mavzu A", "Talaba 1");
     const code2 = generateVerificationCode("Mavzu A", "Talaba 1");
     expect(code1).not.toBe(code2);
+  });
+
+  it("leaves no empty pages and no quote marks, and draws chart bars in colour", async () => {
+    const { buffer } = await generateAcademicDocx({
+      topic: "Sinov",
+      markdownContent:
+        "## A\n\nMatn\n\n<!-- PAGE_BREAK -->\n\n---\n\n> **Natija: 5 > 3**\n\n| Guruh | Grafik |\n| --- | --- |\n| 1 | ███ |\n\n<!-- PAGE_BREAK -->",
+    });
+    const zip = await JSZip.loadAsync(buffer);
+    const xml = await zip.file("word/document.xml")!.async("string");
+    expect(xml.match(/<w:br w:type="page"\/>/g)).toHaveLength(1);
+    expect(xml).not.toContain("&gt; <");
+    expect(xml).toContain("Natija: 5 &gt; 3");
+    expect(xml).toMatch(/2563EB[\s\S]{0,300}███/);
   });
 });

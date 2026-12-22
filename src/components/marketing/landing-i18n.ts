@@ -59,7 +59,7 @@ const uz = {
         title: "Mustaqil ish va referat",
         description:
           "Fan bo‘yicha mustaqil topshiriq, referat va ilmiy tezislar — taxminan ikki daqiqada.",
-        meta: "3–15 bet — Word (.doc)",
+        meta: "3–15 bet — Word (.docx)",
         cta: "Referat tayyorlash",
       },
       "amaliy-ish": {
@@ -413,7 +413,7 @@ const ru: LandingCopy = {
         title: "Самостоятельная работа и реферат",
         description:
           "Самостоятельные задания, рефераты и научные тезисы по предмету — примерно за две минуты.",
-        meta: "3–15 стр. — Word (.doc)",
+        meta: "3–15 стр. — Word (.docx)",
         cta: "Подготовить реферат",
       },
       "amaliy-ish": {
@@ -748,7 +748,7 @@ const en: LandingCopy = {
         title: "Essays and independent work",
         description:
           "Independent assignments, essays and research abstracts for any subject — in about two minutes.",
-        meta: "3–15 pages — Word (.doc)",
+        meta: "3–15 pages — Word (.docx)",
         cta: "Write an essay",
       },
       "amaliy-ish": {
@@ -1078,7 +1078,7 @@ const tr: LandingCopy = {
         title: "Bağımsız çalışma ve rapor",
         description:
           "Ders bazında bağımsız ödevler, raporlar ve bilimsel özetler — yaklaşık iki dakikada.",
-        meta: "3–15 sayfa — Word (.doc)",
+        meta: "3–15 sayfa — Word (.docx)",
         cta: "Rapor hazırla",
       },
       "amaliy-ish": {

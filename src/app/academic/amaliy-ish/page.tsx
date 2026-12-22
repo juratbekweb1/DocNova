@@ -38,7 +38,6 @@ import {
   AmaliyIshChart,
   AmaliyIshDocument,
   AmaliyIshTable,
-  buildAmaliyIshWordHtml,
   generateDeterministicAmaliyIsh,
   hasExcelSection,
   keyFormulasTableTitle,
@@ -936,52 +935,6 @@ export default function AmaliyIshPage() {
       .replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, "_")
       .replace(/^_+|_+$/g, "") || fallback;
 
-  // 100% ishlaydigan A4 Word (.doc) eksporti (Titul varag'i, barcha jadvallar, grafik chizmasi, Excel jadvali bilan)
-  const handleDownloadWordDoc = () => {
-    const generatedTitle = (generatedWorksInfo?.title || formData.topic || "Amaliy ish").trim();
-    const escapedHtmlTitle = generatedTitle
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-    const htmlContent = generatedWorksMarkdown
-      ? `<html><head><meta charset="utf-8"><title>${escapedHtmlTitle}</title></head><body style="font-family:'Times New Roman',serif;font-size:14pt;line-height:1.5;">${generatedWorksMarkdown
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-          .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-          .replace(/^# (.*)$/gm, "<h1>$1</h1>")
-          .replace(/\n/g, "<br/>")}</body></html>`
-      : buildAmaliyIshWordHtml(doc);
-    const blob = new Blob(["\ufeff", htmlContent], {
-      type: "application/msword;charset=utf-8",
-    });
-    const cleanVariant = doc.meta.variant.replace(/[^a-zA-Z0-9_-]/g, "_");
-    const cleanTopic = buildSafeSlug(doc.meta.topic);
-    const cleanGeneratedTopic = buildSafeSlug(generatedTitle);
-    const fileName = generatedWorksMarkdown
-      ? `Amaliy_ish_${cleanGeneratedTopic}.doc`
-      : `Amaliy_ish_${cleanVariant}_${cleanTopic}.doc`;
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-
-    toast({
-      title: "Word (.doc) yuklab olindi! 📄",
-      description: generatedWorksMarkdown
-        ? "Rasmdan yaratilgan barcha amaliy ish matnlari Word formatida saqlandi."
-        : doc.kind === "ai-topic"
-          ? "Titul varag'i, masalalar yechimi, jadvallar va adabiyotlar A4 formatda saqlandi."
-          : "Titul varag'i, ANOVA jadvallari, ustunli diagramma va Excel formulalari A4 formatda saqlandi.",
-    });
-  };
-
   const handleDownloadDocx = async () => {
     if (isDownloadingDocx) return;
     setIsDownloadingDocx(true);
@@ -1012,9 +965,12 @@ export default function AmaliyIshPage() {
           description: "GOST A4 standartlariga mos .docx hujjat saqlandi.",
         });
       }
-    } catch {
-      // Fallback to .doc download
-      handleDownloadWordDoc();
+    } catch (err) {
+      toast({
+        title: "Word faylni yuklab bo'lmadi",
+        description: err instanceof Error ? err.message : "Qayta urinib ko'ring.",
+        variant: "destructive",
+      });
     } finally {
       setIsDownloadingDocx(false);
     }
@@ -1561,14 +1517,6 @@ export default function AmaliyIshPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                <button
-                  type="button"
-                  onClick={handleDownloadWordDoc}
-                  className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-500"
-                >
-                  <FileDown className="h-3.5 w-3.5" />
-                  <span>Word (.doc)</span>
-                </button>
                 <button
                   type="button"
                   onClick={handleDownloadDocx}

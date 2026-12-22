@@ -111,7 +111,7 @@ export default function AcademicHubPage() {
       icon: FileText,
       badge: "Tezkor (2 min)",
       badgeStyle: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-      stats: "3-15 bet • Word (.doc) eksport",
+      stats: "3-15 bet • Word (.docx) eksport",
       cta: "Referat tayyorlash",
       gridSpan: "col-span-1",
       theme: {

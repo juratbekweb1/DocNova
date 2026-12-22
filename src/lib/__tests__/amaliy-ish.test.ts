@@ -5,7 +5,6 @@ import {
   computeOneWayAnova,
   computeTwoWayAnova,
   generateDeterministicAmaliyIsh,
-  buildAmaliyIshWordHtml,
 } from "@/lib/amaliy-ish-generator";
 import { generateAcademicDocx } from "@/lib/academic-docx-exporter";
 import { POST as amaliyIshPost } from "@/app/api/ai/amaliy-ish/route";
@@ -115,18 +114,17 @@ describe("Amaliy ish (Dispersion tahlil ANOVA & Excel) Module", () => {
     expect(formulaEnList.some((f) => f.includes("=T.INV.2T"))).toBe(true);
     expect(formulaRuList.some((f) => f.includes("=СТЬЮДЕНТ.ОБР.2Х"))).toBe(true);
 
-    // Verify Word HTML output - MUST be clean official A4 without double borders or card borders
-    const wordHtml = buildAmaliyIshWordHtml(doc);
-    expect(wordHtml).toContain("WordSection1");
-    expect(wordHtml).toContain("18-VARIANT");
-    expect(wordHtml).toContain("1-MASALA");
-    expect(wordHtml).toContain("EXCEL’DA BAJARISH");
-    expect(wordHtml).toContain("UMUMIY XULOSA");
-    // Verify title page has NO double border and NO card boxes
-    expect(wordHtml).not.toContain("border:2pt double");
-    expect(wordHtml).not.toContain(
-      "border:1pt solid #94a3b8;background:#f8fafc;padding:12pt 16pt;"
-    );
+    // The Word file is built from this text
+    for (const part of ["18-VARIANT", "1-MASALA", "EXCEL’DA BAJARISH", "UMUMIY XULOSA"]) {
+      expect(doc.markdown).toContain(part);
+    }
+    // Every bar chart is there, with its values
+    for (const { stepE } of doc.problems) {
+      expect(doc.markdown).toContain(`${stepE.chart.figureNumber}. ${stepE.chart.title}`);
+      for (const bar of stepE.chart.bars) {
+        expect(doc.markdown).toMatch(new RegExp(`█ \\| ${bar.value} \\|`));
+      }
+    }
 
     // Verify markdown has clean page break
     expect(doc.markdown).toContain("<!-- PAGE_BREAK -->");
@@ -317,17 +315,7 @@ describe("Amaliy ish (Dispersion tahlil ANOVA & Excel) Module", () => {
     );
     expect(doc.markdown).toContain("## FOYDALANILGAN ADABIYOTLAR RO'YXATI");
 
-    // 5. Word HTML content
-    const wordHtml = buildAmaliyIshWordHtml(doc);
-    expect(wordHtml).toContain("KIRISH");
-    expect(wordHtml).toContain("Mavzuning dolzarbligi:");
-    expect(wordHtml).toContain("I BOB: NAZARIY VA USLUBIY ASOSLAR");
-    expect(wordHtml).toContain("FOYDALANILGAN ADABIYOTLAR");
-    expect(wordHtml).toContain("text-indent:1.25cm");
-    expect(wordHtml).toContain("font-size:14pt");
-    expect(wordHtml).toContain("line-height:1.5");
-    expect(wordHtml).toContain("page-break-inside:avoid");
-    expect(wordHtml).toContain("mso-pagination:lines-together");
+    expect(doc.markdown).toContain("Mavzuning dolzarbligi");
   });
 
   it("supports academic introduction and theory section localization for RU and EN", () => {

@@ -35,7 +35,7 @@ vi.mock("@/lib/limits", () => ({
 }));
 
 import { POST } from "./route";
-import { buildAmaliyIshWordHtml, type AmaliyIshDocument } from "@/lib/amaliy-ish-generator";
+import { type AmaliyIshDocument } from "@/lib/amaliy-ish-generator";
 import { isAnovaTopic } from "@/lib/amaliy-ish-topic";
 
 const ANOVA_WORDS = /anova|dispersion tahlil|fisher|lsd|smena/i;
@@ -183,10 +183,6 @@ describe("POST /api/ai/amaliy-ish topic fidelity", () => {
     expect(doc.markdown).toContain("Hisoblash jadvali");
     expect(doc.markdown).not.toMatch(ANOVA_WORDS);
     expect(doc.markdown).not.toContain("EXCEL");
-
-    const wordHtml = buildAmaliyIshWordHtml(doc);
-    expect(wordHtml).toContain("ŷ = 6,15 + 1,85x");
-    expect(wordHtml).not.toMatch(ANOVA_WORDS);
 
     // The prompt asks for the whole work on the topic and forbids ANOVA.
     const prompt = mockGenerateGeminiJson.mock.calls[0][0] as string;

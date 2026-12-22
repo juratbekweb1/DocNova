@@ -451,6 +451,8 @@ function parseTocEntry(line: string): { title: string; page: string; isSub: bool
   return { title: rawTitle, page, isSub };
 }
 
+const isChartBar = (text: string) => /^█+$/.test(text);
+
 /**
  * Markdown jadval satrlaridan haqiqiy OpenXML `Table` obyektini qurish
  */
@@ -493,7 +495,9 @@ function buildDocxTable(tableRows: string[][]): Table {
                 spacing: { before: 40, after: 40, line: 276, lineRule: LineRuleType.AUTO },
                 indent: { firstLine: 0 },
                 children: parseInlineMarkdownToRuns(cellText, {
-                  sizeHalfPt: 24, // Jadval ichida GOST bo'yicha 12pt (24 half-points)
+                  // Jadval ichida GOST bo'yicha 12pt; diagramma ustuni katagiga sig'ishi uchun kichikroq
+                  sizeHalfPt: isChartBar(cellText) ? 14 : 24,
+                  color: isChartBar(cellText) ? "2563EB" : undefined,
                   bold: isHeader,
                 }),
               }),
@@ -524,10 +528,21 @@ function parseMarkdownBlockToDocxNodes(
   let tableRows: string[][] = [];
   let isCover = Boolean(options.isCoverPage);
 
+  // Two breaks in a row, or one at the end, would leave an empty page.
+  let breakPending = false;
+  const addBreak = () => {
+    breakPending = nodes.length > 0;
+  };
+  const add = (...items: Array<Paragraph | Table>) => {
+    if (breakPending) nodes.push(new Paragraph({ children: [new PageBreak()] }));
+    breakPending = false;
+    nodes.push(...items);
+  };
+
   const flushTable = () => {
     if (tableRows.length > 0) {
-      nodes.push(buildDocxTable(tableRows));
-      nodes.push(
+      add(buildDocxTable(tableRows));
+      add(
         new Paragraph({
           spacing: { before: 60, after: 60 },
           children: [],
@@ -539,7 +554,8 @@ function parseMarkdownBlockToDocxNodes(
   };
 
   for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
+    // "> " marks a highlighted line; Word gets the text without the mark.
+    const trimmed = lines[i].trim().replace(/^>\s+/, "");
 
     // 1. Markdown jadval qatorlarini yig'ish
     if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
@@ -564,11 +580,7 @@ function parseMarkdownBlockToDocxNodes(
     // 2. Sahifa uzilishi (<!-- PAGE_BREAK --> yoki ---)
     if (trimmed === "<!-- PAGE_BREAK -->") {
       isCover = false;
-      nodes.push(
-        new Paragraph({
-          children: [new PageBreak()],
-        })
-      );
+      addBreak();
       continue;
     }
 
@@ -576,7 +588,7 @@ function parseMarkdownBlockToDocxNodes(
       // Agar titul sahifaning ichida bo'lsak va hali "Toshkent — 2026" o'tmagan bo'lsa,
       // chiziqni dekorativ separator sifatida qoldiramiz, aks holda yangi sahifaga o'tkazamiz
       if (isCover) {
-        nodes.push(
+        add(
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { before: 120, after: 120 },
@@ -588,11 +600,7 @@ function parseMarkdownBlockToDocxNodes(
           })
         );
       } else {
-        nodes.push(
-          new Paragraph({
-            children: [new PageBreak()],
-          })
-        );
+        addBreak();
       }
       continue;
     }
@@ -605,14 +613,14 @@ function parseMarkdownBlockToDocxNodes(
     ) {
       if (isCover) {
         isCover = false;
-        nodes.push(new Paragraph({ children: [new PageBreak()] }));
+        addBreak();
       }
     }
 
     // 3. Mundarija (TOC) qatorlari: nuqtali tab-stop bilan o'ngga tekislangan sahifa raqami
     const toc = parseTocEntry(trimmed);
     if (toc) {
-      nodes.push(
+      add(
         new Paragraph({
           alignment: AlignmentType.LEFT,
           indent: {
@@ -656,7 +664,7 @@ function parseMarkdownBlockToDocxNodes(
     // 4. H1 Sarlavha (# ...)
     if (trimmed.startsWith("# ")) {
       const h1Text = trimmed.slice(2).replace(/\*\*/g, "").trim();
-      nodes.push(
+      add(
         new Paragraph({
           heading: HeadingLevel.HEADING_1,
           alignment: AlignmentType.CENTER,
@@ -692,7 +700,7 @@ function parseMarkdownBlockToDocxNodes(
           h2Text
         );
 
-      nodes.push(
+      add(
         new Paragraph({
           heading: HeadingLevel.HEADING_2,
           alignment: isCenteredChapter ? AlignmentType.CENTER : AlignmentType.LEFT,
@@ -723,7 +731,7 @@ function parseMarkdownBlockToDocxNodes(
     if (trimmed.startsWith("### ") || trimmed.startsWith("#### ")) {
       const prefixLen = trimmed.startsWith("#### ") ? 5 : 4;
       const h3Text = trimmed.slice(prefixLen).replace(/\*\*/g, "").trim();
-      nodes.push(
+      add(
         new Paragraph({
           heading: HeadingLevel.HEADING_3,
           alignment: isCover ? AlignmentType.CENTER : AlignmentType.LEFT,
@@ -748,7 +756,7 @@ function parseMarkdownBlockToDocxNodes(
     // 7. Ro'yxat elementlari (- ..., * ..., • ...)
     if (/^[-*•]\s+/.test(trimmed)) {
       const itemText = trimmed.replace(/^[-*•]\s+/, "").trim();
-      nodes.push(
+      add(
         new Paragraph({
           alignment: AlignmentType.BOTH,
           widowControl: true,
@@ -780,7 +788,7 @@ function parseMarkdownBlockToDocxNodes(
     // 8. Raqamlangan ro'yxat / Adabiyotlar (1. ..., 2. ...)
     const numberedMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
     if (numberedMatch) {
-      nodes.push(
+      add(
         new Paragraph({
           alignment: AlignmentType.BOTH,
           widowControl: true,
@@ -816,7 +824,7 @@ function parseMarkdownBlockToDocxNodes(
 
     if (isCityYearLine) {
       isCover = false;
-      nodes.push(
+      add(
         new Paragraph({
           alignment: AlignmentType.CENTER,
           indent: { firstLine: 0 },
@@ -841,7 +849,7 @@ function parseMarkdownBlockToDocxNodes(
       );
 
     if (isCover && isStudentTeacherBlock) {
-      nodes.push(
+      add(
         new Paragraph({
           alignment: AlignmentType.RIGHT,
           indent: { firstLine: 0, right: convertMillimetersToTwip(10) },
@@ -857,10 +865,16 @@ function parseMarkdownBlockToDocxNodes(
       continue;
     }
 
-    nodes.push(
+    add(
       new Paragraph({
         alignment: isCover ? AlignmentType.CENTER : AlignmentType.BOTH,
         widowControl: true,
+        // A table's title stays on the same page as the table.
+        keepNext: lines
+          .slice(i + 1)
+          .find((line) => line.trim())
+          ?.trim()
+          .startsWith("|"),
         indent: {
           firstLine: isCover ? 0 : convertMillimetersToTwip(12.5), // GOST: 1.25 sm abzats
         },

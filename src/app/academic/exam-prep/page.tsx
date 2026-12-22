@@ -200,42 +200,14 @@ export default function AcademicExamPrepPage() {
           title: "Word (.docx) yuklab olindi! 📄",
           description: "Imtihon tayyorgarlik matni standart .docx formatida saqlandi.",
         });
-        return;
       }
-    } catch {
-      // Fallback to client-side doc blob
+    } catch (err) {
+      toast({
+        title: "Word faylni yuklab bo'lmadi",
+        description: err instanceof Error ? err.message : "Qayta urinib ko'ring.",
+        variant: "destructive",
+      });
     }
-
-    const safeTopic =
-      cleanTopic
-        .slice(0, 40)
-        .replace(/['`\u2018\u2019\u02BB\u02BC]/g, "")
-        .replace(/[^a-zA-Z0-9\u0400-\u04FF_-]+/g, "_")
-        .replace(/^_+|_+$/g, "") || "Imtihon";
-    const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>${cleanTopic}</title>
-    <style>
-      body { font-family: 'Calibri', sans-serif; font-size: 12pt; line-height: 1.4; margin: 20mm; }
-      h1 { font-size: 16pt; color: #1e293b; font-weight: bold; border-bottom: 2px solid #0ea5e9; padding-bottom: 6px; }
-      h2 { font-size: 13pt; color: #0f172a; font-weight: bold; margin-top: 15px; }
-      p { margin-bottom: 10px; }
-    </style></head><body>`;
-    const footer = "</body></html>";
-    const formattedBody = result
-      .replace(/^# (.*$)/gim, "<h1>$1</h1>")
-      .replace(/^## (.*$)/gim, "<h2>$1</h2>")
-      .replace(/^### (.*$)/gim, "<h3>$1</h3>")
-      .replace(/\n\n/g, "</p><p>");
-
-    const blob = new Blob([header + "<p>" + formattedBody + "</p>" + footer], {
-      type: "application/msword",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Imtihon_${safeTopic}.doc`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -734,7 +706,7 @@ export default function AcademicExamPrepPage() {
                       className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-purple-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-purple-500"
                     >
                       <FileDown className="h-3.5 w-3.5" />
-                      <span>Word (.doc) yuklash</span>
+                      <span>Word (.docx) yuklash</span>
                     </button>
                     <button
                       onClick={() => window.print()}

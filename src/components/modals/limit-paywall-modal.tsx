@@ -205,7 +205,7 @@ export function LimitPaywallModal() {
             </div>
             <div className="text-foreground flex items-center gap-2 font-medium">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-              <span>Word (.doc) va PDF formatda cheklovsiz yuklab olish</span>
+              <span>Word (.docx) va PDF formatda cheklovsiz yuklab olish</span>
             </div>
           </div>
 

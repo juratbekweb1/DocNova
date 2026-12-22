@@ -92,7 +92,7 @@ const studentModules: StudentModule[] = [
     title: "Mustaqil ish va referat",
     description:
       "Fan bo‘yicha mustaqil topshiriq, referat va ilmiy tezislar — taxminan ikki daqiqada.",
-    meta: "3–15 bet — Word (.doc)",
+    meta: "3–15 bet — Word (.docx)",
     href: "/academic/referat",
     hue: 160,
     cta: "Referat tayyorlash",

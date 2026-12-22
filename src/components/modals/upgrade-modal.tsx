@@ -58,7 +58,7 @@ export function UpgradeModal({ isOpen, onClose, customTitle, customMessage }: Up
                 {[
                   "Barcha 15-30 betlik kurs ishlari va taqdimotlar",
                   "Cheksiz AI generatsiyalari va tahrirlash",
-                  "Word (.doc) va PDF to'liq yuklab olish",
+                  "Word (.docx) va PDF to'liq yuklab olish",
                   "24/7 ustuvor yordam va tezkor generatsiya",
                 ].map((feature, idx) => (
                   <div key={idx} className="text-foreground flex items-center gap-3 text-sm">
