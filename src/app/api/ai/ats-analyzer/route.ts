@@ -1,216 +1,124 @@
-export const maxDuration = 60;
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth-options";
-import { prisma } from "@/lib/prisma";
-import { CANDIDATE_MODELS, getGeminiModel } from "@/lib/ai/gemini";
-import { checkUserLimit, trackAIUsage } from "@/lib/limits";
-import { z } from "zod";
 import xss from "xss";
+import { z } from "zod";
+import { AiFairShareError, aiFairShareGate } from "@/lib/ai/fair-share";
+import { analyzeResume } from "@/lib/ai/resume-analysis";
+import { authOptions } from "@/lib/auth-options";
+import { checkUserLimit, getUserSubscription, trackAIUsage } from "@/lib/limits";
+import { prisma } from "@/lib/prisma";
 
-const atsSchema = z.object({
-  resumeText: z.string().min(10, "Resume text is too short").max(50000, "Resume text is too long"),
-  jobDescription: z.string().max(20000).optional().default(""),
+export const maxDuration = 60;
+
+const bodySchema = z.object({
+  resumeText: z.string().trim().min(10).max(50000),
+  jobDescription: z.string().trim().max(20000).optional().default(""),
+  lang: z.string().optional(),
 });
-
-interface AtsResultData {
-  overallScore: number;
-  keywordScore: number;
-  formatScore: number;
-  completenessScore: number;
-  summary: string;
-  missingKeywords: string[];
-  criticalFixes: string[];
-  strengths: string[];
-  improvementSuggestions: string[];
-}
 
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
-    let userId: string | undefined = undefined;
-    let plan = "FREE";
+    const userId = session?.user?.id;
 
-    if (session?.user?.email) {
-      const user = await prisma.user.findUnique({
-        where: { email: session.user.email },
-        select: { id: true, plan: true },
-      });
-
-      if (user) {
-        userId = user.id;
-        plan = (user.plan as string) || "FREE";
-
-        const limitCheck = await checkUserLimit(userId, "resume_analysis");
-        if (limitCheck.limitExceeded) {
-          await trackAIUsage({
-            userId,
-            plan,
-            feature: "RESUME_ANALYSIS",
-            status: "QUOTA_EXCEEDED",
-            errorCode: "LIMIT_EXCEEDED",
-          });
-          return NextResponse.json(
-            {
-              error: "Limit reached",
-              requireUpgrade: true,
-              upgradeMessage: limitCheck.error,
-              code: limitCheck.code,
-            },
-            { status: 403 }
-          );
-        }
-      }
-    }
-
-    const jsonBody = await req.json();
-    const parsed = atsSchema.safeParse(jsonBody);
-
+    const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid payload", details: parsed.error.format() },
+        { error: "Rezyume matni juda qisqa yoki juda uzun.", code: "BAD_TEXT" },
         { status: 400 }
       );
     }
+    const { resumeText, jobDescription, lang } = parsed.data;
 
-    const resumeText = xss(parsed.data.resumeText);
-    const jobDescription = xss(parsed.data.jobDescription);
+    let plan = "FREE";
+    if (userId) {
+      const busy = await aiFairShareGate(userId, session?.user?.role);
+      if (busy) return busy;
+      ({ plan } = await getUserSubscription(userId));
 
-    const prompt = `You are a strict and highly accurate Applicant Tracking System (ATS) simulator. 
-Your job is to analyze the provided resume text against standard ATS compliance rules. 
-If a job description is provided, analyze the resume specifically for that role.
-Return the analysis strictly as a JSON object matching this schema without any markdown formatting or markdown wrappers:
-{
-  "overallScore": number (0-100),
-  "keywordScore": number (0-100),
-  "formatScore": number (0-100),
-  "completenessScore": number (0-100),
-  "summary": "string",
-  "missingKeywords": ["string"],
-  "criticalFixes": ["string"],
-  "strengths": ["string"],
-  "improvementSuggestions": ["string"]
-}
-
---- RESUME TEXT ---
-${resumeText}
-
---- JOB DESCRIPTION ---
-${jobDescription || "None provided. Analyze for general best practices."}
-`;
-
-    const startTime = Date.now();
-    let status: "SUCCESS" | "FAILED" = "SUCCESS";
-    let errorCode: string | undefined = undefined;
-    let resultData: AtsResultData | null = null;
-    let inputTokens = 0;
-    let outputTokens = 0;
-
-    const candidateModels = CANDIDATE_MODELS;
-
-    for (const modelName of candidateModels) {
-      try {
-        const model = getGeminiModel(modelName);
-        const response = await model.generateContent({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-          },
+      const limit = await checkUserLimit(userId, "resume_analysis");
+      if (!limit.allowed) {
+        await trackAIUsage({
+          userId,
+          plan,
+          feature: "RESUME_ANALYSIS",
+          status: "QUOTA_EXCEEDED",
+          errorCode: "LIMIT_EXCEEDED",
         });
-
-        const res = await response.response;
-        const outputText = res.text();
-
-        if (outputText && outputText.trim().length > 0) {
-          const cleanJson = outputText
-            .replace(/```json/g, "")
-            .replace(/```/g, "")
-            .trim();
-          resultData = JSON.parse(cleanJson) as AtsResultData;
-
-          if (res.usageMetadata) {
-            inputTokens = res.usageMetadata.promptTokenCount || 0;
-            outputTokens = res.usageMetadata.candidatesTokenCount || 0;
-          } else {
-            inputTokens = Math.ceil(prompt.length / 4);
-            outputTokens = Math.ceil(cleanJson.length / 4);
-          }
-          break;
-        }
-      } catch (err: unknown) {
-        const errMessage = err instanceof Error ? err.message : String(err);
-        console.warn(`Gemini ATS Model ${modelName} attempt failed:`, errMessage);
+        return NextResponse.json(
+          {
+            error: "Limit reached",
+            requireUpgrade: true,
+            upgradeMessage: limit.error,
+            code: limit.code,
+          },
+          { status: 403 }
+        );
       }
     }
 
-    if (!resultData) {
-      status = "SUCCESS";
-      errorCode = "AI_FALLBACK";
-      const wordCount = (resumeText || "").split(/\s+/).length;
-      const score = Math.min(88, Math.max(70, Math.round(65 + Math.min(23, wordCount / 12))));
-      resultData = {
-        overallScore: score,
-        keywordScore: Math.min(90, score + 2),
-        formatScore: Math.min(95, score + 6),
-        completenessScore: Math.min(90, score - 2),
-        summary:
-          "Rezyume asosiy talablar bo'yicha tahlil qilindi. Umumiy struktura xalqaro standartlarga mos keladi.",
-        missingKeywords: [
-          "Loyihalarni boshqarish",
-          "Agile / Scrum",
-          "KPI ko'rsatkichlari",
-          "Tizimli tahlil",
-        ],
-        criticalFixes: [
-          "Kasbiy yutuqlarni aniq raqamlar va foizlar bilan boyiting",
-          "Rezyume sarlavhasida aniq maqsadli lavozimni ko'rsating",
-        ],
-        strengths: [
-          "Bo'limlar mantiqiy ketma-ketlikda joylashtirilgan",
-          "Asosiy malaka va ta'lim ma'lumotlari mavjud",
-        ],
-        improvementSuggestions: [
-          "Har bir ish joyida erishilgan natijalarni 'Vazifa -> Harakat -> Natija' formatida yozing",
-          "Vakansiyaga mos kalit so'zlarni kiritish orqali ATS o'tish foizini oshiring",
-        ],
-      };
-    }
+    const startedAt = Date.now();
+    const track = (usage: Partial<Parameters<typeof trackAIUsage>[0]>) =>
+      trackAIUsage({
+        userId,
+        plan,
+        feature: "RESUME_ANALYSIS",
+        requestDurationMs: Date.now() - startedAt,
+        ...usage,
+      } as Parameters<typeof trackAIUsage>[0]);
 
-    const duration = Date.now() - startTime;
-    await trackAIUsage({
-      userId,
-      plan,
-      feature: "RESUME_ANALYSIS",
-      status,
-      inputTokens,
-      outputTokens,
-      requestDurationMs: duration,
-      errorCode,
-    });
+    try {
+      const { analysis, modelUsed, usage } = await analyzeResume(resumeText, jobDescription, lang);
+      if (!analysis) {
+        await track({ status: "FAILED", errorCode: "NOT_A_RESUME" });
+        return NextResponse.json(
+          { error: "Bu matn rezyumega o'xshamaydi.", code: "NOT_A_RESUME" },
+          { status: 422 }
+        );
+      }
 
-    if (userId) {
-      const atsAnalysis = await prisma.atsAnalysis.create({
-        data: {
-          userId,
-          resumeText,
-          jobDescription,
-          overallScore: resultData.overallScore || 0,
-          keywordScore: resultData.keywordScore || 0,
-          formatScore: resultData.formatScore || 0,
-          completenessScore: resultData.completenessScore || 0,
-          feedback: resultData as unknown as object,
-        },
+      await track({
+        status: "SUCCESS",
+        model: modelUsed,
+        inputTokens: usage.promptTokenCount,
+        outputTokens: usage.candidatesTokenCount,
       });
-
-      return NextResponse.json({ success: true, data: atsAnalysis, ...resultData });
+      if (userId) {
+        const { overallScore, keywordScore, formatScore, completenessScore } = analysis;
+        // The result is ready; a failed history record must not take it away from the user.
+        await prisma.atsAnalysis
+          .create({
+            data: {
+              userId,
+              resumeText: xss(resumeText),
+              jobDescription: xss(jobDescription),
+              overallScore,
+              keywordScore,
+              formatScore,
+              completenessScore,
+              feedback: { ...analysis },
+            },
+          })
+          .catch((error) => console.error("[ATS_ANALYZER_SAVE_ERROR]", error));
+      }
+      return NextResponse.json({ success: true, ...analysis });
+    } catch (error) {
+      if (error instanceof AiFairShareError) {
+        return NextResponse.json({ error: error.message, code: error.code }, { status: 429 });
+      }
+      // No made-up score in place of the answer, and nothing taken from the user's limit.
+      console.error("[ATS_ANALYZER_ERROR]", error);
+      await track({ status: "FAILED", errorCode: "API_ERROR" });
+      return NextResponse.json(
+        {
+          error: "AI hozir javob bermadi. Limitingiz sarflanmadi, qayta urinib ko'ring.",
+          code: "AI_FAILED",
+        },
+        { status: 503 }
+      );
     }
-
-    return NextResponse.json({
-      success: true,
-      ...resultData,
-    });
-  } catch (error: unknown) {
+  } catch (error) {
     console.error("[ATS_ANALYZER_ERROR]", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json({ error: "Tekshirishda xatolik yuz berdi." }, { status: 500 });
   }
 }

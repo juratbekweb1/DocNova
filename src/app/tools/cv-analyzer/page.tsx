@@ -4,22 +4,19 @@ import React, { useState } from "react";
 import { useRecentTool } from "@/hooks/useRecentTool";
 import { BarChart, CheckCircle2, AlertTriangle, Loader2, Sparkles, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/providers/language-provider";
+import type { ResumeAnalysis } from "@/lib/ai/resume-analysis";
 import { UpgradeModal } from "@/components/modals/upgrade-modal";
 
 export default function CvAnalyzerPage() {
   useRecentTool("cv-analyzer", "Cv Analyzer", "Tools Hub", "/tools/cv-analyzer");
 
+  const { lang } = useLanguage();
   const [cvText, setCvText] = useState("");
   const [jobDesc, setJobDesc] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  interface CvAnalyzerResult {
-    score: number;
-    strengths: string[];
-    weaknesses: string[];
-    tips: string[];
-  }
-
-  const [result, setResult] = useState<CvAnalyzerResult | null>(null);
+  const [result, setResult] = useState<ResumeAnalysis | null>(null);
+  const [error, setError] = useState("");
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [upgradeMessage, setUpgradeMessage] = useState("");
 
@@ -28,11 +25,12 @@ export default function CvAnalyzerPage() {
 
     setIsAnalyzing(true);
     setResult(null);
+    setError("");
     try {
-      const res = await fetch("/api/ai/cv-analyzer", {
+      const res = await fetch("/api/ai/ats-analyzer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cvText, jobDescription: jobDesc }),
+        body: JSON.stringify({ resumeText: cvText, jobDescription: jobDesc, lang }),
       });
 
       const data = await res.json();
@@ -44,15 +42,10 @@ export default function CvAnalyzerPage() {
         return;
       }
 
-      if (!res.ok) throw new Error("Failed to analyze");
-
-      if (data.warningMessage) {
-        alert(data.warningMessage);
-      }
+      if (!res.ok) throw new Error(data.error);
       setResult(data);
-    } catch (error) {
-      console.error(error);
-      alert("Something went wrong during analysis.");
+    } catch (err) {
+      setError((err as Error).message || "Tekshirib bo'lmadi. Qayta urinib ko'ring.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -105,6 +98,15 @@ export default function CvAnalyzerPage() {
                 />
               </div>
 
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400"
+                >
+                  {error}
+                </p>
+              )}
+
               <Button
                 onClick={handleAnalyze}
                 disabled={!cvText.trim() || isAnalyzing}
@@ -154,19 +156,23 @@ export default function CvAnalyzerPage() {
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                       fill="none"
                       stroke={
-                        result.score >= 80 ? "#10b981" : result.score >= 50 ? "#f59e0b" : "#ef4444"
+                        result.overallScore >= 80
+                          ? "#10b981"
+                          : result.overallScore >= 50
+                            ? "#f59e0b"
+                            : "#ef4444"
                       }
                       strokeWidth="3"
-                      strokeDasharray={`${result.score}, 100`}
+                      strokeDasharray={`${result.overallScore}, 100`}
                       className="drop-shadow-lg"
                     />
                   </svg>
                   <span className="text-foreground text-5xl font-black drop-shadow-md">
-                    {result.score}
+                    {result.overallScore}
                   </span>
                 </div>
                 <p className="text-foreground-secondary text-sm">
-                  {result.score >= 80
+                  {result.overallScore >= 80
                     ? "Great job! Your CV is well optimized."
                     : "Needs improvement to pass ATS filters."}
                 </p>
@@ -179,7 +185,7 @@ export default function CvAnalyzerPage() {
                     <CheckCircle2 className="mr-2 h-5 w-5" /> Strengths
                   </h4>
                   <ul className="space-y-2">
-                    {result.strengths?.map((item: string, i: number) => (
+                    {result.strengths.map((item: string, i: number) => (
                       <li key={i} className="flex items-start text-sm text-emerald-100/80">
                         <span className="mt-1 mr-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />{" "}
                         {item}
@@ -193,7 +199,7 @@ export default function CvAnalyzerPage() {
                     <AlertTriangle className="mr-2 h-5 w-5" /> Weaknesses
                   </h4>
                   <ul className="space-y-2">
-                    {result.weaknesses?.map((item: string, i: number) => (
+                    {result.criticalFixes.map((item: string, i: number) => (
                       <li key={i} className="flex items-start text-sm text-red-100/80">
                         <span className="mt-1 mr-2 block h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />{" "}
                         {item}
@@ -207,7 +213,7 @@ export default function CvAnalyzerPage() {
                     <Sparkles className="mr-2 h-5 w-5" /> Improvement Tips
                   </h4>
                   <ul className="space-y-2">
-                    {result.tips?.map((item: string, i: number) => (
+                    {result.improvementSuggestions.map((item: string, i: number) => (
                       <li key={i} className="text-foreground-secondary flex items-start text-sm">
                         <span className="bg-primary mt-1 mr-2 block h-1.5 w-1.5 shrink-0 rounded-full" />{" "}
                         {item}

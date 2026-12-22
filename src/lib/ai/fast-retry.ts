@@ -3,6 +3,8 @@ import { CANDIDATE_MODELS } from "@/lib/gemini";
 
 /** Pauses before each try of the fast model. */
 const FAST_TRIES_MS = [0, 1500, 4000];
+/** Pauses before each try of every model. */
+const ALL_TRIES_MS = [0, 8000];
 const BUDGET_MS = 52_000;
 const LAST_TRY_MS = 20_000;
 
@@ -27,5 +29,20 @@ export async function withFastRetries<T>(
       if (error instanceof AiFairShareError) throw error;
     }
   }
-  return call({ timeoutMs: deadline - Date.now(), maxRetries: 0 });
+
+  let lastError: unknown;
+  for (const pause of ALL_TRIES_MS) {
+    // When every model refuses at once, there is time left for another try.
+    if (pause) {
+      if (deadline - Date.now() < pause + 10_000) break;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+    try {
+      return await call({ timeoutMs: deadline - Date.now(), maxRetries: 0 });
+    } catch (error) {
+      if (error instanceof AiFairShareError) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError;
 }

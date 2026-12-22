@@ -34,7 +34,7 @@ function mapUrlToSectionId(url: string): string | null {
   if (url.includes("/api/academic/presentation") || url.includes("/api/ai/presentation")) {
     return "presentation";
   }
-  if (url.includes("/api/ai/cv-analyzer") || url.includes("/api/ai/ats-analyzer")) {
+  if (url.includes("/api/ai/ats-analyzer")) {
     return "resume_analysis";
   }
   if (url.includes("/api/ai/writer")) {
