@@ -12,18 +12,15 @@ import {
   PencilRuler,
   FolderKanban,
   ArrowRight,
-  BookOpen,
   Globe,
-  Target,
-  Mic,
   Sparkles,
-  BrainCircuit,
   BarChart,
   Clock,
   MessagesSquare,
 } from "lucide-react";
 import { ToolCard } from "@/components/tools/ToolCard";
 import { Input } from "@/components/ui/input";
+import { HIDDEN_TOOLS } from "@/lib/hidden-tools";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
 
@@ -53,14 +50,14 @@ export default function ToolsHubPage() {
         .then((r) => r.json())
         .then((data) => {
           if (data.recents) {
-            const mapped = data.recents.map(
-              (r: { title: string; lastUsedAt: string; route: string }) => ({
+            const mapped = (data.recents as { title: string; lastUsedAt: string; route: string }[])
+              .filter((r) => !(r.route in HIDDEN_TOOLS))
+              .map((r) => ({
                 title: r.title,
                 time: new Date(r.lastUsedAt).toLocaleDateString(),
                 icon: Clock, // We use a generic icon since we didn't store the icon
                 href: r.route,
-              })
-            );
+              }));
             setRecentItems(mapped);
           }
         });
@@ -71,27 +68,6 @@ export default function ToolsHubPage() {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setFavorites(JSON.parse(storedFavs));
       }
-
-      setRecentItems([
-        {
-          title: "Resume: Senior Frontend Dev",
-          time: "10m ago",
-          icon: FileText,
-          href: "/tools/resume-builder",
-        },
-        {
-          title: "IELTS Reading Mock - Section 3",
-          time: "2h ago",
-          icon: GraduationCap,
-          href: "/tools/ielts-mock",
-        },
-        {
-          title: "Cover Letter: Google",
-          time: "Yesterday",
-          icon: Briefcase,
-          href: "/tools/cover-letter",
-        },
-      ]);
     }
   }, [session, status]);
 
@@ -135,8 +111,6 @@ export default function ToolsHubPage() {
     { name: t.filterIelts || "IELTS", icon: GraduationCap, filter: "ielts" },
     { name: t.filterCoverLetter || "Cover Letter", icon: Briefcase, filter: "cover letter" },
     { name: t.filterAiWriter || "AI Writer", icon: PencilRuler, filter: "ai writer" },
-    { name: t.filterTranslator || "Translator", icon: Globe, filter: "translator" },
-    { name: t.filterGrammar || "Grammar", icon: SpellCheck2, filter: "grammar" },
   ];
 
   const categories = [
@@ -171,36 +145,10 @@ export default function ToolsHubPage() {
         },
         {
           title: "Universal Mock Test",
-          description: "4 ta qadamli haqiqiy til imtihoni simulyatsiyasi (IELTS, TOPIK, TRKI).",
+          description: "4 ta qadamli haqiqiy til imtihoni simulyatsiyasi (IELTS, TRKI, TÖMER).",
           icon: GraduationCap,
           href: "/tools/mock-test",
           badge: "NEW",
-        },
-        {
-          title: t.toolIelts || "IELTS Mock Test",
-          description: t.toolIeltsDesc || "Full IELTS simulation with AI scoring for all sections.",
-          icon: GraduationCap,
-          href: "/tools/ielts-mock",
-          badge: t.popular || "POPULAR",
-        },
-        {
-          title: t.toolCefr || "CEFR Level Test",
-          description: t.toolCefrDesc || "Accurate A1-C2 English proficiency assessment.",
-          icon: Target,
-          href: "/tools/cefr-test",
-        },
-        {
-          title: t.toolSat || "SAT Digital Practice",
-          description: t.toolSatDesc || "Mock exams for Math and Reading/Writing.",
-          icon: BookOpen,
-          href: "/tools/sat-practice",
-        },
-        {
-          title: t.toolAiStudy || "AI Study Assistant",
-          description: t.toolAiStudyDesc || "Generate summaries, flashcards & quizzes from PDF.",
-          icon: BrainCircuit,
-          href: "/tools/ai-study-assistant",
-          badge: t.proBadge || "PRO",
         },
       ],
     },
@@ -229,12 +177,6 @@ export default function ToolsHubPage() {
             t.toolCoverLetterDesc || "Generate tailored cover letters based on job descriptions.",
           icon: Briefcase,
           href: "/tools/cover-letter",
-        },
-        {
-          title: t.toolInterviewPrep || "Interview Prep AI",
-          description: t.toolInterviewPrepDesc || "Mock interview with HR and technical questions.",
-          icon: Mic,
-          href: "/tools/interview-prep",
         },
       ],
     },
@@ -310,6 +252,8 @@ export default function ToolsHubPage() {
           const matchesSearch =
             tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            // The quick buttons search in English ("cover letter"), as the addresses are.
+            tool.href.includes(searchQuery.trim().toLowerCase().replace(/\s+/g, "-")) ||
             category.title.toLowerCase().includes(searchQuery.toLowerCase());
           const matchesTab = activeTab === "all" || favorites.includes(tool.title);
           return matchesSearch && matchesTab;
@@ -375,7 +319,7 @@ export default function ToolsHubPage() {
       {/* Main Content Area */}
       <div className="mx-auto max-w-7xl px-6 pt-12">
         {/* Continue Where You Left Off */}
-        {!searchQuery && activeTab === "all" && (
+        {!searchQuery && activeTab === "all" && recentItems.length > 0 && (
           <div className="mb-16">
             <h2 className="text-foreground mb-6 flex items-center gap-2 text-xl font-bold">
               <Sparkles className="text-primary h-5 w-5" />{" "}

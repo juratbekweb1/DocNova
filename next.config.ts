@@ -1,6 +1,8 @@
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 
+import { HIDDEN_TOOLS } from "./src/lib/hidden-tools";
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   output: "standalone",
@@ -60,6 +62,13 @@ const nextConfig: NextConfig = {
         hostname: "lh3.googleusercontent.com",
       },
     ],
+  },
+  async redirects() {
+    return Object.entries(HIDDEN_TOOLS).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: false,
+    }));
   },
   async headers() {
     return [
