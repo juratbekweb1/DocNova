@@ -90,7 +90,7 @@ export function AuthModal({
           {/* Telegram Login */}
           <button
             type="button"
-            onClick={() => window.open("https://t.me/docnova_official_bot?start=login", "_blank")}
+            onClick={() => window.open("https://t.me/DocNovaAI_bot?start=login", "_blank")}
             className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#2AABEE] px-4 py-3.5 text-xs font-bold text-white shadow-lg/25 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#229ED9] sm:text-sm"
           >
             <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">

@@ -57,6 +57,7 @@ import {
   parseDocumentSections,
   SectionKey,
 } from "@/lib/telegram-doc-manager";
+import { canUseTelegramLogin, createTelegramLoginLink } from "@/lib/telegram-login";
 import { prisma } from "@/lib/prisma";
 import { checkUserLimit, getUserSubscription } from "@/lib/limits";
 import { getDetailedAiReport, formatTelegramReport } from "@/lib/telegram-ai-report";
@@ -350,6 +351,29 @@ if (docnovaAiBot) {
 
     try {
       const user = await getLinkedUser(tgId);
+
+      // "Telegram orqali kirish" on the site opens the bot with /start login.
+      if (ctx.match === "login" && ctx.chat.type === "private") {
+        if (!user) {
+          const linkUrl = await createTelegramLinkToken(tgId, username);
+          await ctx.reply(
+            "👋 Telegram'ingiz hali DocNova hisobiga ulanmagan.\n\n" +
+              "Bir marta Google yoki email orqali kirib, hisobingizni ulang. " +
+              "Keyingi safar saytga Telegram orqali bir bosishda kirasiz.",
+            { reply_markup: new InlineKeyboard().url("🔗 Kirish va ulash", linkUrl) }
+          );
+        } else if (!canUseTelegramLogin(user.role)) {
+          await ctx.reply("🔒 Admin hisobiga faqat Google yoki parol orqali kiriladi.");
+        } else {
+          const loginUrl = await createTelegramLoginLink(tgId);
+          await ctx.reply(
+            "🔐 Saytga kirish havolasi tayyor. U bir marta va 10 daqiqa ishlaydi.\n\n" +
+              "Uni hech kimga yubormang: havola hisobingizni ochadi.",
+            { reply_markup: new InlineKeyboard().url("➡️ Saytga kirish", loginUrl) }
+          );
+        }
+        return;
+      }
 
       if (!user) {
         const linkUrl = await createTelegramLinkToken(tgId, username);

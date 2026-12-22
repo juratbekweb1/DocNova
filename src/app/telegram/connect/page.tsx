@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import {
@@ -23,6 +23,16 @@ function TelegramConnectInner() {
   const [connecting, setConnecting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const [telegramName, setTelegramName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!token || status !== "authenticated") return;
+    fetch(`/api/telegram/docnova-ai/connect?token=${encodeURIComponent(token)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setTelegramName(data?.telegramName ?? null))
+      .catch(() => {});
+  }, [token, status]);
 
   const handleConnect = async () => {
     if (!token) return;
@@ -177,6 +187,17 @@ function TelegramConnectInner() {
                     Profil: <strong>{session?.user?.name || session?.user?.email}</strong>
                     <br />
                     Email: <code>{session?.user?.email}</code>
+                    {telegramName && (
+                      <>
+                        <br />
+                        Telegram: <strong>{telegramName}</strong>
+                      </>
+                    )}
+                  </p>
+                  <p className="text-xs text-amber-300">
+                    Faqat o&apos;zingizning Telegram&apos;ingizni ulang. Ulangan Telegram egasi
+                    hisobingizga kira oladi. Havolani boshqa odam yuborgan bo&apos;lsa,
+                    tasdiqlamang.
                   </p>
                   <p className="text-xs text-slate-400">
                     Ushbu DocNova hisobingizni @DocNovaAI_bot ga bog&apos;lashni tasdiqlaysizmi?

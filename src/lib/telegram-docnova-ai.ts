@@ -164,8 +164,9 @@ export async function createTelegramLinkToken(
  */
 export async function getLinkedUser(telegramId: string | number) {
   try {
-    return await prisma.user.findUnique({
-      where: { telegramId: telegramId.toString() },
+    // A closed account is not served here either.
+    return await prisma.user.findFirst({
+      where: { telegramId: telegramId.toString(), deletedAt: null },
       select: {
         id: true,
         name: true,

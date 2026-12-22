@@ -4,6 +4,26 @@ import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/prisma";
 import { docnovaAiBot, getMainReplyKeyboard } from "@/lib/telegram-docnova-ai";
 
+/** Whose Telegram the link belongs to, asked from Telegram itself: the address could lie. */
+export async function GET(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const token = req.nextUrl.searchParams.get("token") ?? "";
+  const record = await prisma.verificationToken.findUnique({ where: { token } });
+  if (!record?.identifier.startsWith("tg_link_") || record.expires < new Date()) {
+    return NextResponse.json({ telegramName: null });
+  }
+
+  const chat = await docnovaAiBot?.api
+    .getChat(record.identifier.replace("tg_link_", ""))
+    .catch(() => null);
+  const name = [chat?.first_name, chat?.last_name].filter(Boolean).join(" ");
+  return NextResponse.json({
+    telegramName: chat?.username ? `${name} (@${chat.username})` : name || null,
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -28,7 +48,8 @@ export async function POST(req: NextRequest) {
       where: { token },
     });
 
-    if (!verificationRecord) {
+    // The same table holds sign-in links and bot sessions: only link tokens count here.
+    if (!verificationRecord?.identifier.startsWith("tg_link_")) {
       return NextResponse.json(
         {
           error:

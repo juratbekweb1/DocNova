@@ -84,7 +84,7 @@ export function LoginForm({
           Hisobingizga kiring
         </h2>
         <p className="text-foreground-secondary mt-2 text-sm">
-          Telegram orqali — SMS kerak emas, 30 soniya.
+          Telegram orqali — SMS kerak emas. Birinchi marta hisobingizni ulaysiz.
         </p>
       </div>
 
@@ -98,9 +98,9 @@ export function LoginForm({
               1
             </div>
             <p className="text-foreground text-sm font-medium">
-              Telegram’da botni oching
+              Botni oching va “Start”ni bosing
               <span className="text-foreground-secondary mt-0.5 block text-xs font-normal">
-                @docnova_official_bot
+                @DocNovaAI_bot
               </span>
             </p>
           </div>
@@ -117,7 +117,7 @@ export function LoginForm({
               3
             </div>
             <p className="text-foreground text-sm font-medium">
-              Havolani bosing — tizimga avtomatik kirasiz
+              Havolani bosing va kirishni tasdiqlang
             </p>
           </div>
         </div>
@@ -126,7 +126,7 @@ export function LoginForm({
       <div className="space-y-4">
         <button
           type="button"
-          onClick={() => window.open("https://t.me/docnova_official_bot?start=login", "_blank")}
+          onClick={() => window.open("https://t.me/DocNovaAI_bot?start=login", "_blank")}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2AABEE] px-4 text-sm font-medium text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#229ED9] hover:shadow-md"
         >
           <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

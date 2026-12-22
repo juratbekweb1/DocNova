@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/auth.config";
+import { canUseTelegramLogin, consumeTelegramLoginToken } from "@/lib/telegram-login";
 import {
   checkAccountLockout,
   recordFailedLoginAttempt,
@@ -152,6 +153,44 @@ export const authOptions = {
           sessionVersion: user.sessionVersion,
           twoFactorEnabled: user.twoFactorEnabled,
         };
+      },
+    }),
+    // The one-time link that @DocNovaAI_bot sends to a Telegram account linked to a user.
+    Credentials({
+      id: "telegram",
+      name: "Telegram",
+      credentials: {
+        token: {},
+      },
+      async authorize(credentials) {
+        const token = credentials?.token;
+        if (typeof token !== "string" || !token) return null;
+
+        const telegramId = await consumeTelegramLoginToken(token);
+        if (!telegramId) return null;
+
+        const user = await prisma.user.findUnique({
+          where: { telegramId },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            image: true,
+            role: true,
+            username: true,
+            displayName: true,
+            avatar: true,
+            theme: true,
+            language: true,
+            sessionVersion: true,
+            twoFactorEnabled: true,
+            deletedAt: true,
+          },
+        });
+        if (!user || user.deletedAt || !canUseTelegramLogin(user.role)) return null;
+
+        const { deletedAt: _deletedAt, ...sessionUser } = user;
+        return sessionUser;
       },
     }),
   ],
