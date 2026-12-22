@@ -14,12 +14,18 @@ export type LoginFormData = {
 };
 
 type LoginFormProps = {
+  registerHref?: string;
   onOAuthProviderClick?: (provider: string) => void;
   onLogin?: (data: LoginFormData) => Promise<{ error?: string } | void> | void;
   onForgotPassword?: (data?: unknown) => Promise<unknown> | void;
 };
 
-export function LoginForm({ onOAuthProviderClick, onLogin, onForgotPassword }: LoginFormProps) {
+export function LoginForm({
+  onOAuthProviderClick,
+  onLogin,
+  onForgotPassword,
+  registerHref = "/register",
+}: LoginFormProps) {
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -212,7 +218,7 @@ export function LoginForm({ onOAuthProviderClick, onLogin, onForgotPassword }: L
 
       <p className="text-foreground-secondary mt-6 text-center text-sm">
         Hisobingiz yo‘qmi?{" "}
-        <Link href="/register" className="text-primary hover:text-primary/80 font-semibold">
+        <Link href={registerHref} className="text-primary hover:text-primary/80 font-semibold">
           Ro‘yxatdan o‘tish
         </Link>
       </p>

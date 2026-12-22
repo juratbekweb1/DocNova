@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { signIn, useSession } from "next-auth/react";
+import { safeCallbackPath } from "@/lib/safe-callback";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,10 +12,8 @@ export default function LoginPage() {
   const { status } = useSession();
   const [_error, setError] = useState<string | null>(null);
 
-  const rawCallbackUrl = searchParams.get("callbackUrl");
-  // Only same-origin paths: blocks open redirects such as ?callbackUrl=https://evil.example
-  const callbackUrl =
-    rawCallbackUrl && /^\/(?![/\\])/.test(rawCallbackUrl) ? rawCallbackUrl : "/?auth=success";
+  const returnPath = safeCallbackPath(searchParams.get("callbackUrl"));
+  const callbackUrl = returnPath ?? "/?auth=success";
 
   // Auto redirect if already authenticated or OAuth completes
   useEffect(() => {
@@ -74,6 +73,10 @@ export default function LoginPage() {
 
       <div className="relative z-10 w-full max-w-md">
         <LoginForm
+          // A new user who came from checkout goes back there after signing up.
+          registerHref={
+            returnPath ? `/register?callbackUrl=${encodeURIComponent(returnPath)}` : "/register"
+          }
           onLogin={handleLogin}
           onForgotPassword={handleForgotPassword}
           onOAuthProviderClick={handleOAuthProviderClick}

@@ -5,19 +5,21 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { signIn, useSession } from "next-auth/react";
+import { safeCallbackPath } from "@/lib/safe-callback";
 
 function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const refCode = searchParams.get("ref") || searchParams.get("r") || "";
+  const callbackUrl = safeCallbackPath(searchParams.get("callbackUrl")) ?? "/?auth=success";
   const { status } = useSession();
   const [_error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.push("/?auth=success");
+      router.push(callbackUrl);
     }
-  }, [status, router]);
+  }, [status, callbackUrl, router]);
 
   const handleRegister = async (data: {
     firstName: string;
@@ -53,7 +55,7 @@ function RegisterContent() {
       });
 
       if (!loginResult?.error) {
-        router.push("/?auth=success");
+        router.push(callbackUrl);
         router.refresh();
         return;
       }

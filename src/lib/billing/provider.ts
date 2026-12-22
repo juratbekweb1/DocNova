@@ -3,6 +3,7 @@ import { SubscriptionTier } from "@prisma/client";
 import crypto from "crypto";
 import { PLAN_LIMITS } from "@/lib/limits";
 import { resolveTokenPackByAmount, calcCustomTokenPrice } from "./token-packs";
+import { PLAN_PRICES, planFromExactAmount } from "./plan-prices";
 
 export interface CheckoutSessionOptions {
   userId: string;
@@ -39,8 +40,15 @@ export function resolvePlanFromAmount(amount: number): {
   priceMonthly: number;
   priceYearly: number;
 } {
-  const isYearly = amount >= 300_000;
-  const isPremium = isYearly ? amount >= 500_000 : amount >= 60_000;
+  // Known prices first: promo Premium (34 500) is below the ranges' Premium threshold and promo
+  // yearly prices fall in the wrong range. The ranges remain for older, unlisted amounts.
+  const exact = planFromExactAmount(amount);
+  const isYearly = exact ? exact.cycle === "yearly" : amount >= 300_000;
+  const isPremium = exact
+    ? exact.plan === "premium"
+    : isYearly
+      ? amount >= 500_000
+      : amount >= 60_000;
 
   return {
     planSlug: isPremium ? "premium" : "pro",
@@ -48,8 +56,8 @@ export function resolvePlanFromAmount(amount: number): {
     planName: isPremium ? "DocNova Premium" : "DocNova Pro",
     durationDays: isYearly ? 365 : 30,
     aiDailyLimit: isPremium ? 500 : 100,
-    priceMonthly: isPremium ? 69_000 : 39_000,
-    priceYearly: isPremium ? 662_000 : 374_000,
+    priceMonthly: PLAN_PRICES[isPremium ? "premium" : "pro"].monthly,
+    priceYearly: PLAN_PRICES[isPremium ? "premium" : "pro"].yearly,
   };
 }
 

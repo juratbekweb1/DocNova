@@ -160,6 +160,68 @@
   font-size: 1.0625rem;
 }
 
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 1.75rem auto 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid #f7b95555;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #2a1c0acc, #1a1433cc);
+  text-align: left;
+}
+.promoIcon {
+  display: grid;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f7b955, #ff8a3d);
+  color: #1a1205;
+}
+.promoLabel {
+  color: #f7b955;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.promoTitle {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.promoBody {
+  margin-top: 0.2rem;
+  color: #b6c0da;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.oldPrice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  color: #9aa6c4;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.oldPrice s {
+  text-decoration-color: #ff8a3d;
+  text-decoration-thickness: 2px;
+}
+.promoPercent {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f7b955, #ff8a3d);
+  color: #1a1205;
+  font-size: 0.875rem;
+  font-weight: 900;
+}
+
 .toggle {
   display: inline-flex;
   gap: 0.25rem;
@@ -429,6 +491,9 @@
   align-items: baseline;
   gap: 0.5rem;
   margin-top: 1.25rem;
+}
+.pricePromo {
+  margin-top: 0.35rem;
 }
 .amount {
   font-size: 3.25rem;

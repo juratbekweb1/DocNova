@@ -2,6 +2,19 @@ import { describe, expect, it } from "vitest";
 import { resolvePlanFromAmount, buildProviderPaymentUrl } from "./provider";
 import { SubscriptionTier } from "@prisma/client";
 
+describe("promo amounts", () => {
+  it.each([
+    [19_500, "pro", 30],
+    [34_500, "premium", 30],
+    [187_000, "pro", 365],
+    [331_000, "premium", 365],
+  ])("gives the plan that was bought for %i", (amount, slug, days) => {
+    const plan = resolvePlanFromAmount(amount);
+    expect(plan.planSlug).toBe(slug);
+    expect(plan.durationDays).toBe(days);
+  });
+});
+
 describe("Billing Provider Engine", () => {
   it("correctly resolves Pro and Premium plans based on payment amount", () => {
     // Monthly Pro (39,000 UZS)

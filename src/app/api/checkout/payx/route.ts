@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { resolveTokenPackById, buildCustomTokenPack } from "@/lib/billing/token-packs";
 import { checkoutRateLimiter } from "@/lib/security/rate-limiter";
 import { createPayxInvoice } from "@/lib/billing/payx";
+import { planPrice, type PaidPlan } from "@/lib/billing/plan-prices";
+import { isUserEligibleForPromo } from "@/lib/billing/promo-eligibility";
 
 export async function POST(req: Request) {
   try {
@@ -43,15 +45,23 @@ export async function POST(req: Request) {
     }
 
     const isYearly = billingCycle === "yearly";
+    // The promo covers subscriptions only; token packs always keep their own price.
+    const withPromo = tokenPack ? false : await isUserEligibleForPromo(session.user.id);
     const amount = tokenPack
       ? tokenPack.amountUzs
-      : rawPlan === "premium"
-        ? isYearly
-          ? 662_000
-          : 69_000
-        : isYearly
-          ? 374_000
-          : 39_000;
+      : planPrice(rawPlan as PaidPlan, billingCycle, withPromo);
+
+    // The page shows a price before this call. If it no longer holds (the promo ended or was
+    // already used), say so instead of sending the buyer to pay a different amount.
+    if (!tokenPack && typeof body.expectedAmount === "number" && body.expectedAmount !== amount) {
+      return NextResponse.json(
+        {
+          error: "Narx yangilandi. Yangi narxni ko'rib, qayta urinib ko'ring.",
+          code: "PRICE_CHANGED",
+        },
+        { status: 409 }
+      );
+    }
 
     // No key, no invoice: say so before a transaction row is written.
     if (!process.env.PAYX_API_KEY?.trim()) {

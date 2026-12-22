@@ -6,24 +6,36 @@ import { motion } from "motion/react";
 import { CreditCard, ShieldCheck, CheckCircle, Loader2, Lock } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useLandingCopy } from "@/components/marketing/landing-i18n";
+import { usePromo } from "@/hooks/use-promo";
+import { NEW_YEAR_PROMO, planPrice, type BillingCycle } from "@/lib/billing/plan-prices";
+import { cn, formatUzs } from "@/lib/utils";
 
 function CheckoutContent() {
   const { t } = useLanguage();
+  const p = useLandingCopy().pricing;
   const searchParams = useSearchParams();
   const _router = useRouter();
   const { status } = useSession();
 
   const plan = searchParams?.get("plan") === "premium" ? "premium" : "pro";
 
+  const [cycle, setCycle] = useState<BillingCycle>(
+    searchParams?.get("cycle") === "yearly" ? "yearly" : "monthly"
+  );
+  const { ready: promoReady, applies: promo, refresh: refreshPromo } = usePromo();
+
   const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      _router.push(`/login?callbackUrl=/checkout?plan=${plan}`);
+      const back = `/checkout?plan=${plan}&cycle=${cycle}`;
+      _router.push(`/login?callbackUrl=${encodeURIComponent(back)}`);
     }
-  }, [status, _router, plan]);
+  }, [status, _router, plan, cycle]);
 
-  if (status === "unauthenticated" || status === "loading") {
+  if (status === "unauthenticated" || status === "loading" || !promoReady) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-cyan-500" />
@@ -33,12 +45,17 @@ function CheckoutContent() {
 
   const isPremium = plan === "premium";
   const planName = isPremium ? t.premiumPlan : t.proPlan;
-  const planPrice = isPremium ? t.pricePremium : t.pricePro;
+  const amount = planPrice(plan, cycle, promo);
+  const fullAmount = planPrice(plan, cycle);
+  const priceLabel = `${formatUzs(amount)} ${p.currency}`;
+  const fullPriceLabel = `${formatUzs(fullAmount)} ${p.currency}`;
+  const periodLabel = cycle === "yearly" ? p.perYear : p.perMonth;
   const planDesc = isPremium ? t.premiumPlanDesc : t.proPlanDesc;
 
   const handlePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsProcessing(true);
+    setError(null);
 
     try {
       // Every card payment goes through PayX, the only gateway in use.
@@ -47,12 +64,18 @@ function CheckoutContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan,
+          billingCycle: cycle,
+          expectedAmount: amount,
           provider: "payx",
         }),
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
+        if (errData.code === "PRICE_CHANGED") {
+          await refreshPromo();
+          throw new Error(p.priceChanged);
+        }
         throw new Error(errData.error || "Failed to generate payment url");
       }
 
@@ -69,7 +92,7 @@ function CheckoutContent() {
         err instanceof Error ? err.message : "To'lov tizimi bilan bog'lanishda xatolik yuz berdi";
       console.error(err);
       setIsProcessing(false);
-      alert(`Xatolik: ${errorMsg}`);
+      setError(errorMsg);
     }
   };
 
@@ -110,6 +133,15 @@ function CheckoutContent() {
                 </span>
               </p>
 
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                >
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
                 disabled={isProcessing}
@@ -124,7 +156,7 @@ function CheckoutContent() {
                   ) : (
                     <>
                       <Lock className="h-4 w-4" />
-                      {t.payNow} — {planPrice}
+                      {t.payNow} — {priceLabel}
                     </>
                   )}
                 </div>
@@ -157,11 +189,54 @@ function CheckoutContent() {
                 {t.orderSummary}
               </h2>
 
+              <div
+                role="radiogroup"
+                aria-label={p.period}
+                className="border-border relative z-10 mb-6 grid grid-cols-2 gap-1 rounded-xl border p-1"
+              >
+                {(["monthly", "yearly"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={cycle === option}
+                    disabled={isProcessing}
+                    onClick={() => setCycle(option)}
+                    className={cn(
+                      "rounded-lg px-3 py-2.5 text-sm font-bold transition-colors",
+                      cycle === option
+                        ? "bg-primary text-primary-foreground"
+                        : "text-foreground-secondary hover:text-foreground"
+                    )}
+                  >
+                    {option === "monthly" ? p.monthly : p.yearly}
+                  </button>
+                ))}
+              </div>
+
               <div className="border-border relative z-10 mb-6 border-b pb-6">
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-start justify-between gap-4">
                   <span className="text-foreground-secondary text-lg font-medium">{planName}</span>
-                  <span className="text-foreground text-3xl font-black">{planPrice}</span>
+                  <span className="text-right">
+                    {promo && (
+                      <s className="text-foreground-secondary block text-base font-semibold">
+                        {fullPriceLabel}
+                      </s>
+                    )}
+                    <span className="text-foreground text-3xl font-black whitespace-nowrap">
+                      {priceLabel}
+                    </span>
+                    <span className="text-foreground-secondary block text-sm">{periodLabel}</span>
+                  </span>
                 </div>
+                {promo && (
+                  <p className="mb-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+                    <strong>
+                      {p.promoBadge}: −{NEW_YEAR_PROMO.percentOff}%.
+                    </strong>{" "}
+                    {p.promoNext} {fullPriceLabel} {periodLabel}.
+                  </p>
+                )}
                 <p className="text-foreground-secondary text-sm">{planDesc}</p>
               </div>
 

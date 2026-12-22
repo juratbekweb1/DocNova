@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Check,
   Crown,
+  Gift,
   GraduationCap,
   Lock,
   Minus,
@@ -14,6 +15,8 @@ import {
 } from "lucide-react";
 import { cn, formatUzs } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
+import { usePromo } from "@/hooks/use-promo";
+import { NEW_YEAR_PROMO, PLAN_PRICES, planPrice } from "@/lib/billing/plan-prices";
 import { useLandingCopy } from "./landing-i18n";
 import styles from "./pricing-3d.module.css";
 
@@ -30,6 +33,8 @@ type Plan = {
   title: string;
   description: string;
   price: number;
+  /** Full price, shown struck through while the promo applies. */
+  oldPrice?: number;
   period: string;
   note: React.ReactNode;
   listLabel: string;
@@ -40,8 +45,8 @@ type Plan = {
 };
 
 const DEFAULT_PRICES = {
-  pro: { monthly: 39000, yearly: 374000, works: 30 },
-  premium: { monthly: 69000, yearly: 662000, works: 100 },
+  pro: { ...PLAN_PRICES.pro, works: 30 },
+  premium: { ...PLAN_PRICES.premium, works: 100 },
 };
 
 /** Puts the first number of a feature line ("Oyiga 30 ta …") in bold. */
@@ -74,6 +79,8 @@ export function PricingSection() {
   const p = useLandingCopy().pricing;
   const [isYearly, setIsYearly] = useState(false);
   const [dbPlans, setDbPlans] = useState<DbPlan[]>([]);
+  const { applies: promo } = usePromo();
+  const cycle = isYearly ? "yearly" : "monthly";
 
   React.useEffect(() => {
     let active = true;
@@ -101,16 +108,30 @@ export function PricingSection() {
     };
   }, []);
 
-  const priceOf = (slug: "pro" | "premium") => {
+  const fullPriceOf = (slug: "pro" | "premium") => {
     const db = dbPlans.find((plan) => plan.slug === slug);
     const fallback = DEFAULT_PRICES[slug];
     if (isYearly) return db?.priceYearly ?? fallback.yearly;
     return db?.priceMonthly ?? fallback.monthly;
   };
 
+  const priceOf = (slug: "pro" | "premium") =>
+    promo ? planPrice(slug, cycle, true) : fullPriceOf(slug);
+
   const perWorkNote = (slug: "pro" | "premium") => {
     const price = priceOf(slug);
     const monthly = isYearly ? price / 12 : price;
+    if (promo) {
+      return (
+        <>
+          {p.promoNext}{" "}
+          <strong>
+            {formatUzs(fullPriceOf(slug))} {p.currency}
+          </strong>{" "}
+          {isYearly ? p.perYear : p.perMonth}
+        </>
+      );
+    }
     return (
       <>
         {p.perWork}{" "}
@@ -144,12 +165,13 @@ export function PricingSection() {
       title: t.proPlan || "Pro",
       description: t.proPlanDesc || "Har oy muntazam yozadigan talabalar uchun.",
       price: priceOf("pro"),
+      oldPrice: promo ? fullPriceOf("pro") : undefined,
       period: isYearly ? p.perYear : p.perMonth,
       note: perWorkNote("pro"),
       listLabel: p.everyMonth,
       features: p.pro.map((name) => ({ name, included: true })),
       cta: p.choosePro,
-      ctaHref: "/checkout?plan=pro",
+      ctaHref: `/checkout?plan=pro&cycle=${cycle}`,
       icon: <Zap className="h-7 w-7" strokeWidth={2.2} />,
     },
     {
@@ -157,12 +179,13 @@ export function PricingSection() {
       title: t.premiumPlan || "Premium",
       description: t.premiumPlanDesc || "Eng yuqori oylik limitlar.",
       price: priceOf("premium"),
+      oldPrice: promo ? fullPriceOf("premium") : undefined,
       period: isYearly ? p.perYear : p.perMonth,
       note: perWorkNote("premium"),
       listLabel: p.everyMonth,
       features: p.premium.map((name) => ({ name, included: true })),
       cta: p.choosePremium,
-      ctaHref: "/checkout?plan=premium",
+      ctaHref: `/checkout?plan=premium&cycle=${cycle}`,
       icon: <Crown className="h-7 w-7" strokeWidth={2} />,
     },
   ];
@@ -189,6 +212,21 @@ export function PricingSection() {
           </span>
           <h2 className={styles.title}>{p.title}</h2>
           <p className={styles.subtitle}>{p.subtitle}</p>
+
+          {promo && (
+            <div className={styles.promo}>
+              <span className={styles.promoIcon} aria-hidden="true">
+                <Gift className="h-6 w-6" strokeWidth={2.2} />
+              </span>
+              <div>
+                <p className={styles.promoLabel}>{p.promoBadge}</p>
+                <p className={styles.promoTitle}>{p.promoTitle}</p>
+                <p className={styles.promoBody}>
+                  {p.promoBody} {p.promoTokens}
+                </p>
+              </div>
+            </div>
+          )}
 
           <div role="radiogroup" aria-label={p.period} className={styles.toggle}>
             {[
@@ -233,7 +271,15 @@ export function PricingSection() {
                 <h3 className={styles.name}>{plan.title}</h3>
                 <p className={styles.desc}>{plan.description}</p>
 
-                <div className={styles.price}>
+                {plan.oldPrice !== undefined && (
+                  <p className={styles.oldPrice}>
+                    <s>
+                      {formatUzs(plan.oldPrice)} {p.currency}
+                    </s>
+                    <span className={styles.promoPercent}>−{NEW_YEAR_PROMO.percentOff}%</span>
+                  </p>
+                )}
+                <div className={cn(styles.price, plan.oldPrice !== undefined && styles.pricePromo)}>
                   <span className={styles.amount}>{formatUzs(plan.price)}</span>
                   <span className={styles.period}>
                     {p.currency} {plan.period}
