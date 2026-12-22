@@ -25,6 +25,7 @@ export const authOptions = {
       credentials: {
         email: {},
         password: {},
+        totpCode: {},
       },
       async authorize(credentials) {
         if (
@@ -81,6 +82,7 @@ export const authOptions = {
             sessionVersion: true,
             twoFactorEnabled: true,
             twoFactorSecret: true,
+            deletedAt: true,
           },
         });
 
@@ -98,6 +100,10 @@ export const authOptions = {
         if (!isPasswordValid) {
           await recordFailedLoginAttempt(email);
           return null;
+        }
+
+        if (user.deletedAt) {
+          throw new Error("Account is closed");
         }
 
         if (user.twoFactorEnabled && user.twoFactorSecret) {
@@ -149,6 +155,20 @@ export const authOptions = {
       },
     }),
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    // Google and GitHub sign-in: a closed account stays closed.
+    async signIn({ user }: { user: { id?: string; email?: string | null } }) {
+      const closed = await prisma.user.findFirst({
+        where: {
+          deletedAt: { not: null },
+          OR: [{ id: user.id ?? "" }, ...(user.email ? [{ email: user.email }] : [])],
+        },
+        select: { id: true },
+      });
+      return !closed;
+    },
+  },
   events: {
     async createUser({
       user,

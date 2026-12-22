@@ -1,10 +1,13 @@
 import { AppearanceForm } from "@/components/dashboard/settings/appearance-form";
-import { PageHeader } from "@/components/shared/page-header";
+import { SettingsHeader } from "@/components/dashboard/settings/settings-header";
 
 export default function SettingsAppearancePage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Appearance" description="Customize the look and feel of your dashboard." />
+      <SettingsHeader
+        title={["Ko‘rinish", "Appearance"]}
+        description={["Sayt qanday ko‘rinishini tanlang.", "Choose how the site looks."]}
+      />
       <AppearanceForm />
     </div>
   );

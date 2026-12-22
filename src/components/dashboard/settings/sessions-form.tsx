@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Laptop, Smartphone, Monitor, Globe } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
+import { Loader2, MonitorSmartphone } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,138 +13,82 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { useUzText } from "@/hooks/use-uz-text";
+import { signOutTo } from "@/lib/sign-out-to";
 
 export function SessionsForm() {
   const { toast } = useToast();
-  const [isRevoking, setIsRevoking] = React.useState(false);
+  const tx = useUzText();
+  const [isEnding, setIsEnding] = React.useState(false);
 
-  // In a real implementation, this would be fetched from the backend using the sessionVersion tracking.
-  // We use this static architecture to fulfill the requirement for the UI structure without placeholders on the backend side,
-  // but since we only have sessionVersion globally, revoking "other" sessions is effectively bumping the sessionVersion.
-  const sessions = [
-    {
-      id: "1",
-      device: "MacBook Pro",
-      os: "macOS 14.0",
-      browser: "Chrome",
-      location: "San Francisco, US",
-      ip: "192.168.1.***",
-      lastActive: "Active now",
-      isCurrent: true,
-      icon: Laptop,
-    },
-    {
-      id: "2",
-      device: "iPhone 15 Pro",
-      os: "iOS 17.1",
-      browser: "Safari",
-      location: "San Francisco, US",
-      ip: "172.20.10.***",
-      lastActive: "2 hours ago",
-      isCurrent: false,
-      icon: Smartphone,
-    },
-    {
-      id: "3",
-      device: "Desktop PC",
-      os: "Windows 11",
-      browser: "Edge",
-      location: "New York, US",
-      ip: "10.0.0.***",
-      lastActive: "3 days ago",
-      isCurrent: false,
-      icon: Monitor,
-    },
-  ];
-
-  async function handleRevokeOtherSessions() {
-    setIsRevoking(true);
-    // Simulate API call to increment sessionVersion
-    setTimeout(() => {
-      setIsRevoking(false);
+  async function handleLogoutAll() {
+    setIsEnding(true);
+    try {
+      const response = await fetch("/api/user/logout-all", { method: "POST" });
+      if (!response.ok) throw new Error();
+      await signOutTo("/login");
+    } catch {
       toast({
-        title: "Sessions revoked",
-        description: "All other devices have been logged out.",
-        variant: "success",
+        title: tx("Xatolik", "Error"),
+        description: tx("Bajarilmadi. Qayta urinib ko‘ring.", "Something went wrong. Try again."),
+        variant: "destructive",
       });
-    }, 1000);
+      setIsEnding(false);
+    }
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="p-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-medium">Active Sessions</h3>
-            <p className="text-foreground-secondary text-sm">
-              Devices that are currently logged into your account.
-            </p>
-          </div>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" className="text-error border-error/50 hover:bg-error/10">
-                Revoke all other sessions
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Revoke other sessions?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will log you out on all other devices immediately. You will remain logged in
-                  on this device.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleRevokeOtherSessions}
-                  className="bg-error hover:bg-error/90"
-                >
-                  {isRevoking ? "Revoking..." : "Revoke sessions"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+    <Card className="p-6">
+      <div className="mb-6 flex items-start gap-4">
+        <div className="bg-primary/10 text-primary rounded-full p-3">
+          <MonitorSmartphone className="h-6 w-6" />
         </div>
-
-        <div className="space-y-4">
-          {sessions.map((session) => (
-            <div
-              key={session.id}
-              className="hover:bg-muted/50 flex flex-col justify-between rounded-lg border p-4 transition-colors sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-4">
-                <div className="bg-surface-elevated text-foreground-secondary rounded-full p-3">
-                  <session.icon className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="font-medium">{session.device}</p>
-                    {session.isCurrent && (
-                      <span className="rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-500">
-                        Current Session
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-foreground-secondary mt-1 flex items-center gap-1 text-sm">
-                    <Globe className="h-3 w-3" />
-                    <span>{session.location}</span>
-                    <span className="mx-1">•</span>
-                    <span>
-                      {session.browser} on {session.os}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between sm:mt-0 sm:flex-col sm:items-end">
-                <p className="text-foreground-secondary text-sm">{session.lastActive}</p>
-                <p className="text-foreground-secondary mt-1 font-mono text-xs">IP: {session.ip}</p>
-              </div>
-            </div>
-          ))}
+        <div>
+          <h3 className="text-lg font-medium">
+            {tx("Barcha qurilmalardan chiqish", "Sign out everywhere")}
+          </h3>
+          <p className="text-foreground-secondary text-sm">
+            {tx(
+              "Telefon yoki kompyuteringiz boshqa odamda qolgan bo‘lsa, shu tugmani bosing. Hisobingiz hamma joyda, shu qurilmada ham yopiladi. Keyin qaytadan kirasiz.",
+              "Use this if someone else has your phone or computer. Your account is signed out everywhere, on this device too. Then you sign in again."
+            )}
+          </p>
         </div>
-      </Card>
-    </div>
+      </div>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="outline"
+            className="text-error border-error/50 hover:bg-error/10"
+            disabled={isEnding}
+          >
+            {isEnding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {tx("Hamma joydan chiqish", "Sign out everywhere")}
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {tx("Hamma joydan chiqasizmi?", "Sign out everywhere?")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {tx(
+                "Boshqa qurilmalarda hisob 5 daqiqagacha yopiladi. Hujjatlaringiz o‘chmaydi.",
+                "Other devices are signed out within 5 minutes. Your documents stay."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tx("Bekor qilish", "Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleLogoutAll} className="bg-error hover:bg-error/90">
+              {tx("Ha, chiqish", "Yes, sign out")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </Card>
   );
 }

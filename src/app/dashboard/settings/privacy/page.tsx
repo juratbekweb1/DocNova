@@ -1,10 +1,16 @@
 import { PrivacyForm } from "@/components/dashboard/settings/privacy-form";
-import { PageHeader } from "@/components/shared/page-header";
+import { SettingsHeader } from "@/components/dashboard/settings/settings-header";
 
 export default function SettingsPrivacyPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Privacy" description="Manage your data and privacy preferences." />
+      <SettingsHeader
+        title={["Ma’lumotlarim", "My data"]}
+        description={[
+          "Saytda saqlangan ma’lumotlaringizni yuklab oling.",
+          "Download the data stored for you.",
+        ]}
+      />
       <PrivacyForm />
     </div>
   );

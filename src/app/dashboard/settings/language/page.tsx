@@ -1,10 +1,13 @@
 import { LanguageForm } from "@/components/dashboard/settings/language-form";
-import { PageHeader } from "@/components/shared/page-header";
+import { SettingsHeader } from "@/components/dashboard/settings/settings-header";
 
 export default function SettingsLanguagePage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Language" description="Manage your language preferences." />
+      <SettingsHeader
+        title={["Til", "Language"]}
+        description={["Sayt tilini tanlang.", "Choose the language of the site."]}
+      />
       <LanguageForm />
     </div>
   );

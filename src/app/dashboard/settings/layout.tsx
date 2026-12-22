@@ -22,15 +22,11 @@ const sidebarNavItems = [
     href: "/dashboard/settings/language",
   },
   {
-    title: "Bildirishnomalar",
-    href: "/dashboard/settings/notifications",
-  },
-  {
-    title: "Maxfiylik",
+    title: "Ma’lumotlarim",
     href: "/dashboard/settings/privacy",
   },
   {
-    title: "Seanslar",
+    title: "Qurilmalar",
     href: "/dashboard/settings/sessions",
   },
 ];

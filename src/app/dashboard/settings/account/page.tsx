@@ -1,13 +1,19 @@
 import { AccountForm } from "@/components/dashboard/settings/account-form";
-import { PageHeader } from "@/components/shared/page-header";
+import { SettingsHeader } from "@/components/dashboard/settings/settings-header";
+import { getSettingsUser } from "../settings-user";
 
-export default function SettingsAccountPage() {
+export default async function SettingsAccountPage() {
+  const user = await getSettingsUser();
   return (
     <div className="space-y-6">
-      <PageHeader title="Account" description="Manage your account security and email settings." />
-      <div className="bg-surface rounded-xl border p-6 shadow-sm">
-        <AccountForm />
-      </div>
+      <SettingsHeader
+        title={["Hisob", "Account"]}
+        description={[
+          "Email manzilingiz va hisobni yopish.",
+          "Your email address and closing the account.",
+        ]}
+      />
+      <AccountForm email={user.email ?? ""} hasPassword={user.hasPassword} />
     </div>
   );
 }

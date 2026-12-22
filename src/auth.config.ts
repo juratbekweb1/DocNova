@@ -9,6 +9,17 @@ const useSecureCookies = isProduction;
 const cookiePrefix = useSecureCookies ? "__Secure-" : "";
 const hostCookiePrefix = useSecureCookies ? "__Host-" : "";
 
+/**
+ * Thrown from the jwt callback when the account was closed or its sessions were ended (new
+ * password, "log out everywhere"). NextAuth answers with no session and clears the cookie.
+ */
+export class SessionRevokedError extends Error {
+  constructor() {
+    super("SESSION_REVOKED");
+    this.name = "SessionRevokedError";
+  }
+}
+
 export const authConfig = {
   useSecureCookies,
   cookies: {
@@ -154,12 +165,12 @@ export const authConfig = {
             const versionRevoked =
               typeof token.sessionVersion === "number" &&
               token.sessionVersion !== dbUser.sessionVersion;
-            // A revoked or deleted session keeps working as a plain user, never as an admin.
-            token.role =
-              versionRevoked || dbUser.deletedAt ? "USER" : (normalizeRole(dbUser.role) ?? "USER");
+            if (versionRevoked || dbUser.deletedAt) throw new SessionRevokedError();
+            token.role = normalizeRole(dbUser.role) ?? "USER";
             token.roleCheckedAt = Date.now();
           }
-        } catch {
+        } catch (error) {
+          if (error instanceof SessionRevokedError) throw error;
           // Ignore DB lookup errors in edge/jwt contexts; admin routes re-check the DB themselves.
         }
       }
@@ -170,6 +181,7 @@ export const authConfig = {
 
       // Handle session updates (e.g., when user updates profile)
       if (trigger === "update" && session) {
+        if (session.name) token.name = session.name;
         if (session.username) token.username = session.username;
         if (session.displayName) token.displayName = session.displayName;
         if (session.avatar) token.avatar = session.avatar;

@@ -10,7 +10,14 @@ import { PasswordInput } from "./PasswordInput";
 export type LoginFormData = {
   email: string;
   password: string;
-  rememberMe?: boolean;
+  /** The app code (or a backup code) when the account asks for one. */
+  totpCode?: string;
+};
+
+/** What sign-in answers, in words the user understands. */
+export const LOGIN_ERRORS: Record<string, string> = {
+  "Invalid 2FA token": "Kod noto‘g‘ri yoki eskirgan. Ilovadagi yangi kodni kiriting.",
+  "Account is closed": "Bu hisob yopilgan. Savolingiz bo‘lsa, yordam xizmatiga yozing.",
 };
 
 type LoginFormProps = {
@@ -29,6 +36,8 @@ export function LoginForm({
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [needsCode, setNeedsCode] = useState(false);
+  const [totpCode, setTotpCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,9 +51,20 @@ export function LoginForm({
     setLoading(true);
     setError(null);
     try {
-      const result = await onLogin({ email: email.trim(), password });
-      if (result && result.error) {
-        setError("Email yoki parol noto‘g‘ri.");
+      const result = await onLogin({
+        email: email.trim(),
+        password,
+        totpCode: needsCode ? totpCode.trim() : undefined,
+      });
+      if (result && result.error === "2FA token required") {
+        setNeedsCode(true);
+      } else if (result && result.error) {
+        const lockMinutes = result.error.match(/^Account is locked.* (\d+) minutes/)?.[1];
+        setError(
+          lockMinutes
+            ? `Juda ko‘p noto‘g‘ri urinish. ${lockMinutes} daqiqadan keyin qayta urinib ko‘ring.`
+            : (LOGIN_ERRORS[result.error] ?? "Email yoki parol noto‘g‘ri.")
+        );
       }
     } catch {
       setError("Xatolik yuz berdi. Qaytadan urinib ko‘ring.");
@@ -186,6 +206,29 @@ export function LoginForm({
                 placeholder="Parolingiz"
                 autoComplete="current-password"
               />
+              {needsCode ? (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="login-code"
+                    className="text-foreground-secondary block text-sm font-medium"
+                  >
+                    Ilovadagi 6 xonali kod
+                  </label>
+                  <input
+                    id="login-code"
+                    autoFocus
+                    autoComplete="one-time-code"
+                    maxLength={8}
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder="123456"
+                    className="bg-surface text-foreground placeholder:text-foreground-secondary/50 border-border focus:border-primary focus:ring-primary/40 w-full rounded-xl border px-4 py-3 text-sm tracking-widest transition focus:ring-1 focus:outline-none"
+                  />
+                  <p className="text-foreground-secondary text-xs">
+                    Telefoningiz yo‘qmi? Saqlab qo‘ygan zaxira kodlaringizdan birini kiriting.
+                  </p>
+                </div>
+              ) : null}
               <div className="flex justify-end">
                 <button
                   type="button"

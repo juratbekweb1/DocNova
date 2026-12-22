@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ExternalLink, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Copy, ExternalLink, Send } from "lucide-react";
+import { useUzText } from "@/hooks/use-uz-text";
 
 export function TelegramIntegration({
   isLinked,
@@ -13,86 +14,66 @@ export function TelegramIntegration({
   isLinked: boolean;
   telegramUsername?: string | null;
 }) {
-  const [token, setToken] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const router = useRouter();
   const { toast } = useToast();
+  const tx = useUzText();
+  const [isUnlinking, setIsUnlinking] = useState(false);
 
-  const handleGenerate = async () => {
-    setIsGenerating(true);
+  async function handleUnlink() {
+    setIsUnlinking(true);
     try {
-      const res = await fetch("/api/user/telegram-token", { method: "POST" });
-      if (!res.ok) throw new Error("Failed to generate token");
-      const data = await res.json();
-      setToken(data.token);
-    } catch (_error) {
-      toast({ title: "Error", description: "Failed to generate token", variant: "destructive" });
+      const response = await fetch("/api/user/telegram-unlink", { method: "POST" });
+      if (!response.ok) throw new Error();
+      router.refresh();
+    } catch {
+      toast({
+        title: tx("Xatolik", "Error"),
+        description: tx("Uzilmadi. Qayta urinib ko‘ring.", "Could not disconnect. Try again."),
+        variant: "destructive",
+      });
     } finally {
-      setIsGenerating(false);
+      setIsUnlinking(false);
     }
-  };
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(token);
-    toast({ title: "Copied!", description: "Token copied to clipboard" });
-  };
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <div className="rounded-full bg-blue-100 p-3 text-blue-600 dark:bg-blue-900/30">
+        <div className="rounded-full bg-blue-900/30 p-3 text-blue-400">
           <Send className="h-6 w-6" />
         </div>
         <div>
-          <h3 className="text-lg font-medium">Telegram Bot Integration</h3>
+          <h3 className="text-lg font-medium">{tx("Telegram bot", "Telegram bot")}</h3>
           <p className="text-foreground-secondary text-sm">
             {isLinked
-              ? `Linked to @${telegramUsername || "Telegram User"}`
-              : "Receive notifications and documents directly in Telegram."}
+              ? telegramUsername
+                ? `${tx("Ulangan", "Connected")}: @${telegramUsername}`
+                : tx("Hisobingiz Telegram’ga ulangan.", "Your account is connected to Telegram.")
+              : tx(
+                  "Botni oching, “Start” tugmasini bosing va bot bergan havola orqali hisobingizni ulang.",
+                  "Open the bot, press Start and connect your account with the link it sends."
+                )}
           </p>
         </div>
       </div>
 
-      {!isLinked && (
-        <div className="space-y-4 border-t pt-4">
-          <Button onClick={handleGenerate} disabled={isGenerating} variant="outline">
-            {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Generate Link Token
+      <div className="border-t pt-4">
+        {isLinked ? (
+          <Button variant="destructive" onClick={handleUnlink} disabled={isUnlinking}>
+            {isUnlinking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {tx("Telegram’ni uzish", "Disconnect Telegram")}
           </Button>
-
-          {token && (
-            <div className="bg-muted space-y-2 rounded-md p-4">
-              <p className="text-sm font-medium">Step 1: Copy your token</p>
-              <div className="flex gap-2">
-                <Input readOnly value={token} className="bg-background font-mono text-sm" />
-                <Button size="icon" variant="secondary" onClick={handleCopy}>
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="pt-2 text-sm font-medium">Step 2: Message our bot</p>
-              <Button
-                className="w-full"
-                onClick={() => window.open(`https://t.me/DocNovaBot?start=${token}`, "_blank")}
-              >
-                Open Telegram <ExternalLink className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {isLinked && (
-        <div className="border-t pt-4">
+        ) : (
           <Button
-            variant="destructive"
-            onClick={async () => {
-              await fetch("/api/user/telegram-unlink", { method: "POST" });
-              window.location.reload();
-            }}
+            variant="outline"
+            onClick={() =>
+              window.open("https://t.me/DocNovaAI_bot", "_blank", "noopener,noreferrer")
+            }
           >
-            Unlink Account
+            {tx("Botni ochish", "Open the bot")} <ExternalLink className="ml-2 h-4 w-4" />
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

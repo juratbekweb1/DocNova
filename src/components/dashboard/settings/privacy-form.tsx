@@ -1,143 +1,72 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { Download } from "lucide-react";
-
+import * as React from "react";
+import Link from "next/link";
+import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Switch } from "@/components/ui/switch";
-import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-
-const privacyFormSchema = z.object({
-  profile_visibility: z.enum(["public", "private"]),
-  analytics_preferences: z.boolean().default(true).optional(),
-});
-
-type PrivacyFormValues = z.infer<typeof privacyFormSchema>;
-
-const defaultValues: Partial<PrivacyFormValues> = {
-  profile_visibility: "private",
-  analytics_preferences: true,
-};
+import { useToast } from "@/hooks/use-toast";
+import { useUzText } from "@/hooks/use-uz-text";
 
 export function PrivacyForm() {
   const { toast } = useToast();
+  const tx = useUzText();
+  const [isLoading, setIsLoading] = React.useState(false);
 
-  const form = useForm<PrivacyFormValues>({
-    resolver: zodResolver(privacyFormSchema),
-    defaultValues,
-  });
-
-  function onSubmit(_data: PrivacyFormValues) {
-    toast({
-      title: "Privacy settings updated",
-      description: "Your privacy preferences have been saved.",
-      variant: "success",
-    });
+  async function handleExport() {
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/user/export");
+      if (!response.ok) throw new Error();
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `docnova-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      toast({
+        title: tx("Xatolik", "Error"),
+        description: tx(
+          "Fayl tayyorlanmadi. Qayta urinib ko‘ring.",
+          "The file could not be made. Try again."
+        ),
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
-    <div className="space-y-8">
-      <Card className="p-6">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="profile_visibility"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>Profile Visibility</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col space-y-1"
-                    >
-                      <FormItem className="flex items-center space-y-0 space-x-3">
-                        <FormControl>
-                          <RadioGroupItem value="public" />
-                        </FormControl>
-                        <FormLabel className="font-normal">
-                          Public - Anyone can view your profile
-                        </FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-y-0 space-x-3">
-                        <FormControl>
-                          <RadioGroupItem value="private" />
-                        </FormControl>
-                        <FormLabel className="font-normal">
-                          Private - Only you can view your profile
-                        </FormLabel>
-                      </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="bg-border h-px w-full" />
-
-            <FormField
-              control={form.control}
-              name="analytics_preferences"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                  <div className="space-y-0.5">
-                    <FormLabel className="text-base">Data Analytics</FormLabel>
-                    <FormDescription>
-                      Allow DocNova to collect anonymous usage data to improve our services.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            <Button type="submit">Save preferences</Button>
-          </form>
-        </Form>
-      </Card>
-
-      <Card className="p-6">
-        <div className="mb-6 flex items-start gap-4">
-          <div className="bg-primary/10 text-primary rounded-full p-3">
-            <Download className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="text-lg font-medium">Data Export</h3>
-            <p className="text-foreground-secondary text-sm">
-              Request a copy of your personal data stored on DocNova.
-            </p>
-          </div>
+    <Card className="p-6">
+      <div className="mb-6 flex items-start gap-4">
+        <div className="bg-primary/10 text-primary rounded-full p-3">
+          <Download className="h-6 w-6" />
         </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            toast({
-              title: "Data export requested",
-              description: "We will email you a link to download your data within 24 hours.",
-            });
-          }}
-        >
+        <div>
+          <h3 className="text-lg font-medium">
+            {tx("Ma’lumotlarni yuklab olish", "Download your data")}
+          </h3>
+          <p className="text-foreground-secondary text-sm">
+            {tx(
+              "Bitta faylda: profilingiz, hujjatlaringiz matni, to‘lovlar, AI Chat yozishmalari, mock test va CV tahlil natijalari (JSON).",
+              "One file with your profile, document texts, payments, AI Chat messages, mock test and CV check results (JSON)."
+            )}{" "}
+            <Link href="/privacy" className="text-primary underline">
+              {tx("Maxfiylik siyosati", "Privacy policy")}
+            </Link>
+          </p>
+        </div>
+      </div>
+      <Button variant="outline" onClick={handleExport} disabled={isLoading}>
+        {isLoading ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
           <Download className="mr-2 h-4 w-4" />
-          Request Data Export
-        </Button>
-      </Card>
-    </div>
+        )}
+        {tx("Yuklab olish", "Download")}
+      </Button>
+    </Card>
   );
 }

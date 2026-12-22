@@ -64,7 +64,12 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return Object.entries(HIDDEN_TOOLS).map(([source, destination]) => ({
+    const moved = {
+      ...HIDDEN_TOOLS,
+      // Its switches saved nothing: the site sends no emails.
+      "/dashboard/settings/notifications": "/dashboard/settings/profile",
+    };
+    return Object.entries(moved).map(([source, destination]) => ({
       source,
       destination,
       permanent: false,

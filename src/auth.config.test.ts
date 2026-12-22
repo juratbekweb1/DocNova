@@ -113,7 +113,7 @@ describe("auth config", () => {
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
-    it("treats a session from an older sessionVersion as a plain user", async () => {
+    it("ends a session from an older sessionVersion", async () => {
       const { prisma } = await import("./lib/prisma");
       vi.mocked(prisma.user.findUnique)
         .mockReset()
@@ -123,8 +123,20 @@ describe("auth config", () => {
           deletedAt: null,
         } as never);
 
-      const token = await callJwt({ id: "u1", role: "SUPER_ADMIN", sessionVersion: 2 });
-      expect(token.role).toBe("USER");
+      await expect(callJwt({ id: "u1", role: "SUPER_ADMIN", sessionVersion: 2 })).rejects.toThrow(
+        "SESSION_REVOKED"
+      );
+    });
+
+    it("ends the sessions of a closed account", async () => {
+      const { prisma } = await import("./lib/prisma");
+      vi.mocked(prisma.user.findUnique)
+        .mockReset()
+        .mockResolvedValue({ role: "USER", sessionVersion: 2, deletedAt: new Date() } as never);
+
+      await expect(callJwt({ id: "u1", role: "USER", sessionVersion: 2 })).rejects.toThrow(
+        "SESSION_REVOKED"
+      );
     });
 
     it("never takes sessionVersion from a client session update", async () => {
@@ -137,12 +149,12 @@ describe("auth config", () => {
           deletedAt: null,
         } as never);
 
-      const token = await callJwt(
-        { id: "u1", role: "USER", sessionVersion: 2 },
-        { trigger: "update", session: { sessionVersion: 3 } }
-      );
-      expect(token.sessionVersion).toBe(2);
-      expect(token.role).toBe("USER");
+      await expect(
+        callJwt(
+          { id: "u1", role: "USER", sessionVersion: 2 },
+          { trigger: "update", session: { sessionVersion: 3 } }
+        )
+      ).rejects.toThrow("SESSION_REVOKED");
     });
 
     it("keeps the current role when the database lookup fails", async () => {

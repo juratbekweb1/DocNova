@@ -1,258 +1,255 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
 import { Loader2 } from "lucide-react";
-
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUzText } from "@/hooks/use-uz-text";
 
-const profileFormSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  username: z.string().optional(),
-  bio: z.string().max(160).optional(),
-  country: z.string().optional(),
-  language: z.string().optional(),
-});
+type ProfileValues = { name: string; username: string; bio: string; country: string };
 
-type ProfileFormValues = z.infer<typeof profileFormSchema>;
+const AVATAR_SIZE = 320;
 
-export function ProfileForm() {
+/** A small square JPEG from the middle of the picture, so any phone photo can be used. */
+async function shrinkPicture(file: File): Promise<Blob> {
+  const picture = await createImageBitmap(file);
+  const side = Math.min(picture.width, picture.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = AVATAR_SIZE;
+  canvas
+    .getContext("2d")!
+    .drawImage(
+      picture,
+      (picture.width - side) / 2,
+      (picture.height - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      AVATAR_SIZE,
+      AVATAR_SIZE
+    );
+  picture.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error())), "image/jpeg", 0.88)
+  );
+}
+
+export function ProfileForm({ initial }: { initial: ProfileValues }) {
+  const router = useRouter();
   const { data: session, update } = useSession();
   const { toast } = useToast();
-  const [isUpdating, setIsUpdating] = React.useState(false);
+  const tx = useUzText();
+  const [values, setValues] = React.useState(initial);
+  const [error, setError] = React.useState<{ field: "name" | "username"; text: string } | null>(
+    null
+  );
+  const [isSaving, setIsSaving] = React.useState(false);
   const [isUploading, setIsUploading] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-      name: session?.user?.name || "",
-      username: ((session?.user as Record<string, unknown>)?.username as string) || "",
-      bio: ((session?.user as Record<string, unknown>)?.bio as string) || "",
-      country: ((session?.user as Record<string, unknown>)?.country as string) || "",
-      language: ((session?.user as Record<string, unknown>)?.language as string) || "",
-    },
-  });
+  const set =
+    (field: keyof ProfileValues) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { value } = event.target;
+      setValues((current) => ({ ...current, [field]: value }));
+    };
 
-  // Re-initialize default values when session loads
-  React.useEffect(() => {
-    if (session?.user) {
-      form.reset({
-        name: session.user.name || "",
-        username: ((session.user as Record<string, unknown>).username as string) || "",
-        bio: ((session.user as Record<string, unknown>).bio as string) || "",
-        country: ((session.user as Record<string, unknown>).country as string) || "",
-        language: ((session.user as Record<string, unknown>).language as string) || "",
+  async function handleSave(event: React.FormEvent) {
+    event.preventDefault();
+    const name = values.name.trim();
+    const username = values.username.trim();
+    setError(null);
+    if (name.length < 2) {
+      setError({
+        field: "name",
+        text: tx("Ism kamida 2 ta harf bo‘lsin.", "The name needs at least 2 letters."),
       });
+      return;
     }
-  }, [session, form]);
+    if (username.length < 3 && (username || initial.username)) {
+      setError({
+        field: "username",
+        text: tx(
+          "Foydalanuvchi nomi kamida 3 ta belgi bo‘lsin.",
+          "The username needs at least 3 characters."
+        ),
+      });
+      return;
+    }
 
-  async function onSubmit(data: ProfileFormValues) {
-    setIsUpdating(true);
+    setIsSaving(true);
     try {
       const response = await fetch("/api/user/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          name,
+          username: username || undefined,
+          bio: values.bio.trim(),
+          country: values.country.trim(),
+        }),
       });
-
       if (!response.ok) {
-        throw new Error("Failed to update profile");
+        const data = await response.json().catch(() => ({}));
+        if (data.error === "Username is already taken") {
+          setError({
+            field: "username",
+            text: tx("Bu nom band. Boshqasini tanlang.", "This username is taken."),
+          });
+          return;
+        }
+        throw new Error();
       }
 
-      await update({
-        name: data.name,
-        username: data.username,
-        bio: data.bio,
-        country: data.country,
-        language: data.language,
-      });
-
+      await update({ name, username });
+      router.refresh();
       toast({
-        title: "Profile updated",
-        description: "Your profile has been updated successfully.",
+        title: tx("Saqlandi", "Saved"),
+        description: tx("Profilingiz yangilandi.", "Your profile is updated."),
         variant: "success",
       });
-    } catch (_error) {
+    } catch {
       toast({
-        title: "Error",
-        description: "Something went wrong. Please try again.",
+        title: tx("Xatolik", "Error"),
+        description: tx("Saqlanmadi. Qayta urinib ko‘ring.", "Could not save. Try again."),
         variant: "destructive",
       });
     } finally {
-      setIsUpdating(false);
+      setIsSaving(false);
     }
   }
 
-  async function handleAvatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  async function handlePicture(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
 
     setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const response = await fetch("/api/user/avatar", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to upload avatar");
-      }
-
+      const body = new FormData();
+      body.append("avatar", await shrinkPicture(file), "avatar.jpg");
+      const response = await fetch("/api/user/avatar", { method: "POST", body });
+      if (!response.ok) throw new Error();
       const { url } = await response.json();
-
-      await update({ image: url });
-
+      await update({ avatar: url });
       toast({
-        title: "Avatar updated",
-        description: "Your profile picture has been updated.",
+        title: tx("Saqlandi", "Saved"),
+        description: tx("Rasmingiz yangilandi.", "Your picture is updated."),
         variant: "success",
       });
-    } catch (_error) {
+    } catch {
       toast({
-        title: "Error",
-        description: "Could not upload image. Please try again.",
+        title: tx("Xatolik", "Error"),
+        description: tx(
+          "Rasm yuklanmadi. JPG yoki PNG rasm tanlab ko‘ring.",
+          "The picture could not be uploaded. Try a JPG or PNG."
+        ),
         variant: "destructive",
       });
     } finally {
       setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      input.value = "";
     }
   }
+
+  const fieldError = (field: "name" | "username") =>
+    error?.field === field ? (
+      <p role="alert" className="text-error text-sm">
+        {error.text}
+      </p>
+    ) : null;
 
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-6">
         <Avatar className="h-24 w-24">
-          <AvatarImage src={session?.user?.image || ""} alt="Avatar" />
+          <AvatarImage src={session?.user?.avatar || session?.user?.image || ""} alt="" />
           <AvatarFallback className="bg-primary/10 text-primary text-2xl">
-            {session?.user?.name?.charAt(0)?.toUpperCase() || "U"}
+            {(session?.user?.name || initial.name).charAt(0).toUpperCase() || "U"}
           </AvatarFallback>
         </Avatar>
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Profile Picture</h3>
-          <p className="text-foreground-secondary text-sm">JPG, GIF or PNG. Max size of 2MB.</p>
+          <h3 className="text-sm font-medium">{tx("Profil rasmi", "Profile picture")}</h3>
+          <p className="text-foreground-secondary text-sm">
+            {tx("JPG, PNG yoki WEBP rasm.", "A JPG, PNG or WEBP picture.")}
+          </p>
           <input
             type="file"
             ref={fileInputRef}
             className="hidden"
-            accept="image/*"
-            onChange={handleAvatarUpload}
+            accept="image/jpeg,image/png,image/webp"
+            aria-label={tx("Profil rasmi", "Profile picture")}
+            onChange={handlePicture}
           />
           <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
           >
             {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Upload Image
+            {tx("Rasm yuklash", "Upload picture")}
           </Button>
         </div>
       </div>
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Your name" {...field} />
-                </FormControl>
-                <FormDescription>This is your public display name.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+      <form onSubmit={handleSave} className="space-y-6" noValidate>
+        <div className="space-y-2">
+          <Label htmlFor="profile-name">{tx("Ism", "Name")}</Label>
+          <Input
+            id="profile-name"
+            maxLength={100}
+            autoComplete="name"
+            value={values.name}
+            onChange={set("name")}
           />
-          <FormField
-            control={form.control}
-            name="username"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Username</FormLabel>
-                <FormControl>
-                  <Input placeholder="johndoe" {...field} />
-                </FormControl>
-                <FormDescription>This is your unique URL namespace.</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+          {fieldError("name")}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-username">{tx("Foydalanuvchi nomi", "Username")}</Label>
+          <Input
+            id="profile-username"
+            maxLength={30}
+            autoComplete="username"
+            value={values.username}
+            onChange={set("username")}
           />
-          <FormField
-            control={form.control}
-            name="bio"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Bio</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Tell us a little bit about yourself"
-                    className="resize-none"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+          {fieldError("username")}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-bio">{tx("O‘zingiz haqingizda", "About you")}</Label>
+          <Textarea
+            id="profile-bio"
+            maxLength={500}
+            className="resize-none"
+            value={values.bio}
+            onChange={set("bio")}
           />
-          <div className="flex gap-4">
-            <FormField
-              control={form.control}
-              name="country"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormLabel>Country</FormLabel>
-                  <FormControl>
-                    <Input placeholder="United States" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="language"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormLabel>Language</FormLabel>
-                  <FormControl>
-                    <Input placeholder="English" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <Button type="submit" disabled={isUpdating}>
-            {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Update profile
-          </Button>
-        </form>
-      </Form>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-country">{tx("Davlat", "Country")}</Label>
+          <Input
+            id="profile-country"
+            maxLength={100}
+            autoComplete="country-name"
+            placeholder={tx("O‘zbekiston", "Uzbekistan")}
+            value={values.country}
+            onChange={set("country")}
+          />
+        </div>
+        <Button type="submit" disabled={isSaving}>
+          {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {tx("Saqlash", "Save")}
+        </Button>
+      </form>
     </div>
   );
 }

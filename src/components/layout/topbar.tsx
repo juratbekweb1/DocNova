@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLanguage } from "@/components/providers/language-provider";
+import { useUzText } from "@/hooks/use-uz-text";
 
 interface TopbarProps {
   onOpenMobileMenu?: () => void;
@@ -38,11 +39,13 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const { data: session } = useSession();
   const pathname = usePathname();
   const { t } = useLanguage();
+  const tx = useUzText();
 
   // Generate breadcrumb from pathname
   const paths = pathname.split("/").filter((p) => p !== "");
-  const pageTitle =
-    paths.length > 1
+  const pageTitle = pathname.startsWith("/dashboard/settings")
+    ? tx("Sozlamalar", "Settings")
+    : paths.length > 1
       ? paths[paths.length - 1].replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
       : pathname.startsWith("/admin")
         ? t.adminPanelTitle || "Admin Panel"

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { LOGIN_ERRORS, LoginForm } from "@/components/auth/LoginForm";
 import { signIn, useSession } from "next-auth/react";
 import { safeCallbackPath } from "@/lib/safe-callback";
 
@@ -22,11 +22,12 @@ export default function LoginPage() {
     }
   }, [status, callbackUrl, router]);
 
-  const handleLogin = async (data: { email: string; password: string; rememberMe?: boolean }) => {
+  const handleLogin = async (data: { email: string; password: string; totpCode?: string }) => {
     try {
       const result = await signIn("credentials", {
         email: data.email,
         password: data.password,
+        ...(data.totpCode ? { totpCode: data.totpCode } : {}),
         redirect: false,
       });
 
@@ -72,6 +73,14 @@ export default function LoginPage() {
       <div className="auth-particle auth-particle-5" />
 
       <div className="relative z-10 w-full max-w-md">
+        {searchParams.get("error") === "AccessDenied" ? (
+          <p
+            role="alert"
+            className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-center text-sm text-red-300"
+          >
+            {LOGIN_ERRORS["Account is closed"]}
+          </p>
+        ) : null}
         <LoginForm
           // A new user who came from checkout goes back there after signing up.
           registerHref={
