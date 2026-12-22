@@ -1,6 +1,15 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useMemo, useDeferredValue, Suspense } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useDeferredValue,
+  Suspense,
+} from "react";
+import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import {
   Download,
@@ -27,33 +36,22 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
+  EMPTY_CV,
+  SAMPLE_CV,
+  loadCvDraft,
+  saveCvDraft,
+  type CvData,
+  type Education,
+  type Experience,
+  type LanguageItem,
+} from "@/lib/cv-draft";
+import {
   StaleBuildError,
   deliverPdf,
   describePdfError,
   exportElementsToPdf,
   inAppHint,
 } from "@/lib/pdf-export";
-
-interface Experience {
-  id: string;
-  company: string;
-  role: string;
-  period: string;
-  description: string;
-}
-
-interface Education {
-  id: string;
-  school: string;
-  degree: string;
-  year: string;
-}
-
-interface LanguageItem {
-  id: string;
-  name: string;
-  level: string;
-}
 
 interface TemplateConfig {
   id: string;
@@ -328,91 +326,112 @@ function CvBuilderContent() {
   const [isExporting, setIsExporting] = useState(false);
 
   // Resume State
-  const [personalInfo, setPersonalInfo] = useState({
-    fullName: "Alex Johnson",
-    role: "Senior Full Stack & AI Muhandis",
-    email: "alex.johnson@example.com",
-    phone: "+998 (90) 123-45-67",
-    location: "Toshkent, O'zbekiston",
-    website: "linkedin.com/in/alex-johnson",
-    summary:
-      "5+ yillik tajribaga ega Full-Stack dasturchi. Next.js, React, Node.js, PostgreSQL va Cloud arxitekturasi bo'yicha yuqori malakali mutaxassis. Yuqori yuklamali FinTech va SaaS loyihalarini noldan loyihalash, optimallashtirish va xavfsiz tizimlarni joriy etish bo'yicha boy amaliy tajribaga ega.",
-  });
+  const [personalInfo, setPersonalInfo] = useState(SAMPLE_CV.personalInfo);
 
-  const [experiences, setExperiences] = useState<Experience[]>([
-    {
-      id: "exp-1",
-      company: "FinTech Innovations LLC",
-      role: "Lead Full Stack Muhandis",
-      period: "2022 - Hozirgacha",
-      description:
-        "• 500,000+ faol foydalanuvchiga ega to'lov tizimining server javob tezligini 45% ga oshirildi.\n• Micro-frontend arxitekturasini yaratib, jamoaviy deploy tezligini 3 baravarga tezlashtirildi.\n• 8 nafar dasturchilar guruhiga texnik rahbarlik va kod tahlili o'tkazildi.",
-    },
-    {
-      id: "exp-2",
-      company: "Global Tech Solutions",
-      role: "Middle Frontend Dasturchi",
-      period: "2020 - 2022",
-      description:
-        "• Next.js va Tailwind CSS yordamida korporativ SaaS boshqaruv paneli ishlab chiqildi.\n• WebSocket orqali real-vaqt rejimida tranzaksiyalar oqimini vizualizatsiya qiluvchi tizim yaratildi.",
-    },
-  ]);
+  const [experiences, setExperiences] = useState<Experience[]>(SAMPLE_CV.experiences);
 
-  // Text sent here from the AI writer becomes the first job entry.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const saved = localStorage.getItem("docnova_prefilled_bullet");
-        if (!saved) return;
-        localStorage.removeItem("docnova_prefilled_bullet");
-        const { role, text } = JSON.parse(saved) as { role?: string; text?: string };
-        if (!text) return;
-        setExperiences((current) => [
-          {
-            id: "exp-" + Date.now(),
-            company: "Kompaniya nomi",
-            role: role || "Lavozim",
-            period: "2023 - Hozirgacha",
-            description: text,
-          },
-          ...current,
-        ]);
-        toast({
-          title: "Matn CV'ga qo'shildi",
-          description: "Ish tajribasi bo'limida birinchi turibdi. Kompaniya va davrni to'ldiring.",
-        });
-      } catch {}
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [toast]);
+  const [education, setEducation] = useState<Education[]>(SAMPLE_CV.education);
 
-  const [education, setEducation] = useState<Education[]>([
-    {
-      id: "edu-1",
-      school: "Toshkent Axborot Texnologiyalari Universiteti (TATU)",
-      degree: "Dasturiy injiniring (Bakalavr)",
-      year: "2016 - 2020",
-    },
-  ]);
-
-  const [skills, setSkills] = useState<string[]>([
-    "TypeScript",
-    "React / Next.js",
-    "Node.js",
-    "PostgreSQL / Prisma",
-    "Tailwind CSS",
-    "Docker / CI-CD",
-    "REST & GraphQL",
-    "AI / LLM API Integration",
-  ]);
+  const [skills, setSkills] = useState<string[]>(SAMPLE_CV.skills);
 
   const [newSkill, setNewSkill] = useState("");
 
-  const [languages, setLanguages] = useState<LanguageItem[]>([
-    { id: "lang-1", name: "O'zbek tili", level: "Ona tili" },
-    { id: "lang-2", name: "Ingliz tili", level: "Professional (C1 / IELTS 7.5)" },
-    { id: "lang-3", name: "Rus tili", level: "Erkin so'zlashuv" },
+  const [languages, setLanguages] = useState<LanguageItem[]>(SAMPLE_CV.languages);
+
+  const { data: session, status: sessionStatus } = useSession();
+  const userId = session?.user?.id;
+  // Whose draft is on the screen; nothing is saved until it has been read.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"none" | "saved" | "failed">("none");
+  const [undoCv, setUndoCv] = useState<CvData | null>(null);
+  const owner = sessionStatus === "loading" ? null : (userId ?? "guest");
+
+  const showCv = useCallback((cv: CvData) => {
+    setPersonalInfo(cv.personalInfo);
+    setExperiences(cv.experiences);
+    setEducation(cv.education);
+    setSkills(cv.skills);
+    setLanguages(cv.languages);
+  }, []);
+
+  useEffect(() => {
+    if (!owner) return;
+    const timer = setTimeout(() => {
+      const draft = loadCvDraft(userId);
+      showCv(draft ?? SAMPLE_CV);
+      setUndoCv(null);
+      setSaveState(draft ? "saved" : "none");
+      // A template picked on another page wins over the saved one.
+      if (draft && !tplParam && TEMPLATES.some((t) => t.id === draft.template)) {
+        setActiveTemplate(draft.template);
+      }
+
+      // Text sent here from the AI writer becomes the first job entry.
+      try {
+        const sent = localStorage.getItem("docnova_prefilled_bullet");
+        if (sent) {
+          localStorage.removeItem("docnova_prefilled_bullet");
+          const { role, text } = JSON.parse(sent) as { role?: string; text?: string };
+          if (text) {
+            setExperiences((current) => [
+              {
+                id: "exp-" + Date.now(),
+                company: "Kompaniya nomi",
+                role: role || "Lavozim",
+                period: "2023 - Hozirgacha",
+                description: text,
+              },
+              ...current,
+            ]);
+            toast({
+              title: "Matn CV'ga qo'shildi",
+              description:
+                "Ish tajribasi bo'limida birinchi turibdi. Kompaniya va davrni to'ldiring.",
+            });
+          }
+        }
+      } catch {}
+      setLoadedFor(owner);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [owner, userId, tplParam, showCv, toast]);
+
+  // Saved on every change, so closing the page loses nothing.
+  useEffect(() => {
+    if (!owner || loadedFor !== owner) return;
+    const isUntouchedSample =
+      personalInfo === SAMPLE_CV.personalInfo &&
+      experiences === SAMPLE_CV.experiences &&
+      education === SAMPLE_CV.education &&
+      skills === SAMPLE_CV.skills &&
+      languages === SAMPLE_CV.languages;
+    if (isUntouchedSample && !loadCvDraft(userId)) return;
+    const saved = saveCvDraft(userId, {
+      template: activeTemplate,
+      personalInfo,
+      experiences,
+      education,
+      skills,
+      languages,
+    });
+    const timer = setTimeout(() => setSaveState(saved ? "saved" : "failed"), 0);
+    return () => clearTimeout(timer);
+  }, [
+    owner,
+    loadedFor,
+    userId,
+    activeTemplate,
+    personalInfo,
+    experiences,
+    education,
+    skills,
+    languages,
   ]);
+
+  const replaceCv = (cv: CvData) => {
+    setUndoCv({ personalInfo, experiences, education, skills, languages });
+    showCv(cv);
+  };
 
   // Deferred values keep mobile input typing at 60fps without blocking on full A4 DOM re-renders
   const deferredTemplate = useDeferredValue(activeTemplate);
@@ -632,6 +651,19 @@ function CvBuilderContent() {
               </button>
             </div>
           </div>
+
+          {saveState !== "none" && (
+            <p
+              role="status"
+              className={`border-border border-b px-4 py-1.5 text-[11px] ${
+                saveState === "saved" ? "text-emerald-500" : "text-red-400"
+              }`}
+            >
+              {saveState === "saved"
+                ? "✓ Shu qurilmada avtomatik saqlandi"
+                : "Brauzer saqlashga ruxsat bermadi. Sahifani yopishdan oldin CV'ni yuklab oling."}
+            </p>
+          )}
 
           {/* Tab Switcher */}
           <div className="bg-surface-elevated border-border grid grid-cols-2 border-b p-1.5 text-xs font-medium">
@@ -1171,26 +1203,42 @@ function CvBuilderContent() {
             </div>
             <div className="flex items-center gap-3">
               <span>Hajm: 210 × 297 mm (Standart A4)</span>
+              {undoCv && (
+                <button
+                  onClick={() => {
+                    showCv(undoCv);
+                    setUndoCv(null);
+                  }}
+                  className="text-primary flex items-center gap-1 text-[11px] font-semibold hover:underline"
+                >
+                  <RotateCcw className="h-3 w-3" /> Bekor qilish
+                </button>
+              )}
               <button
                 onClick={() => {
-                  setPersonalInfo({
-                    fullName: "Alex Johnson",
-                    role: "Senior Full Stack & AI Muhandis",
-                    email: "alex.johnson@example.com",
-                    phone: "+998 (90) 123-45-67",
-                    location: "Toshkent, O'zbekiston",
-                    website: "linkedin.com/in/alex-johnson",
-                    summary:
-                      "5+ yillik tajribaga ega Full-Stack dasturchi. Next.js, React, Node.js, PostgreSQL va Cloud arxitekturasi bo'yicha yuqori malakali mutaxassis. Yuqori yuklamali FinTech va SaaS loyihalarini noldan loyihalash, optimallashtirish va xavfsiz tizimlarni joriy etish bo'yicha boy amaliy tajribaga ega.",
-                  });
+                  replaceCv(EMPTY_CV);
+                  setActiveTab("editor");
                   toast({
-                    title: "Namuna tiklandi",
-                    description: "Boshlang'ich ma'lumotlar yuklandi.",
+                    title: "CV tozalandi",
+                    description:
+                      "Endi o'z ma'lumotlaringizni yozing. Adashib bosgan bo'lsangiz, \"Bekor qilish\"ni bosing.",
                   });
                 }}
                 className="text-foreground-secondary hover:text-foreground flex items-center gap-1 text-[11px] hover:underline"
               >
-                <RotateCcw className="h-3 w-3" /> Qayta tiklash
+                <Trash2 className="h-3 w-3" /> Tozalash
+              </button>
+              <button
+                onClick={() => {
+                  replaceCv(SAMPLE_CV);
+                  toast({
+                    title: "Namuna yuklandi",
+                    description: 'Avvalgi matningizni "Bekor qilish" orqali qaytarish mumkin.',
+                  });
+                }}
+                className="text-foreground-secondary hover:text-foreground flex items-center gap-1 text-[11px] hover:underline"
+              >
+                <FileText className="h-3 w-3" /> Namuna
               </button>
             </div>
           </div>
@@ -1208,7 +1256,7 @@ function CvBuilderContent() {
               const experiences = deferredExperiences;
               const education = deferredEducation;
               const skills = deferredSkills;
-              const languages = deferredLanguages;
+              const languages = deferredLanguages.filter((lang) => lang.name.trim());
               return (
                 <>
                   {/* GROUP A: TECH SIDEBARS (tech, cyber, terminal, cloud) */}
