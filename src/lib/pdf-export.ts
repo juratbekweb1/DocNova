@@ -245,11 +245,19 @@ export type DeliveryResult = "downloaded" | "shared" | "cancelled";
 /** Delivers a PDF blob using the most reliable method for the current browser. */
 export async function deliverPdf(blob: Blob, filename: string): Promise<DeliveryResult> {
   const safeName = filename.toLowerCase().endsWith(".pdf") ? filename : `${filename}.pdf`;
+  return deliverFile(blob, safeName, "application/pdf");
+}
 
+/** The same for any file; `safeName` already has its extension. */
+export async function deliverFile(
+  blob: Blob,
+  safeName: string,
+  type: string
+): Promise<DeliveryResult> {
   // In-app browsers (Telegram/Instagram) block blob downloads → use native share sheet.
   if (isInAppBrowser() && typeof navigator !== "undefined" && "share" in navigator) {
     try {
-      const file = new File([blob], safeName, { type: "application/pdf" });
+      const file = new File([blob], safeName, { type });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: safeName });
         return "shared";

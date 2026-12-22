@@ -35,6 +35,7 @@ import {
   RotateCcw,
   FileDown,
 } from "lucide-react";
+import { useLanguage } from "@/components/providers/language-provider";
 import { useToast } from "@/hooks/use-toast";
 import {
   EMPTY_CV,
@@ -48,11 +49,17 @@ import {
 } from "@/lib/cv-draft";
 import {
   StaleBuildError,
+  deliverFile,
   deliverPdf,
   describePdfError,
   exportElementsToPdf,
+  importWithRetry,
   inAppHint,
 } from "@/lib/pdf-export";
+
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** These templates have English section titles. */
+const CLASSIC_TEMPLATES = ["corporate", "harvard", "oxford", "stanford", "swiss"];
 
 interface TemplateConfig {
   id: string;
@@ -325,6 +332,8 @@ function CvBuilderContent() {
   );
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingWord, setIsExportingWord] = useState(false);
+  const { lang, uzScript } = useLanguage();
 
   // Resume State
   const [personalInfo, setPersonalInfo] = useState(SAMPLE_CV.personalInfo);
@@ -539,31 +548,43 @@ function CvBuilderContent() {
     }
   };
 
-  // Export Word (.doc)
-  const handleDownloadWord = () => {
-    if (!resumeRef.current) return;
-    const content = resumeRef.current.innerHTML;
-    const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>DocNova Resume</title><style>
-      body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.4; color: #111; }
-      h1 { font-size: 22pt; font-weight: bold; margin-bottom: 4pt; }
-      h2 { font-size: 13pt; font-weight: bold; margin-top: 10pt; border-bottom: 1pt solid #ccc; text-transform: uppercase; }
-      h3 { font-size: 11pt; font-weight: bold; margin-top: 6pt; }
-      p { margin-bottom: 4pt; }
-    </style></head><body>`;
-    const footer = "</body></html>";
-    const sourceHTML = header + content + footer;
-    const source = "data:application/vnd.ms-word;charset=utf-8," + encodeURIComponent(sourceHTML);
-    const fileDownload = document.createElement("a");
-    document.body.appendChild(fileDownload);
-    fileDownload.href = source;
-    fileDownload.download = `${personalInfo.fullName.replace(/\s+/g, "_") || "DocNova"}_Resume.doc`;
-    fileDownload.click();
-    document.body.removeChild(fileDownload);
-    toast({
-      title: "Word yuklab olindi",
-      description: "Rezyume Microsoft Word (.doc) formatida saqlandi.",
-    });
+  // Export Word (.docx)
+  const handleDownloadWord = async () => {
+    setIsExportingWord(true);
+    try {
+      const { accentFromClass, createCvDocx } = await importWithRetry(
+        () => import("@/lib/cv-docx")
+      );
+      const cv = { personalInfo, experiences, education, skills, languages };
+      const blob = await createCvDocx(cv, {
+        accent: accentFromClass(TEMPLATES.find((t) => t.id === activeTemplate)?.accentBg),
+        headings: CLASSIC_TEMPLATES.includes(activeTemplate) ? "en" : "uz",
+        uzScript: lang === "uz" ? uzScript : "old",
+      });
+      const name = personalInfo.fullName
+        .replace(/[\\/:*?"<>|]/g, "")
+        .trim()
+        .replace(/\s+/g, "_");
+      const delivered = await deliverFile(blob, `${name || "DocNova"}_Resume.docx`, DOCX_MIME);
+      if (delivered !== "cancelled") {
+        toast({
+          title: "Word yuklab olindi",
+          description: inAppHint() ?? "Rezyume Word (.docx) formatida saqlandi.",
+        });
+      }
+    } catch (err) {
+      console.error("Word Export Error:", err);
+      toast({
+        title: "Word faylni yaratib bo'lmadi",
+        description:
+          err instanceof StaleBuildError
+            ? err.message
+            : "Qayta urinib ko'ring yoki PDF yuklab oling.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExportingWord(false);
+    }
   };
 
   // Print function
@@ -627,7 +648,8 @@ function CvBuilderContent() {
               </button>
               <button
                 onClick={handleDownloadWord}
-                title="Word (.doc) yuklab olish"
+                disabled={isExportingWord}
+                title="Word (.docx) yuklab olish"
                 className="border-border hover:bg-surface-elevated text-foreground-secondary hover:text-foreground flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors"
               >
                 <FileDown className="h-3.5 w-3.5 text-blue-500" />
@@ -1783,9 +1805,7 @@ function CvBuilderContent() {
                   )}
 
                   {/* GROUP E: CLASSIC ATS STANDARDS (corporate, harvard, oxford, stanford, swiss) */}
-                  {["corporate", "harvard", "oxford", "stanford", "swiss"].includes(
-                    activeTemplate
-                  ) && (
+                  {CLASSIC_TEMPLATES.includes(activeTemplate) && (
                     <div className="space-y-6 p-10">
                       <div className="border-b border-black pb-4 text-center">
                         <h1 className="font-serif text-2xl font-bold tracking-wider text-black uppercase">
