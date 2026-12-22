@@ -124,7 +124,7 @@ Quyidagi tuzilmani qat'iy saqla:
         return;
       }
 
-      if (!res.ok) throw new Error("Failed to generate");
+      if (!res.ok || !data.result) throw new Error(data.error);
 
       setResult(data.result);
       toast({
@@ -135,7 +135,7 @@ Quyidagi tuzilmani qat'iy saqla:
       console.error(error);
       toast({
         title: "Xatolik",
-        description: "Insho yaratishda xatolik yuz berdi.",
+        description: (error as Error).message || "Insho yaratishda xatolik yuz berdi.",
         variant: "destructive",
       });
     } finally {

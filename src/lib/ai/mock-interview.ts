@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { AiFairShareError } from "@/lib/ai/fair-share";
-import { CANDIDATE_MODELS, generateGeminiJson, type GeminiUsageMetadata } from "@/lib/gemini";
+import { withFastRetries } from "@/lib/ai/fast-retry";
+import { generateGeminiJson, type GeminiUsageMetadata } from "@/lib/gemini";
 import { INTERVIEW_QUESTIONS, MAX_ANSWER_CHARS } from "@/lib/mock-interview-config";
 
 /**
@@ -90,42 +90,13 @@ function transcript(turns: InterviewState["turns"]): string {
   );
 }
 
-/** Pauses before each try of the fast model. */
-const FAST_TRIES_MS = [0, 1500, 4000];
-const ASK_BUDGET_MS = 52_000;
-
-/**
- * Tries the fast model a few times, then every model. The fast model refuses at once when it is
- * overloaded and is usually back within seconds, while the fallback model can take 20s or more.
- * Everything together stays under the route's 60s.
- */
-async function askJson(
+function askJson(
   prompt: string,
   options: { temperature: number; maxOutputTokens: number; systemInstruction: string }
 ) {
-  type Json = Record<string, unknown>;
-  const deadline = Date.now() + ASK_BUDGET_MS;
-  for (const pause of FAST_TRIES_MS) {
-    if (pause) await new Promise((resolve) => setTimeout(resolve, pause));
-    // Keep enough time for the last try below.
-    const timeoutMs = Math.min(15_000, deadline - Date.now() - 20_000);
-    if (timeoutMs < 5_000) break;
-    try {
-      return await generateGeminiJson<Json>(prompt, {
-        ...options,
-        models: CANDIDATE_MODELS.slice(0, 1),
-        timeoutMs,
-        maxRetries: 0,
-      });
-    } catch (error) {
-      if (error instanceof AiFairShareError) throw error;
-    }
-  }
-  return generateGeminiJson<Json>(prompt, {
-    ...options,
-    timeoutMs: deadline - Date.now(),
-    maxRetries: 0,
-  });
+  return withFastRetries((attempt) =>
+    generateGeminiJson<Record<string, unknown>>(prompt, { ...options, ...attempt })
+  );
 }
 
 async function askQuestion(prompt: string, system: string): Promise<{ question: string } & AiMeta> {

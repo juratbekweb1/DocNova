@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Brain,
@@ -13,10 +14,61 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
-import { PaywallModal } from "@/components/shared/paywall-modal";
+
+type WriterAction = "improve" | "fix";
+type WriterError = "login" | "limit" | "busy" | "failed" | "offline";
+
+const COPY = {
+  uz: {
+    fix: "Imlo va grammatikani tuzatish",
+    login: "AI’dan foydalanish uchun hisobingizga kiring.",
+    loginLink: "Kirish",
+    limit: "Bu oylik limitingiz tugadi. Davom etish uchun tarifingizni oshiring.",
+    limitLink: "Tariflar",
+    busy: "Hozir so‘rovlar ko‘p. Bir ozdan keyin qayta urinib ko‘ring.",
+    failed: "AI hozir javob bermadi. Limitingiz sarflanmadi, qayta urinib ko‘ring.",
+    offline: "Internet aloqasi uzildi. Qayta urinib ko‘ring.",
+  },
+  ru: {
+    fix: "Исправить орфографию и грамматику",
+    login: "Войдите в аккаунт, чтобы пользоваться ИИ.",
+    loginLink: "Войти",
+    limit: "Лимит на этот месяц исчерпан. Чтобы продолжить, смените тариф.",
+    limitLink: "Тарифы",
+    busy: "Сейчас много запросов. Попробуйте чуть позже.",
+    failed: "ИИ сейчас не ответил. Лимит не потрачен, попробуйте ещё раз.",
+    offline: "Нет связи с интернетом. Попробуйте ещё раз.",
+  },
+  en: {
+    fix: "Fix spelling and grammar",
+    login: "Sign in to use the AI.",
+    loginLink: "Sign in",
+    limit: "You have used this month’s limit. Upgrade your plan to continue.",
+    limitLink: "Plans",
+    busy: "There are too many requests right now. Try again shortly.",
+    failed: "The AI did not answer. Your limit was not used, so please try again.",
+    offline: "You are offline. Check the connection and try again.",
+  },
+  tr: {
+    fix: "Yazım ve dil bilgisini düzelt",
+    login: "Yapay zekâyı kullanmak için giriş yapın.",
+    loginLink: "Giriş yap",
+    limit: "Bu ayki limitiniz doldu. Devam etmek için tarifenizi yükseltin.",
+    limitLink: "Tarifeler",
+    busy: "Şu anda çok fazla istek var. Biraz sonra tekrar deneyin.",
+    failed: "Yapay zekâ yanıt vermedi. Limitiniz kullanılmadı, tekrar deneyin.",
+    offline: "İnternet bağlantısı yok. Tekrar deneyin.",
+  },
+};
+
+const ERROR_LINKS: Partial<Record<WriterError, string>> = {
+  login: "/login?callbackUrl=/features/ai-writing",
+  limit: "/pricing",
+};
 
 export default function AIWritingPage() {
   const { t, lang } = useLanguage();
+  const copy = COPY[lang as keyof typeof COPY] ?? COPY.uz;
 
   const getLocalizedData = () => {
     switch (lang) {
@@ -54,38 +106,6 @@ export default function AIWritingPage() {
               jobTitle: "Marketing menejeri",
             },
           ],
-          aiOutputs: {
-            "Katta Dastur muhandisi": [
-              "• Node.js va PostgreSQL yordamida kunlik 50K+ so'rovlarni ko'rib chiquvchi kengaytiriladigan backend xizmatlarini ishlab chiqdi va saqladi",
-              "• Tizimli asosiy sabablarni tahlil qilish va avtomatlashtirilgan regressiya testlarini joriy etish orqali muhim xatolar orqada qolishini 78% ga kamaytirdi",
-              "• CI/CD quvur tarmog'ini joylashtirish jarayonini soddalashtirdi va o'rtacha chiqarilish tsiklini 4 soatdan 45 daqiqagacha qisqartirdi",
-              "• Jest bilan 200+ birlik va integratsiya testlarini yozish orqali asosiy modullar bo'ylab 94% test qamroviga erishdi",
-            ],
-            "Mahsulot menejeri": [
-              "• 3 chorak davomida mahsulot yo'l xaritasini belgilab chiqdi va amalga oshirdi, o'z vaqtida va byudjet doirasida 12 ta yuqori ta'sirli xususiyatlarni taqdim etdi",
-              "• Og'riqli nuqtalarni aniqlash uchun 40+ mijozlarni o'rganish intervyularini o'tkazdi va NPSni 22 punktga yaxshilagan qayta dizaynga bevosita ma'lumot berdi",
-              "• Faol foydalanuvchilarning 85% tomonidan qabul qilingan flagman xususiyatini yetkazib berish uchun muhandislik, dizayn va ma'lumotlar jamoalari bilan funksiyalararo hamkorlik qildi",
-              "• RICE ball tizimi yordamida funksiyalar orqada qolishini ustuvorlashtirdi va jamoa tezligini chorakdan chorakka 30% ga oshirdi",
-            ],
-            "UX Dizayner": [
-              "• 200K foydalanuvchili SaaS mahsuloti uchun Figma-da uchidan uchigacha foydalanuvchi tajribalarini loyihalashtirdi, vazifalarni bajarish vaqtini 35% ga qisqartirdi",
-              "• 50+ ishtirokchilar bilan qulaylikni tekshirish seanslarini o'tkazdi va tushunchalarni amalga oshirish mumkin bo'lgan dizayn iteratsiyalariga aylantirdi",
-              "• 80+ qayta foydalanish mumkin bo'lgan komponentlar bilan kengaytiriladigan dizayn tizimini o'rnatdi, dizayndan topshirishgacha bo'lgan vaqtni 40% ga qisqartirdi",
-              "• Pikselga mukammal interfeyslarni taqdim etish uchun mahsulot va muhandislik bilan hamkorlik qildi, 4.8/5 foydalanuvchi qoniqish bahosiga erishdi",
-            ],
-            "Ma'lumotlar tahlilchisi": [
-              "• Tableau va Power BI-da 15+ boshqaruv dashbordlarini qurdi va saqlab qoldi, bu esa asosiy biznes KPI-larini real vaqt rejimida ko'rish imkonini berdi",
-              "• 10M+ qatorli ma'lumotlar to'plamlari bo'ylab murakkab SQL so'rovlarini yozdi, hisobot yaratish vaqtini 6 soatdan 20 daqiqagacha qisqartirdi",
-              "• Kogorta tahlili va mijozlar ketishini bashorat qilish modellari orqali xarajatlarni tejash bo'yicha 1.2M dollarlik imkoniyatlarni aniqladi",
-              "• Texnik topilmalarni aniq biznes tavsiyalariga tarjima qilib, oylik ma'lumotlar tushunchalarini C-darajali manfaatdor tomonlarga taqdim etdi",
-            ],
-            "Marketing menejeri": [
-              "• Ma'lumotlarga asoslangan kontent strategiyasi va A/B sinovidan o'tgan e'lon qilish ritmi orqali LinkedIn va Instagram izdoshlarini 6 oy ichida 340% ga oshirdi",
-              "• Oyiga 30+ yuqori samarali kontent ishlab chiqardi va yildan-yilga organik veb-sayt trafigini 65% ga oshirdi",
-              "• Google va Meta bo'ylab 80K dollarlik oylik pullik kampaniya byudjetini boshqardi, o'rtacha 4.2x ROAS-ga erishdi",
-              "• Maqsadli etakchi avlod kampaniyalari va avtomatlashtirilgan oziqlantirish ketma-ketliklari orqali elektron pochta abonentlari ro'yxatini 5K dan 28K ga ko'tardi",
-            ],
-          },
           tips: [
             "Ta'siringizni miqdoriy baholash uchun raqamlar va foizlardan foydalaning",
             "Har bir bandni kuchli harakat fe'li bilan boshlang",
@@ -128,38 +148,6 @@ export default function AIWritingPage() {
               jobTitle: "Менеджер по маркетингу",
             },
           ],
-          aiOutputs: {
-            "Старший инженер-программист": [
-              "• Спроектировал и поддерживал масштабируемые бэкенд-сервисы, обрабатывающие более 50 тысяч запросов в день с использованием Node.js и PostgreSQL",
-              "• Сократил отставание по критическим ошибкам на 78% за счет систематического анализа первопричин и внедрения автоматизированного набора регрессионного тестирования",
-              "• Оптимизировал процесс развертывания конвейера CI/CD, сократив средний цикл выпуска с 4 часов до 45 минут",
-              "• Достиг 94% покрытия тестами основных модулей путем создания 200+ модульных и интеграционных тестов с помощью Jest",
-            ],
-            "Менеджер по продукту": [
-              "• Определил и выполнил дорожную карту продукта на протяжении 3 кварталов, предоставив 12 высокоэффективных функций вовремя и в рамках бюджета",
-              "• Провел 40+ интервью с клиентами для выявления болевых точек, что напрямую повлияло на редизайн, который улучшил NPS на 22 пункта",
-              "• Сотрудничал с командами инженеров, дизайнеров и аналитиков для выпуска флагманской функции, которую внедрили 85% активных пользователей",
-              "• Приоритезировал бэклог функций с использованием системы оценки RICE, увеличивая скорость команды на 30% каждый квартал",
-            ],
-            "UX Дизайнер": [
-              "• Разработал сквозной пользовательский опыт в Figma для SaaS-продукта с 200 тыс. пользователей, сократив время выполнения задач на 35%",
-              "• Провел сеансы юзабилити-тестирования с 50+ участниками, превратив идеи в практические итерации дизайна",
-              "• Создал масштабируемую систему дизайна с 80+ многократно используемыми компонентами, сократив время от дизайна до передачи на 40%",
-              "• Сотрудничал с продуктовыми и инженерными отделами для создания идеальных до пикселя интерфейсов, достигнув оценки удовлетворенности пользователей 4.8/5",
-            ],
-            "Аналитик данных": [
-              "• Создал и поддерживал 15+ дашбордов для руководителей в Tableau и Power BI, обеспечив наглядность ключевых KPI бизнеса в реальном времени",
-              "• Создавал сложные SQL-запросы к наборам данных размером 10M+ строк, сократив время создания отчетов с 6 часов до менее 20 минут",
-              "• Выявил возможности экономии средств на 1.2 млн долларов за счет когортного анализа и моделирования прогнозирования оттока",
-              "• Представлял ежемесячные аналитические данные топ-менеджерам, переводя технические выводы в четкие бизнес-рекомендации",
-            ],
-            "Менеджер по маркетингу": [
-              "• Увеличил количество подписчиков в LinkedIn и Instagram на 340% за 6 месяцев за счет стратегии контента на основе данных и A/B-тестирования частоты публикаций",
-              "• Создавал 30+ высокоэффективных единиц контента в месяц, что привело к увеличению органического трафика на веб-сайт на 65% по сравнению с прошлым годом",
-              "• Управлял ежемесячным бюджетом платных кампаний в размере 80 тысяч долларов в Google и Meta, достигнув среднего показателя ROAS 4.2x",
-              "• Увеличил список подписчиков электронной почты с 5 тысяч до 28 тысяч с помощью целевых кампаний по лидогенерации и автоматизированных последовательностей",
-            ],
-          },
           tips: [
             "Используйте цифры и проценты для количественной оценки вашего влияния",
             "Начинайте каждый пункт с сильного глагола действия",
@@ -202,38 +190,6 @@ export default function AIWritingPage() {
               jobTitle: "Pazarlama Yöneticisi",
             },
           ],
-          aiOutputs: {
-            "Kıdemli Yazılım Mühendisi": [
-              "• Node.js ve PostgreSQL kullanarak günlük 50B+ isteği işleyen ölçeklenebilir arka uç hizmetleri tasarlandı ve sürdürüldü",
-              "• Sistematik kök neden analizi ve otomatikleştirilmiş regresyon test paketinin uygulanması yoluyla kritik hata birikimini %78 oranında azalttı",
-              "• CI/CD boru hattı dağıtım sürecini basitleştirerek ortalama yayın döngüsünü 4 saatten 45 dakikaya indirdi",
-              "• Jest ile 200'den fazla birim ve entegrasyon testi yazarak temel modüllerde %94 test kapsamı elde edildi",
-            ],
-            "Ürün Yöneticisi": [
-              "• 3 çeyrek boyunca ürün yol haritasını tanımladı ve yürüttü, zamanında ve bütçe dahilinde 12 yüksek etkili özellik sundu",
-              "• Ağrı noktalarını belirlemek için 40'tan fazla müşteri keşif görüşmesi yaptı ve NPS'yi 22 puan iyileştiren bir yeniden tasarıma doğrudan bilgi verdi",
-              "• Aktif kullanıcıların %85'i tarafından benimsenen amiral gemisi bir özelliği sunmak için mühendislik, tasarım ve veri ekipleriyle işlevler arası işbirliği yaptı",
-              "• RICE puanlama çerçevesini kullanarak özellik birikimini önceliklendirdi, takım hızını çeyrekten çeyreğe %30 artırdı",
-            ],
-            "UX Tasarımcısı": [
-              "• 200B kullanıcılı bir SaaS ürünü için Figma'da uçtan uca kullanıcı deneyimleri tasarlayarak görev tamamlama süresini %35 azalttı",
-              "• 50'den fazla katılımcıyla kullanılabilirlik testi oturumları düzenleyerek, içgörüleri eyleme geçirilebilir tasarım yinelemelerine dönüştürdü",
-              "• 80'den fazla yeniden kullanılabilir bileşene sahip ölçeklenebilir bir tasarım sistemi kurarak tasarımdan teslime kadar geçen süreyi %40 azalttı",
-              "• Mükemmel piksel arayüzleri sunmak için ürün ve mühendislikle ortaklık kurdu, 4.8/5 kullanıcı memnuniyet puanı elde etti",
-            ],
-            "Veri Analisti": [
-              "• Tableau ve Power BI'da 15'ten fazla yönetici panosu oluşturup korudu, temel iş KPI'larına gerçek zamanlı görünürlük sağladı",
-              "• 10M+ satırlık veri kümelerinde karmaşık SQL sorguları yazarak, rapor oluşturma süresini 6 saatten 20 dakikanın altına düşürdü",
-              "• Kohort analizi ve kayıp tahmini modellemesi yoluyla 1.2 milyon dolarlık maliyet tasarrufu fırsatlarını belirledi",
-              "• Teknik bulguları net iş önerilerine dönüştürerek, her ay üst düzey paydaşlara veri analizleri sundu",
-            ],
-            "Pazarlama Yöneticisi": [
-              "• Veriye dayalı içerik stratejisi ve A/B testli yayınlama ritmi ile LinkedIn ve Instagram takipçi sayısını 6 ayda %340 artırdı",
-              "• Ayda 30'dan fazla yüksek performanslı içerik üreterek organik web sitesi trafiğinde yıldan yıla %65 artış sağladı",
-              "• Google ve Meta'da 80 bin dolarlık aylık ücretli kampanya bütçesini yönetti, ortalama 4.2x ROAS elde etti",
-              "• Hedefli potansiyel müşteri oluşturma kampanyaları ve otomatik besleme dizileri aracılığıyla e-posta abone listesini 5 binden 28 bine çıkardı",
-            ],
-          },
           tips: [
             "Etkinizi ölçmek için sayılar ve yüzdeler kullanın",
             "Her bir maddeye güçlü bir eylem fiili ile başlayın",
@@ -275,38 +231,6 @@ export default function AIWritingPage() {
               jobTitle: "Marketing Manager",
             },
           ],
-          aiOutputs: {
-            "Senior Software Engineer": [
-              "• Architected and maintained scalable backend services handling 50K+ daily requests using Node.js and PostgreSQL",
-              "• Reduced critical bug backlog by 78% through systematic root-cause analysis and implementation of automated regression testing suite",
-              "• Streamlined CI/CD pipeline deployment process, cutting average release cycle from 4 hours to 45 minutes",
-              "• Achieved 94% test coverage across core modules by authoring 200+ unit and integration tests with Jest",
-            ],
-            "Product Manager": [
-              "• Defined and executed product roadmap across 3 quarters, delivering 12 high-impact features on time and within budget",
-              "• Conducted 40+ customer discovery interviews to identify pain points, directly informing a redesign that improved NPS by 22 points",
-              "• Collaborated cross-functionally with engineering, design, and data teams to ship a flagship feature adopted by 85% of active users",
-              "• Prioritized feature backlog using RICE scoring framework, increasing team velocity by 30% quarter-over-quarter",
-            ],
-            "UX Designer": [
-              "• Designed end-to-end user experiences in Figma for a 200K-user SaaS product, reducing task completion time by 35%",
-              "• Conducted usability testing sessions with 50+ participants, translating insights into actionable design iterations",
-              "• Established a scalable design system with 80+ reusable components, cutting design-to-handoff time by 40%",
-              "• Partnered with product and engineering to deliver pixel-perfect interfaces, achieving a 4.8/5 user satisfaction score",
-            ],
-            "Data Analyst": [
-              "• Built and maintained 15+ executive dashboards in Tableau and Power BI, enabling real-time visibility into key business KPIs",
-              "• Authored complex SQL queries across 10M+ row datasets, reducing report generation time from 6 hours to under 20 minutes",
-              "• Identified $1.2M in cost-saving opportunities through cohort analysis and churn prediction modeling",
-              "• Presented monthly data insights to C-suite stakeholders, translating technical findings into clear business recommendations",
-            ],
-            "Marketing Manager": [
-              "• Grew LinkedIn and Instagram following by 340% in 6 months through data-driven content strategy and A/B tested posting cadence",
-              "• Produced 30+ high-performing pieces of content per month, driving a 65% increase in organic website traffic year-over-year",
-              "• Managed $80K monthly paid campaign budget across Google and Meta, achieving a 4.2x average ROAS",
-              "• Scaled email subscriber list from 5K to 28K through targeted lead-generation campaigns and automated nurture sequences",
-            ],
-          },
           tips: [
             "Use numbers and percentages to quantify your impact",
             "Start each bullet with a strong action verb",
@@ -318,7 +242,7 @@ export default function AIWritingPage() {
     }
   };
 
-  const { examples, aiOutputs, tips } = getLocalizedData();
+  const { examples, tips } = getLocalizedData();
   const [input, setInput] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [output, setOutput] = useState<string[]>([]);
@@ -327,12 +251,14 @@ export default function AIWritingPage() {
   const [isCopied, setIsCopied] = useState(false);
   const [activeExample, setActiveExample] = useState<number | null>(null);
   const [streamIndex, setStreamIndex] = useState(0);
-  const [showPaywall, setShowPaywall] = useState(false);
+  const [error, setError] = useState<WriterError | null>(null);
+  const [doneAction, setDoneAction] = useState<WriterAction>("improve");
 
-  const handleImprove = async (specificAction: "improve" | "fix" = "improve") => {
+  const handleImprove = async (action: WriterAction = "improve") => {
     if (!input.trim()) return;
 
     setIsLoading(true);
+    setError(null);
     setOutput([]);
     setDisplayedOutput([]);
     setStreamIndex(0);
@@ -343,46 +269,35 @@ export default function AIWritingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: input,
-          action: specificAction,
-          jobTitle: jobTitle || "Mutaxassis",
+          action,
+          jobTitle,
+          format: action === "improve" ? "bullets" : undefined,
         }),
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data.result && typeof data.result === "string") {
-          const rawLines = data.result
-            .split("\n")
-            .map((line: string) => line.trim())
-            .filter((line: string) => line.length > 0);
-
-          const formattedBullets = rawLines.map((line: string) => {
-            if (line.startsWith("•") || line.startsWith("-") || line.startsWith("*")) {
-              return "• " + line.replace(/^[•\-*]\s*/, "");
-            }
-            return line.match(/^\d+\./) ? line : "• " + line;
-          });
-
-          setOutput(formattedBullets.length > 0 ? formattedBullets : [data.result]);
-          setIsLoading(false);
-          return;
-        }
+      const data = await res.json().catch(() => null);
+      const result = typeof data?.result === "string" ? data.result.trim() : "";
+      if (!res.ok || !result) {
+        const reasons: Record<number, WriterError> = { 401: "login", 403: "limit", 429: "busy" };
+        setError(reasons[res.status] ?? "failed");
+        return;
       }
-    } catch (e) {
-      console.warn("AI Writer API failed, switching to local intelligent fallback:", e);
-    }
 
-    // Local intelligent fallback if network/API is unavailable
-    await new Promise((r) => setTimeout(r, 600));
-    const key =
-      Object.keys(aiOutputs).find((k) =>
-        jobTitle.toLowerCase().includes(k.toLowerCase().split(" ").pop() ?? "")
-      ) ?? Object.keys(aiOutputs)[0];
-    const bullets =
-      (aiOutputs as unknown as Record<string, string[]>)[key] ??
-      (aiOutputs as unknown as Record<string, string[]>)[Object.keys(aiOutputs)[0]];
-    setOutput(bullets);
-    setIsLoading(false);
+      setDoneAction(action);
+      // A corrected text is shown exactly as it came back; only resume notes become bullets.
+      setOutput(
+        action === "fix"
+          ? [result]
+          : result
+              .split("\n")
+              .map((line: string) => line.trim().replace(/^[•\-*]\s*/, ""))
+              .filter(Boolean)
+              .map((line: string) => `• ${line}`)
+      );
+    } catch {
+      setError("offline");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -403,6 +318,7 @@ export default function AIWritingPage() {
 
   const handleExample = (idx: number) => {
     setActiveExample(idx);
+    setError(null);
     setInput(examples[idx].input);
     setJobTitle(examples[idx].jobTitle);
     setOutput([]);
@@ -413,7 +329,6 @@ export default function AIWritingPage() {
 
   return (
     <div className="pb-20">
-      <PaywallModal isOpen={showPaywall} onClose={() => setShowPaywall(false)} />
       {/* Hero */}
       <div className="border-border relative overflow-hidden border-b">
         <div className="pointer-events-none absolute inset-0">
@@ -508,11 +423,12 @@ export default function AIWritingPage() {
                   disabled={!input.trim() || isLoading}
                   className="flex items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-300 transition-all hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <Check className="h-4 w-4" /> Imlo va Grammatikani tuzatish
+                  <Check className="h-4 w-4" /> {copy.fix}
                 </button>
                 <button
                   onClick={() => {
                     setInput("");
+                    setError(null);
                     setOutput([]);
                     setDisplayedOutput([]);
                     setActiveExample(null);
@@ -531,7 +447,7 @@ export default function AIWritingPage() {
               <div className="flex items-center gap-2">
                 <Zap className="text-primary h-4 w-4" />
                 <span className="text-foreground text-sm font-semibold">{t.aiOutput}</span>
-                {displayedOutput.length > 0 && (
+                {displayedOutput.length > 0 && doneAction === "improve" && (
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-400">
                     {t.stronger}
                   </span>
@@ -553,20 +469,20 @@ export default function AIWritingPage() {
                       </span>
                     )}
                   </button>
-                  <a
+                  <Link
                     href="/cv-builder?tab=editor"
                     onClick={() => {
                       try {
                         localStorage.setItem(
                           "docnova_prefilled_bullet",
-                          displayedOutput.join("\n")
+                          JSON.stringify({ role: jobTitle, text: displayedOutput.join("\n") })
                         );
                       } catch {}
                     }}
                     className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30"
                   >
                     CV Builder&apos;da qo&apos;llash &rarr;
-                  </a>
+                  </Link>
                 </div>
               )}
             </div>
@@ -583,7 +499,21 @@ export default function AIWritingPage() {
               </div>
             )}
 
-            {!isLoading && displayedOutput.length === 0 && (
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+              >
+                {copy[error]}
+                {ERROR_LINKS[error] && (
+                  <Link href={ERROR_LINKS[error]} className="ml-2 font-bold underline">
+                    {error === "login" ? copy.loginLink : copy.limitLink}
+                  </Link>
+                )}
+              </p>
+            )}
+
+            {!isLoading && !error && displayedOutput.length === 0 && (
               <div className="flex h-48 flex-col items-center justify-center gap-3 text-center">
                 <div className="border-border bg-surface-elevated flex h-14 w-14 items-center justify-center rounded-2xl border">
                   <Brain className="text-foreground-secondary h-7 w-7" />
@@ -599,7 +529,7 @@ export default function AIWritingPage() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4 }}
-                  className="text-foreground mb-3 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-4 text-sm leading-7"
+                  className="text-foreground mb-3 rounded-xl border border-emerald-400/15 bg-emerald-400/5 p-4 text-sm leading-7 whitespace-pre-line"
                 >
                   {bullet}
                 </motion.div>

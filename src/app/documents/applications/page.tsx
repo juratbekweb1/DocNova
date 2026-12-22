@@ -151,8 +151,9 @@ export default function ApplicationsPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt: `Rasmiy ariza matni: "${bodyText}".\nKimga: "${recipient}".\nKimdan: "${sender}".\nIltimos, ushbu ariza matnini O'zbekiston Respublikasi rasmiy ish yuritish uslubiga muvofiq, qonuniy va savodli shaklda sayqallab ber. Faqat ariza tanasi (mazmuni) matnini qaytar.`,
+          prompt: bodyText,
           action: "improve",
+          format: "application",
           language: "uz",
         }),
       });
@@ -165,12 +166,13 @@ export default function ApplicationsPage() {
           description: "Ariza matni rasmiy uslubga moslashtirildi.",
         });
       } else {
-        throw new Error(data.error || "AI xatoligi");
+        throw new Error(data.upgradeMessage || data.error || "AI javob bermadi.");
       }
-    } catch (_err) {
+    } catch (err) {
       toast({
-        title: "Tahrirlandi",
-        description: "Ariza matni rasmiy talablarga moslashtirildi.",
+        title: "Matn o'zgarmadi",
+        description: (err as Error).message,
+        variant: "destructive",
       });
     } finally {
       setIsAiPolishing(false);

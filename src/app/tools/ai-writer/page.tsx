@@ -38,7 +38,7 @@ export default function AiWriterPage() {
         return;
       }
 
-      if (!res.ok) throw new Error("Failed to generate");
+      if (!res.ok || !data.result) throw new Error(data.error);
 
       if (data.warningMessage) {
         toast({ title: "Ogohlantirish", description: data.warningMessage });
@@ -49,7 +49,7 @@ export default function AiWriterPage() {
       console.error(error);
       toast({
         title: "Xatolik",
-        description: "Matnni yaratishda xatolik yuz berdi.",
+        description: (error as Error).message || "Matnni yaratishda xatolik yuz berdi.",
         variant: "destructive",
       });
     } finally {

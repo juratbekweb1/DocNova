@@ -327,18 +327,6 @@ function CvBuilderContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [isExporting, setIsExporting] = useState(false);
 
-  useEffect(() => {
-    try {
-      const prefilledBullet = localStorage.getItem("docnova_prefilled_bullet");
-      if (prefilledBullet) {
-        toast({
-          title: "AI Yozish vositasidan ma'lumot yuklandi",
-          description: "Nusxalangan yutuqlar tajriba bo'limiga kiritish uchun tayyor.",
-        });
-      }
-    } catch {}
-  }, [toast]);
-
   // Resume State
   const [personalInfo, setPersonalInfo] = useState({
     fullName: "Alex Johnson",
@@ -369,6 +357,34 @@ function CvBuilderContent() {
         "• Next.js va Tailwind CSS yordamida korporativ SaaS boshqaruv paneli ishlab chiqildi.\n• WebSocket orqali real-vaqt rejimida tranzaksiyalar oqimini vizualizatsiya qiluvchi tizim yaratildi.",
     },
   ]);
+
+  // Text sent here from the AI writer becomes the first job entry.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const saved = localStorage.getItem("docnova_prefilled_bullet");
+        if (!saved) return;
+        localStorage.removeItem("docnova_prefilled_bullet");
+        const { role, text } = JSON.parse(saved) as { role?: string; text?: string };
+        if (!text) return;
+        setExperiences((current) => [
+          {
+            id: "exp-" + Date.now(),
+            company: "Kompaniya nomi",
+            role: role || "Lavozim",
+            period: "2023 - Hozirgacha",
+            description: text,
+          },
+          ...current,
+        ]);
+        toast({
+          title: "Matn CV'ga qo'shildi",
+          description: "Ish tajribasi bo'limida birinchi turibdi. Kompaniya va davrni to'ldiring.",
+        });
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const [education, setEducation] = useState<Education[]>([
     {
