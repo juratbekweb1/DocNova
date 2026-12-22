@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { CreditCard, ShieldCheck, CheckCircle, Loader2, Lock } from "lucide-react";
@@ -259,9 +259,6 @@ function CheckoutContent() {
 }
 
 export default function CheckoutPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-transparent" />}>
-      <CheckoutContent />
-    </Suspense>
-  );
+  // No Suspense here: the browser wakes such a part only on the first click, which gets lost.
+  return <CheckoutContent />;
 }

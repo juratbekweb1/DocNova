@@ -1,14 +1,6 @@
 "use client";
 
-import React, {
-  useState,
-  useRef,
-  useCallback,
-  useEffect,
-  useMemo,
-  useDeferredValue,
-  Suspense,
-} from "react";
+import React, { useState, useRef, useCallback, useEffect, useMemo, useDeferredValue } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -2138,15 +2130,6 @@ function CvBuilderContent() {
 }
 
 export default function CvBuilderPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
-          Yuklanmoqda...
-        </div>
-      }
-    >
-      <CvBuilderContent />
-    </Suspense>
-  );
+  // No Suspense here: the browser wakes such a part only on the first click, which gets lost.
+  return <CvBuilderContent />;
 }

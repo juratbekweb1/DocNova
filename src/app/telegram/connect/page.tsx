@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import {
@@ -285,15 +285,6 @@ function TelegramConnectInner() {
 }
 
 export default function TelegramConnectPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-        </div>
-      }
-    >
-      <TelegramConnectInner />
-    </Suspense>
-  );
+  // No Suspense here: the browser wakes such a part only on the first click, which gets lost.
+  return <TelegramConnectInner />;
 }

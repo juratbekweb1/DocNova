@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { RegisterForm } from "@/components/auth/RegisterForm";
@@ -88,11 +88,6 @@ function RegisterContent() {
 }
 
 export default function RegisterPage() {
-  return (
-    <Suspense
-      fallback={<div className="flex min-h-screen items-center justify-center">Yuklanmoqda...</div>}
-    >
-      <RegisterContent />
-    </Suspense>
-  );
+  // No Suspense here: the browser wakes such a part only on the first click, which gets lost.
+  return <RegisterContent />;
 }
