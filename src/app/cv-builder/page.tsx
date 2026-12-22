@@ -10,6 +10,7 @@ import React, {
   Suspense,
 } from "react";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Download,
@@ -662,6 +663,11 @@ function CvBuilderContent() {
               {saveState === "saved"
                 ? "✓ Shu qurilmada avtomatik saqlandi"
                 : "Brauzer saqlashga ruxsat bermadi. Sahifani yopishdan oldin CV'ni yuklab oling."}
+              {saveState === "saved" && (
+                <Link href="/features/versions" className="text-primary ml-2 hover:underline">
+                  Nusxalar &rarr;
+                </Link>
+              )}
             </p>
           )}
 

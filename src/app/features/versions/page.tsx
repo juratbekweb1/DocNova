@@ -1,138 +1,286 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { GitBranch, Clock, GitCompare, ChevronRight, Check, Plus, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { Check, Clock, GitBranch, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
+import type { CvDraft } from "@/lib/cv-draft";
+import {
+  compareCvs,
+  currentCv,
+  cvParts,
+  deleteCvVersion,
+  loadCvVersions,
+  restoreCvVersion,
+  saveCvVersion,
+  type CvField,
+  type CvVersion,
+} from "@/lib/cv-versions";
 
-const versions = [
-  {
-    id: 1,
-    label: "v1.0",
-    title: "Initial Resume",
-    date: "Jul 28, 2026",
-    time: "10:23 AM",
-    changes: 3,
-    badge: "original",
-    bullets: [
-      "Created initial resume structure",
-      "Added work experience at TechCorp",
-      "Listed 6 core skills",
-    ],
-    content: "Basic resume with 2 years of experience. Used simple language and minimal structure.",
+type Notice = "saved" | "restored" | "deleted" | "failed";
+
+interface Copy {
+  description: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  save: string;
+  noCv: string;
+  openCv: string;
+  noVersions: string;
+  autoName: string;
+  sameAsNow: string;
+  differs: string;
+  inVersion: string;
+  inCurrent: string;
+  content: string;
+  empty: string;
+  restore: string;
+  remove: string;
+  confirmRemove: string;
+  cancel: string;
+  device: string;
+  notices: Record<Notice, string>;
+  fields: Record<CvField, string>;
+}
+
+const COPY: Record<"uz" | "ru" | "en" | "tr", Copy> = {
+  uz: {
+    description:
+      "CV’ingizning nusxasini nom berib saqlang, masalan har bir ish joyi uchun alohida. Eski nusxani istalgan payt ko‘rib, qaytarishingiz mumkin.",
+    nameLabel: "Hozirgi CV’dan nusxa saqlash",
+    namePlaceholder: "Masalan: Bank uchun",
+    save: "Saqlash",
+    noCv: "Avval CV yarating. Keyin shu yerda uning nusxalarini saqlaysiz.",
+    openCv: "CV’ni ochish",
+    noVersions: "Hali saqlangan nusxa yo‘q.",
+    autoName: "Qaytarishdan oldingi CV",
+    sameAsNow: "Hozirgi CV’ingiz shu nusxa bilan bir xil.",
+    differs: "Hozirgi CV’dan farqi",
+    inVersion: "Shu nusxada",
+    inCurrent: "Hozirgi CV’da",
+    content: "Nusxadagi ma’lumotlar",
+    empty: "bo‘sh",
+    restore: "Shu nusxani qaytarish",
+    remove: "O‘chirish",
+    confirmRemove: "Ha, o‘chirilsin",
+    cancel: "Yo‘q",
+    device:
+      "Nusxalar faqat shu qurilmada saqlanadi. Brauzer ma’lumotlari tozalansa, ular ham o‘chadi.",
+    notices: {
+      saved: "Nusxa saqlandi.",
+      restored: "Nusxa qaytarildi. Oldingi CV’ingiz ham ro‘yxatda turibdi.",
+      deleted: "Nusxa o‘chirildi.",
+      failed: "Brauzer saqlay olmadi: joy tugagan yoki ruxsat yo‘q. CV’ingiz o‘zgarmadi.",
+    },
+    fields: {
+      fullName: "Ism familiya",
+      role: "Lavozim",
+      email: "Email",
+      phone: "Telefon",
+      location: "Manzil",
+      website: "Havola",
+      summary: "Xulosa",
+      experiences: "Ish tajribasi",
+      education: "Ta’lim",
+      skills: "Ko‘nikmalar",
+      languages: "Tillar",
+      template: "Shablon",
+    },
   },
-  {
-    id: 2,
-    label: "v1.1",
-    title: "Added metrics",
-    date: "Jul 29, 2026",
-    time: "2:15 PM",
-    changes: 5,
-    badge: null,
-    bullets: [
-      "Quantified all 4 bullet points with metrics",
-      "Added 3 new technical skills",
-      "Improved professional summary",
-      "Fixed typo in contact info",
-      "Reordered skills by relevance",
-    ],
-    content:
-      "Improved resume with measurable achievements. Added performance metrics and expanded skills section.",
+  ru: {
+    description:
+      "Сохраняйте копии резюме под своими названиями, например для каждой вакансии. Старую копию можно посмотреть и вернуть в любой момент.",
+    nameLabel: "Сохранить копию текущего резюме",
+    namePlaceholder: "Например: для банка",
+    save: "Сохранить",
+    noCv: "Сначала создайте резюме. Потом здесь можно сохранять его копии.",
+    openCv: "Открыть резюме",
+    noVersions: "Сохранённых копий пока нет.",
+    autoName: "Резюме до восстановления",
+    sameAsNow: "Текущее резюме совпадает с этой копией.",
+    differs: "Отличия от текущего резюме",
+    inVersion: "В этой копии",
+    inCurrent: "В текущем резюме",
+    content: "Что в копии",
+    empty: "пусто",
+    restore: "Вернуть эту копию",
+    remove: "Удалить",
+    confirmRemove: "Да, удалить",
+    cancel: "Нет",
+    device:
+      "Копии хранятся только на этом устройстве. Если очистить данные браузера, они удалятся.",
+    notices: {
+      saved: "Копия сохранена.",
+      restored: "Копия возвращена. Предыдущее резюме тоже есть в списке.",
+      deleted: "Копия удалена.",
+      failed: "Браузер не смог сохранить: нет места или доступа. Резюме не изменилось.",
+    },
+    fields: {
+      fullName: "Имя и фамилия",
+      role: "Должность",
+      email: "Email",
+      phone: "Телефон",
+      location: "Адрес",
+      website: "Ссылка",
+      summary: "О себе",
+      experiences: "Опыт работы",
+      education: "Образование",
+      skills: "Навыки",
+      languages: "Языки",
+      template: "Шаблон",
+    },
   },
-  {
-    id: 3,
-    label: "v1.2",
-    title: "ATS optimized",
-    date: "Jul 30, 2026",
-    time: "11:47 AM",
-    changes: 7,
-    badge: null,
-    bullets: [
-      "Added 8 ATS keywords from job description",
-      "Reformatted dates to consistent style",
-      "Replaced weak verbs with action verbs",
-      "Added LinkedIn and GitHub URLs",
-      "Expanded skills to 12 items",
-      "Tightened summary to 2 sentences",
-      "Added education GPA",
-    ],
-    content:
-      "ATS-optimized version with targeted keywords and stronger action verbs. Score improved from 42 to 78.",
+  en: {
+    description:
+      "Save named copies of your CV, for example one for each job. You can look at an old copy and bring it back at any time.",
+    nameLabel: "Save a copy of your current CV",
+    namePlaceholder: "For example: for the bank",
+    save: "Save",
+    noCv: "Create a CV first. Then you can save copies of it here.",
+    openCv: "Open the CV",
+    noVersions: "No saved copies yet.",
+    autoName: "CV before restoring",
+    sameAsNow: "Your current CV is the same as this copy.",
+    differs: "Differences from your current CV",
+    inVersion: "In this copy",
+    inCurrent: "In the current CV",
+    content: "What is in this copy",
+    empty: "empty",
+    restore: "Restore this copy",
+    remove: "Delete",
+    confirmRemove: "Yes, delete",
+    cancel: "No",
+    device: "Copies are kept on this device only. Clearing the browser data deletes them.",
+    notices: {
+      saved: "Copy saved.",
+      restored: "Copy restored. Your previous CV is in the list too.",
+      deleted: "Copy deleted.",
+      failed: "The browser could not save: no space or no permission. Your CV has not changed.",
+    },
+    fields: {
+      fullName: "Full name",
+      role: "Position",
+      email: "Email",
+      phone: "Phone",
+      location: "Address",
+      website: "Link",
+      summary: "Summary",
+      experiences: "Work experience",
+      education: "Education",
+      skills: "Skills",
+      languages: "Languages",
+      template: "Template",
+    },
   },
-  {
-    id: 4,
-    label: "v2.0",
-    title: "Full redesign",
-    date: "Jul 31, 2026",
-    time: "9:05 AM",
-    changes: 12,
-    badge: "current",
-    bullets: [
-      "Complete structural redesign",
-      "New 2-column layout",
-      "Added portfolio links section",
-      "AI-improved all 8 bullet points",
-      "Added 2 new positions",
-      "New professional photo placeholder",
-      "Updated skills to 2026 standards",
-      "Added certifications section",
-      "Improved typography hierarchy",
-      "Better use of white space",
-      "ATS score now 94/100",
-      "Ready to send",
-    ],
-    content:
-      "Premium redesigned resume with AI-optimized content. Full 2-column layout, certifications, and portfolio section added.",
+  tr: {
+    description:
+      "Özgeçmişinizin kopyalarını isim vererek kaydedin, örneğin her iş için ayrı. Eski bir kopyaya istediğiniz zaman bakıp geri yükleyebilirsiniz.",
+    nameLabel: "Şu anki özgeçmişin kopyasını kaydet",
+    namePlaceholder: "Örneğin: banka için",
+    save: "Kaydet",
+    noCv: "Önce bir özgeçmiş oluşturun. Sonra kopyalarını burada kaydedebilirsiniz.",
+    openCv: "Özgeçmişi aç",
+    noVersions: "Henüz kayıtlı kopya yok.",
+    autoName: "Geri yüklemeden önceki özgeçmiş",
+    sameAsNow: "Şu anki özgeçmişiniz bu kopyayla aynı.",
+    differs: "Şu anki özgeçmişten farkı",
+    inVersion: "Bu kopyada",
+    inCurrent: "Şu anki özgeçmişte",
+    content: "Kopyadaki bilgiler",
+    empty: "boş",
+    restore: "Bu kopyayı geri yükle",
+    remove: "Sil",
+    confirmRemove: "Evet, sil",
+    cancel: "Hayır",
+    device: "Kopyalar yalnızca bu cihazda saklanır. Tarayıcı verileri temizlenirse silinir.",
+    notices: {
+      saved: "Kopya kaydedildi.",
+      restored: "Kopya geri yüklendi. Önceki özgeçmişiniz de listede.",
+      deleted: "Kopya silindi.",
+      failed: "Tarayıcı kaydedemedi: yer veya izin yok. Özgeçmişiniz değişmedi.",
+    },
+    fields: {
+      fullName: "Ad soyad",
+      role: "Pozisyon",
+      email: "E-posta",
+      phone: "Telefon",
+      location: "Adres",
+      website: "Bağlantı",
+      summary: "Özet",
+      experiences: "İş deneyimi",
+      education: "Eğitim",
+      skills: "Beceriler",
+      languages: "Diller",
+      template: "Şablon",
+    },
   },
-];
+};
+
+function formatDate(iso: string) {
+  const date = new Date(iso);
+  const two = (value: number) => String(value).padStart(2, "0");
+  return `${two(date.getDate())}.${two(date.getMonth() + 1)}.${date.getFullYear()}, ${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+
+const panel = "border-border bg-surface-elevated rounded-2xl border backdrop-blur-sm";
+const primaryButton =
+  "inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-md transition-opacity hover:opacity-90 disabled:opacity-50";
+const plainButton =
+  "border-border text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors";
 
 export default function VersionsPage() {
-  const { t } = useLanguage();
-  const [versionList, setVersionList] = useState(versions);
-  const [selected, setSelected] = useState<number>(4);
-  const [comparing, setComparing] = useState<number | null>(null);
-  const [restored, setRestored] = useState<number | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  const { t, lang } = useLanguage();
+  const copy = COPY[lang as keyof typeof COPY] ?? COPY.uz;
+  const { data: session, status } = useSession();
+  const userId = session?.user?.id;
 
-  const selectedVer = versionList.find((v) => v.id === selected) || versionList[0];
-  const compareVer = versionList.find((v) => v.id === comparing);
+  const [data, setData] = useState<{ current: CvDraft | null; versions: CvVersion[] } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
-  const handleRestore = (id: number) => {
-    setRestored(id);
-    setTimeout(() => setRestored(null), 2500);
-  };
+  const refresh = useCallback(() => {
+    setData({ current: currentCv(userId), versions: loadCvVersions(userId) });
+  }, [userId]);
 
-  const handleSaveNow = () => {
-    const nextId = versionList.length + 1;
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const dateStr = now.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
-    const newVer = {
-      id: nextId,
-      label: `v2.${nextId - 4}`,
-      title: "Real-time avto-saqlangan versiya",
-      date: dateStr,
-      time: timeStr,
-      changes: 4,
-      badge: "current" as const,
-      bullets: [
-        "Kompaniya talablariga mos ATS format yangilandi",
-        "Imlo va stilistik xatolar AI orqali tekshirildi",
-        "Oxirgi ish tajribalari va yutuqlar saqlandi",
-        "Bog'lanish kontaktlari tasdiqlandi",
-      ],
-      content:
-        "Foydalanuvchi tomonidan saqlangan eng oxirgi ishchi nusxa. Barcha bo'limlar sinxronizatsiya qilingan.",
+  useEffect(() => {
+    if (status === "loading") return;
+    const timer = setTimeout(refresh, 0);
+    // The CV may be edited in another tab.
+    window.addEventListener("storage", refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", refresh);
     };
+  }, [status, refresh]);
 
-    setVersionList((prev) => [
-      ...prev.map((v) => ({ ...v, badge: v.badge === "current" ? null : v.badge })),
-      newVer,
-    ]);
-    setSelected(nextId);
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+  const versions = data?.versions ?? [];
+  const current = data?.current ?? null;
+  const selected = versions.find((version) => version.id === selectedId) ?? versions[0];
+  const titleOf = (version: CvVersion) => (version.auto ? copy.autoName : version.name);
+
+  const finish = (ok: boolean, done: Notice) => {
+    setNotice(ok ? done : "failed");
+    setConfirmingId(null);
+    refresh();
   };
+
+  const handleSave = (event: React.FormEvent) => {
+    event.preventDefault();
+    // Read again: the CV may have changed since this page was opened.
+    const cv = currentCv(userId);
+    if (!cv || !name.trim()) return;
+    const ok = saveCvVersion(userId, name.trim(), cv);
+    if (ok) {
+      setName("");
+      setSelectedId(null);
+    }
+    finish(ok, "saved");
+  };
+
+  const differences = selected && current ? compareCvs(selected.cv, current) : [];
 
   return (
     <div className="min-h-screen bg-transparent pb-20">
@@ -153,227 +301,190 @@ export default function VersionsPage() {
               <h1 className="text-foreground text-2xl font-bold">{t.versionsTitle}</h1>
             </div>
           </div>
-          <p className="text-foreground-secondary max-w-2xl">{t.versionsDesc}</p>
+          <p className="text-foreground-secondary max-w-2xl">{copy.description}</p>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-10 sm:px-8">
-        <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-          {/* Timeline */}
-          <div className="border-border bg-surface-elevated rounded-2xl border p-4 backdrop-blur-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-foreground text-sm font-semibold">{t.allVersions}</span>
-              <button
-                onClick={handleSaveNow}
-                className="flex items-center gap-1.5 rounded-lg border border-blue-400/30 bg-blue-500/15 px-2.5 py-1.5 text-xs font-medium text-blue-300 transition-colors hover:bg-blue-500/25"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Plus className="h-3.5 w-3.5" /> {t.saveNow || "Hozir saqlash"}
-                </span>
-              </button>
+      {data && (
+        <div className="mx-auto max-w-7xl space-y-6 px-6 py-10 sm:px-8">
+          {current ? (
+            <form onSubmit={handleSave} className={`${panel} p-4`}>
+              <label htmlFor="version-name" className="text-foreground text-sm font-semibold">
+                {copy.nameLabel}
+              </label>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input
+                  id="version-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  maxLength={60}
+                  placeholder={copy.namePlaceholder}
+                  className="bg-background border-border text-foreground focus:border-primary min-w-0 flex-1 basis-56 rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                />
+                <button type="submit" disabled={!name.trim()} className={primaryButton}>
+                  <Plus className="h-3.5 w-3.5" /> {copy.save}
+                </button>
+                <Link href="/cv-builder?tab=editor" className={plainButton}>
+                  {copy.openCv} &rarr;
+                </Link>
+              </div>
+              <p className="text-foreground-secondary mt-3 text-xs">{copy.device}</p>
+            </form>
+          ) : (
+            <div className={`${panel} flex flex-wrap items-center justify-between gap-4 p-6`}>
+              <p className="text-foreground text-sm">{copy.noCv}</p>
+              <Link href="/cv-builder?tab=editor" className={primaryButton}>
+                {copy.openCv} &rarr;
+              </Link>
             </div>
-            <div className="relative">
-              <div className="absolute top-0 bottom-0 left-4 w-px bg-white/8" />
-              <div className="space-y-1">
-                {[...versionList].reverse().map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setSelected(v.id)}
-                    className={`relative w-full rounded-xl p-3 text-left transition-all ${
-                      selected === v.id
-                        ? "border border-blue-400/20 bg-blue-500/15"
-                        : "hover:bg-surface border border-transparent"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`relative z-10 mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          v.badge === "current"
-                            ? "text-foreground bg-blue-500"
-                            : v.badge === "original"
-                              ? "text-foreground bg-slate-600"
-                              : "bg-surface-elevated text-foreground-secondary border border-white/20"
+          )}
+
+          {notice && (
+            <p
+              role="status"
+              className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${
+                notice === "failed"
+                  ? "border-red-500/40 bg-red-500/10 text-red-400"
+                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+              }`}
+            >
+              {notice !== "failed" && <Check className="h-4 w-4 shrink-0" />}
+              {copy.notices[notice]}
+            </p>
+          )}
+
+          {!selected && current && (
+            <p className="text-foreground-secondary text-sm">{copy.noVersions}</p>
+          )}
+
+          {selected && (
+            <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+              <div className={`${panel} self-start p-4`}>
+                <h2 className="text-foreground mb-3 text-sm font-semibold">
+                  {t.allVersions} ({versions.length})
+                </h2>
+                <ul className="max-h-[28rem] space-y-1 overflow-y-auto">
+                  {versions.map((version) => (
+                    <li key={version.id}>
+                      <button
+                        onClick={() => {
+                          setSelectedId(version.id);
+                          setConfirmingId(null);
+                          setNotice(null);
+                        }}
+                        aria-current={version.id === selected.id}
+                        className={`w-full rounded-xl border p-3 text-left transition-all ${
+                          version.id === selected.id
+                            ? "border-blue-400/20 bg-blue-500/15"
+                            : "hover:bg-surface border-transparent"
                         }`}
                       >
-                        {v.badge === "current" ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          v.label.split("v")[1]
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-foreground truncate text-sm font-medium">
-                            {v.title}
-                          </span>
-                          {v.badge && (
-                            <span
-                              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                                v.badge === "current"
-                                  ? "bg-blue-400/15 text-blue-300"
-                                  : "text-foreground-secondary bg-slate-500/20"
-                              }`}
-                            >
-                              {v.badge}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-foreground-secondary mt-0.5 flex items-center gap-1.5 text-xs">
-                          <Clock className="h-3 w-3" />
-                          {v.date} · {v.changes} o&apos;zgarish
-                        </div>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Detail panel */}
-          <div className="space-y-4">
-            {saveSuccess && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs font-semibold text-emerald-300"
-              >
-                <Check className="h-4 w-4" /> Yangi versiya muvaffaqiyatli saqlandi va sinxronlandi!
-              </motion.div>
-            )}
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={selected}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="border-border bg-surface-elevated rounded-2xl border p-6 backdrop-blur-sm"
-              >
-                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="mb-1 flex items-center gap-2">
-                      <span className="text-foreground text-lg font-bold">{selectedVer.title}</span>
-                      <span className="border-border text-foreground-secondary rounded-full border px-2 py-0.5 text-xs">
-                        {selectedVer.label}
-                      </span>
-                    </div>
-                    <div className="text-foreground-secondary flex items-center gap-2 text-sm">
-                      <Clock className="h-3.5 w-3.5" />
-                      {selectedVer.date} at {selectedVer.time} · {selectedVer.changes}{" "}
-                      o&apos;zgarish
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() =>
-                        setComparing(comparing === selected ? null : selected === 4 ? 3 : 4)
-                      }
-                      className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
-                        comparing
-                          ? "border-blue-400/40 bg-blue-400/15 text-blue-300"
-                          : "border-border text-foreground-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <GitCompare className="h-3.5 w-3.5" />{" "}
-                        {comparing ? t.stopCompare : t.compare}
-                      </span>
-                    </button>
-                    {selectedVer.badge !== "current" && (
-                      <button
-                        onClick={() => handleRestore(selectedVer.id)}
-                        className="border-border text-foreground-secondary hover:text-foreground flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors"
-                      >
-                        {restored === selectedVer.id ? (
-                          <span className="flex items-center gap-1.5">
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            {t.restored}
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1.5">
-                            <RotateCcw className="h-3.5 w-3.5" />
-                            {t.restore}
-                          </span>
-                        )}
+                        <span className="text-foreground block truncate text-sm font-medium">
+                          {titleOf(version)}
+                        </span>
+                        <span className="text-foreground-secondary mt-0.5 flex items-center gap-1.5 text-xs">
+                          <Clock className="h-3 w-3" /> {formatDate(version.savedAt)}
+                        </span>
                       </button>
-                    )}
-                    <a
-                      href="/cv-builder?tab=editor"
-                      className="flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-md transition-opacity hover:opacity-95"
-                    >
-                      CV Builder&apos;da tahrirlash &rarr;
-                    </a>
-                    <a
-                      href="/dashboard"
-                      className="border-border bg-surface hover:text-foreground flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-300 transition-colors"
-                    >
-                      Barcha rezyumelar (Dashboard)
-                    </a>
-                  </div>
-                </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                <div className="border-border bg-surface-elevated/40 mb-4 rounded-xl border p-4">
-                  <p className="mb-1 text-sm font-semibold text-slate-300">{t.snapshot}</p>
-                  <p className="text-foreground-secondary text-sm">{selectedVer.content}</p>
-                </div>
-
-                <div>
-                  <p className="text-foreground-secondary mb-3 text-xs font-semibold tracking-widest uppercase">
-                    {t.changesIn}
-                  </p>
-                  <div className="space-y-2">
-                    {selectedVer.bullets.map((b, i) => (
-                      <div key={i} className="flex items-center gap-2.5 text-sm">
-                        <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-blue-400" />
-                        <span className="text-slate-300">{b}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Compare panel */}
-            <AnimatePresence>
-              {comparing && compareVer && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden rounded-2xl border border-blue-400/20 bg-blue-500/5 p-6 backdrop-blur-sm"
-                >
-                  <div className="mb-4 flex items-center gap-2">
-                    <GitCompare className="h-4 w-4 text-blue-400" />
-                    <span className="text-foreground text-sm font-semibold">
-                      {t.comparingWith} {compareVer.title} ({compareVer.label})
-                    </span>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="bg-surface-elevated rounded-xl p-4">
-                      <p className="text-foreground-secondary mb-2 text-xs font-bold tracking-widest uppercase">
-                        {selectedVer.label}
-                      </p>
-                      <p className="text-sm text-slate-300">{selectedVer.content}</p>
-                    </div>
-                    <div className="bg-surface-elevated rounded-xl p-4">
-                      <p className="text-foreground-secondary mb-2 text-xs font-bold tracking-widest uppercase">
-                        {compareVer.label}
-                      </p>
-                      <p className="text-sm text-slate-300">{compareVer.content}</p>
-                    </div>
-                  </div>
-                  <div className="mt-4 rounded-xl border border-blue-400/20 bg-blue-500/10 p-3">
-                    <p className="text-xs text-blue-300">
-                      📈 {t.improvement}: {compareVer.changes} → {selectedVer.changes} changes ·
-                      Score: 42 → 94/100
+              <div className={`${panel} min-w-0 p-6`}>
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-foreground text-lg font-bold break-words">
+                      {titleOf(selected)}
+                    </h2>
+                    <p className="text-foreground-secondary flex items-center gap-2 text-sm">
+                      <Clock className="h-3.5 w-3.5" /> {formatDate(selected.savedAt)}
                     </p>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(!current || differences.length > 0) && (
+                      <button
+                        onClick={() => finish(restoreCvVersion(userId, selected), "restored")}
+                        className={primaryButton}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" /> {copy.restore}
+                      </button>
+                    )}
+                    {confirmingId === selected.id ? (
+                      <>
+                        <button
+                          onClick={() => finish(deleteCvVersion(userId, selected.id), "deleted")}
+                          className={`${plainButton} border-red-500/40 text-red-400`}
+                        >
+                          {copy.confirmRemove}
+                        </button>
+                        <button onClick={() => setConfirmingId(null)} className={plainButton}>
+                          {copy.cancel}
+                        </button>
+                      </>
+                    ) : (
+                      <button onClick={() => setConfirmingId(selected.id)} className={plainButton}>
+                        <Trash2 className="h-3.5 w-3.5" /> {copy.remove}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {current && differences.length === 0 && (
+                  <p className="text-foreground-secondary mb-5 text-sm">{copy.sameAsNow}</p>
+                )}
+                {differences.length > 0 && (
+                  <section className="mb-6">
+                    <h3 className="text-foreground mb-3 text-sm font-semibold">{copy.differs}</h3>
+                    <div className="space-y-3">
+                      {differences.map(({ field, before, after }) => (
+                        <div key={field} className="border-border rounded-xl border p-3">
+                          <p className="text-foreground mb-2 text-xs font-semibold">
+                            {copy.fields[field]}
+                          </p>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {[
+                              { label: copy.inVersion, text: before },
+                              { label: copy.inCurrent, text: after },
+                            ].map(({ label, text }) => (
+                              <div key={label} className="min-w-0">
+                                <p className="text-foreground-secondary text-xs">{label}</p>
+                                <p className="text-foreground text-sm break-words whitespace-pre-line">
+                                  {text || (
+                                    <span className="text-foreground-secondary italic">
+                                      {copy.empty}
+                                    </span>
+                                  )}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <h3 className="text-foreground mb-3 text-sm font-semibold">{copy.content}</h3>
+                <dl className="space-y-3">
+                  {cvParts(selected.cv)
+                    .filter(({ text }) => text.trim())
+                    .map(({ field, text }) => (
+                      <div key={field} className="grid gap-1 sm:grid-cols-[140px_1fr]">
+                        <dt className="text-foreground-secondary text-xs sm:pt-0.5">
+                          {copy.fields[field]}
+                        </dt>
+                        <dd className="text-foreground min-w-0 text-sm break-words whitespace-pre-line">
+                          {text}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

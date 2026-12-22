@@ -123,7 +123,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 const list = (value: unknown): Record<string, unknown>[] =>
   Array.isArray(value) ? value.filter((item) => item && typeof item === "object") : [];
 
-function parseDraft(raw: string | null): CvDraft | null {
+export function parseDraft(raw: string | null): CvDraft | null {
   if (!raw) return null;
   try {
     const data = JSON.parse(raw);

@@ -176,8 +176,8 @@ const uz = {
       {
         title: "Versiyalar tarixi",
         description:
-          "Hujjatlar bulutda avtomatik saqlanadi, istalgan tahrirni qayta tiklash mumkin.",
-        meta: "Avto saqlash",
+          "CV nusxalarini nom berib saqlang, solishtiring va eskisini bir bosishda qaytaring.",
+        meta: "CV nusxalari",
       },
     ],
   },
@@ -511,8 +511,8 @@ const ru: LandingCopy = {
       {
         title: "История версий",
         description:
-          "Документы автоматически сохраняются в облаке, любую правку можно восстановить.",
-        meta: "Автосохранение",
+          "Сохраняйте копии резюме под своими названиями, сравнивайте и возвращайте старую одним нажатием.",
+        meta: "Копии резюме",
       },
     ],
   },
@@ -848,8 +848,9 @@ const en: LandingCopy = {
       },
       {
         title: "Version history",
-        description: "Documents save to the cloud automatically, so you can restore any edit.",
-        meta: "Autosave",
+        description:
+          "Save named copies of your CV, compare them and bring an old one back in one click.",
+        meta: "CV copies",
       },
     ],
   },
@@ -1169,8 +1170,9 @@ const tr: LandingCopy = {
       },
       {
         title: "Sürüm geçmişi",
-        description: "Belgeler bulutta otomatik kaydedilir, her düzenleme geri yüklenebilir.",
-        meta: "Otomatik kayıt",
+        description:
+          "Özgeçmiş kopyalarını isim vererek kaydedin, karşılaştırın ve eskisini tek tıkla geri yükleyin.",
+        meta: "Özgeçmiş kopyaları",
       },
     ],
   },

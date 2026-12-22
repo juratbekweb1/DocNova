@@ -234,8 +234,9 @@ const coreServices = [
   },
   {
     title: "Versiyalar tarixi",
-    description: "Hujjatlar bulutda avtomatik saqlanadi, istalgan tahrirni qayta tiklash mumkin.",
-    meta: "Avto saqlash",
+    description:
+      "CV nusxalarini nom berib saqlang, solishtiring va eskisini bir bosishda qaytaring.",
+    meta: "CV nusxalari",
     href: "/features/versions",
     hue: 250,
     icon: History,
