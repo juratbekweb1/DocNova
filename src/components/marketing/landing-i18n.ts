@@ -331,6 +331,7 @@ const uz = {
       "Oyiga 2 ta mock test",
       "Oyiga 10 marta matnni qayta yozish",
       "Oyiga 20 ta AI chat xabari",
+      "Oyiga 3 marta rezyumeni ATS tekshiruvi",
     ],
     freeMissing: ["Har oy yangilanadigan akademik ish limiti"],
     pro: [
@@ -339,7 +340,8 @@ const uz = {
       "Oyiga 10 ta mock test",
       "Oyiga 50 marta matnni qayta yozish",
       "Oyiga 200 ta AI chat xabari",
-      "Limit tugasa — sotib olingan tokenlar bilan davom eting",
+      "Oyiga 10 marta rezyumeni ATS tekshiruvi",
+      "Akademik ish limiti tugasa — sotib olingan tokenlar bilan davom eting",
     ],
     premium: [
       "Oyiga 100 ta akademik ish — kurs ishi, referat, BMI, amaliy ish",
@@ -347,7 +349,8 @@ const uz = {
       "Oyiga 30 ta mock test",
       "Oyiga 150 marta matnni qayta yozish",
       "Oyiga 500 ta AI chat xabari",
-      "Limit tugasa — sotib olingan tokenlar bilan davom eting",
+      "Oyiga 30 marta rezyumeni ATS tekshiruvi",
+      "Akademik ish limiti tugasa — sotib olingan tokenlar bilan davom eting",
     ],
   },
 };
@@ -665,6 +668,7 @@ const ru: LandingCopy = {
       "2 mock-теста в месяц",
       "10 переписываний текста в месяц",
       "20 сообщений ИИ-чата в месяц",
+      "3 ATS-проверки резюме в месяц",
     ],
     freeMissing: ["Ежемесячно обновляемый лимит академических работ"],
     pro: [
@@ -673,7 +677,8 @@ const ru: LandingCopy = {
       "10 mock-тестов в месяц",
       "50 переписываний текста в месяц",
       "200 сообщений ИИ-чата в месяц",
-      "Когда лимит закончится — продолжайте с купленными токенами",
+      "10 ATS-проверок резюме в месяц",
+      "Когда лимит академических работ закончится — продолжайте с купленными токенами",
     ],
     premium: [
       "100 академических работ в месяц — курсовые, рефераты, ВКР, практические",
@@ -681,7 +686,8 @@ const ru: LandingCopy = {
       "30 mock-тестов в месяц",
       "150 переписываний текста в месяц",
       "500 сообщений ИИ-чата в месяц",
-      "Когда лимит закончится — продолжайте с купленными токенами",
+      "30 ATS-проверок резюме в месяц",
+      "Когда лимит академических работ закончится — продолжайте с купленными токенами",
     ],
   },
 };
@@ -997,6 +1003,7 @@ const en: LandingCopy = {
       "2 mock tests per month",
       "10 text rewrites per month",
       "20 AI chat messages per month",
+      "3 ATS resume checks per month",
     ],
     freeMissing: ["Monthly academic paper allowance"],
     pro: [
@@ -1005,7 +1012,8 @@ const en: LandingCopy = {
       "10 mock tests per month",
       "50 text rewrites per month",
       "200 AI chat messages per month",
-      "When the limit runs out, keep going with purchased tokens",
+      "10 ATS resume checks per month",
+      "When the academic paper limit runs out, keep going with purchased tokens",
     ],
     premium: [
       "100 academic papers per month — coursework, essays, thesis, practicals",
@@ -1013,7 +1021,8 @@ const en: LandingCopy = {
       "30 mock tests per month",
       "150 text rewrites per month",
       "500 AI chat messages per month",
-      "When the limit runs out, keep going with purchased tokens",
+      "30 ATS resume checks per month",
+      "When the academic paper limit runs out, keep going with purchased tokens",
     ],
   },
 };
@@ -1320,6 +1329,7 @@ const tr: LandingCopy = {
       "Ayda 2 deneme sınavı",
       "Ayda 10 metin yeniden yazma",
       "Ayda 20 yapay zekâ sohbet mesajı",
+      "Ayda 3 özgeçmiş ATS kontrolü",
     ],
     freeMissing: ["Her ay yenilenen akademik ödev limiti"],
     pro: [
@@ -1328,7 +1338,8 @@ const tr: LandingCopy = {
       "Ayda 10 deneme sınavı",
       "Ayda 50 metin yeniden yazma",
       "Ayda 200 yapay zekâ sohbet mesajı",
-      "Limit bittiğinde satın aldığınız tokenlarla devam edin",
+      "Ayda 10 özgeçmiş ATS kontrolü",
+      "Akademik ödev limiti bittiğinde satın aldığınız tokenlarla devam edin",
     ],
     premium: [
       "Ayda 100 akademik ödev — dönem ödevi, rapor, tez, uygulama",
@@ -1336,12 +1347,13 @@ const tr: LandingCopy = {
       "Ayda 30 deneme sınavı",
       "Ayda 150 metin yeniden yazma",
       "Ayda 500 yapay zekâ sohbet mesajı",
-      "Limit bittiğinde satın aldığınız tokenlarla devam edin",
+      "Ayda 30 özgeçmiş ATS kontrolü",
+      "Akademik ödev limiti bittiğinde satın aldığınız tokenlarla devam edin",
     ],
   },
 };
 
-const copy: Record<Lang, LandingCopy> = { uz, ru, en, tr };
+export const landingCopy: Record<Lang, LandingCopy> = { uz, ru, en, tr };
 
 let uzNewAlphabet: LandingCopy | null = null;
 
@@ -1351,5 +1363,5 @@ export function useLandingCopy(): LandingCopy {
     uzNewAlphabet ??= toNewUzbekDeep(uz);
     return uzNewAlphabet;
   }
-  return copy[lang] ?? uz;
+  return landingCopy[lang] ?? uz;
 }

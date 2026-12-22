@@ -241,13 +241,7 @@ function CheckoutContent() {
               </div>
 
               <ul className="relative z-10 space-y-4">
-                {[
-                  t.featAiWritingTitle,
-                  t.featAtsTitle,
-                  t.featExportTitle,
-                  t.featPreviewTitle,
-                  t.featTemplatesTitle,
-                ].map((feat, i) => (
+                {(isPremium ? p.premium : p.pro).map((feat, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <CheckCircle
                       className={`h-5 w-5 shrink-0 ${isPremium ? "text-violet-500" : "text-primary"}`}

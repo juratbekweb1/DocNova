@@ -276,31 +276,8 @@ export const translations = {
     footerPricing: "Narxlar",
     footerFAQ: "TSS",
 
-    featAiWritingTitle: "AI bilan tez va to'g'ri yozish",
-    featAiWritingDesc:
-      "O'zingiz haqingizdagi qisqa qoralamalarni kiritasiz — sun'iy intellekt uni jozibali, professional va imloviy xatolarsiz chiroyli gaplarga aylantirib beradi.",
     featAiBadge: "AI Yordamchi",
     featAiStatLabel: "tezroq yozish",
-    featAtsTitle: "Kompaniyalar talabiga 100% mos",
-    featAtsDesc:
-      "Katta kompaniyalar va HR mutaxassislari foydalanadigan rezyume tekshirish tizimlaridan (ATS) muammosiz o'tadi va rad etilish xavfini kamaytiradi.",
-    featAtsBadge: "HR Standart",
-    featAtsStatLabel: "o'tish ehtimoli",
-    featExportTitle: "Bir bosishda eksport qilish",
-    featExportDesc:
-      "Tayyor rezyumengizni buzilmasdan, chiroyli dizaynda to'g'ridan-to'g'ri PDF yoki Word (DOCX) formatida yuklab oling.",
-    featExportBadge: "PDF va DOCX",
-    featExportStatLabel: "eksport vaqti",
-    featPreviewTitle: "Jonli natijani ko'rish",
-    featPreviewDesc:
-      "Ma'lumotlaringizni yozayotganingizda rezyumengiz qanday ko'rinishda chiqayotgani o'ng tomonda bir zumda, jonli ravishda aks etib turadi.",
-    featPreviewBadge: "Jonli Ko'rinish",
-    featPreviewStatLabel: "kechikishsiz",
-    featTemplatesTitle: "Barcha kasblar uchun 20+ shablon",
-    featTemplatesDesc:
-      "Dasturchilar, talabalar, o'qituvchilar, shifokorlar va boshqaruvchilar uchun maxsus yaratilgan chiroyli dizaynlar to'plami.",
-    featTemplatesBadge: "20+ Shablon",
-    featTemplatesStatLabel: "dizaynlar",
 
     tplModernExecutive: "Zamonaviy Rahbar",
     tplModernExecutiveDesc: "Rahbarlik va boshqaruv rollari uchun aniq iyerarxiya.",
@@ -729,31 +706,8 @@ export const translations = {
     footerPricing: "Тарифы",
     footerFAQ: "FAQ",
 
-    featAiWritingTitle: "Быстрое и грамотное написание с ИИ",
-    featAiWritingDesc:
-      "Напишите короткие заметки о себе — искусственный интеллект превратит их в убедительные, грамотные и профессиональные формулировки.",
     featAiBadge: "ИИ-помощник",
     featAiStatLabel: "ускорение написания",
-    featAtsTitle: "100% соответствие требованиям работодателей",
-    featAtsDesc:
-      "Легко проходит автоматические системы отбора резюме (ATS), которые используют крупные компании и HR-специалисты.",
-    featAtsBadge: "HR Стандарт",
-    featAtsStatLabel: "проходимость",
-    featExportTitle: "Экспорт в PDF и Word в один клик",
-    featExportDesc:
-      "Скачивайте готовое резюме в идеальном форматировании напрямую в форматах PDF или Word (DOCX) на телефон или компьютер.",
-    featExportBadge: "PDF и DOCX",
-    featExportStatLabel: "время экспорта",
-    featPreviewTitle: "Предпросмотр в реальном времени",
-    featPreviewDesc:
-      "Смотрите, как ваше резюме обновляется по мере набора текста. Больше никаких догадок — изменения отражаются мгновенно.",
-    featPreviewBadge: "Живой просмотр",
-    featPreviewStatLabel: "без задержки",
-    featTemplatesTitle: "20+ шаблонов для любых профессий",
-    featTemplatesDesc:
-      "Коллекция красивых и удобных дизайнов для программистов, студентов, преподавателей, врачей и руководителей.",
-    featTemplatesBadge: "20+ шаблонов",
-    featTemplatesStatLabel: "дизайнов",
 
     tplModernExecutive: "Современный руководитель",
     tplModernExecutiveDesc: "Четкая иерархия для руководящих и управленческих ролей.",
@@ -1179,31 +1133,8 @@ export const translations = {
     footerPricing: "Pricing",
     footerFAQ: "FAQ",
 
-    featAiWritingTitle: "Fast & Smart AI Writing",
-    featAiWritingDesc:
-      "Turn rough notes into sharp, tailored bullet points. Our AI understands context, tone, and industry standards to make your experience shine.",
     featAiBadge: "AI Powered",
     featAiStatLabel: "faster writing",
-    featAtsTitle: "100% Recruiter & ATS Ready",
-    featAtsDesc:
-      "Built to pass company applicant tracking systems (ATS) smoothly and reduce the chance of rejection.",
-    featAtsBadge: "ATS Certified",
-    featAtsStatLabel: "pass rate",
-    featExportTitle: "One-click exports",
-    featExportDesc:
-      "Export polished resumes in PDF or DOCX without losing your layout. Pixel-perfect rendering across all formats so your resume looks great everywhere.",
-    featExportBadge: "PDF & DOCX",
-    featExportStatLabel: "export time",
-    featPreviewTitle: "Real-time preview",
-    featPreviewDesc:
-      "See your resume update live as you type. No more guessing how the final version will look — your changes are reflected instantly in a recruiter-view mode.",
-    featPreviewBadge: "Live Preview",
-    featPreviewStatLabel: "update delay",
-    featTemplatesTitle: "Premium templates",
-    featTemplatesDesc:
-      "Choose from a curated library of professionally designed templates. Each one is crafted for a specific industry, role level, and visual style.",
-    featTemplatesBadge: "20+ Templates",
-    featTemplatesStatLabel: "designs",
 
     tplModernExecutive: "Modern Executive",
     tplModernExecutiveDesc: "Clean hierarchy for leadership and management roles.",
@@ -1632,31 +1563,8 @@ export const translations = {
     footerPricing: "Fiyatlandırma",
     footerFAQ: "SSS",
 
-    featAiWritingTitle: "AI ile Hızlı ve Doğru Yazım",
-    featAiWritingDesc:
-      "Taslak notları keskin, kişiselleştirilmiş maddelere dönüştürün. Yapay zekamız, deneyiminizin parlaması için bağlamı, tonu ve endüstri standartlarını anlar.",
     featAiBadge: "Yapay Zeka Destekli",
     featAiStatLabel: "daha hızlı yazım",
-    featAtsTitle: "ATS ve İK Uyumlu Format",
-    featAtsDesc:
-      "Yapılandırılmış, taranabilir ve aday takip sistemleriyle uyumlu kalın. Her düzen, Fortune 500 şirketleri tarafından kullanılan en iyi ATS platformlarına karşı test edilir.",
-    featAtsBadge: "ATS Onaylı",
-    featAtsStatLabel: "geçiş oranı",
-    featExportTitle: "Tek Tıkla İndirme",
-    featExportDesc:
-      "Cilalı özgeçmişleri düzeninizi kaybetmeden PDF veya DOCX olarak dışa aktarın. Tüm formatlarda piksel mükemmelliğinde işleme.",
-    featExportBadge: "PDF ve DOCX",
-    featExportStatLabel: "dışa aktarma süresi",
-    featPreviewTitle: "Gerçek zamanlı önizleme",
-    featPreviewDesc:
-      "Yazarken özgeçmişinizin canlı olarak güncellendiğini görün. Son sürümün nasıl görüneceğini tahmin etmeye gerek yok.",
-    featPreviewBadge: "Canlı Önizleme",
-    featPreviewStatLabel: "güncelleme gecikmesi",
-    featTemplatesTitle: "Premium şablonlar",
-    featTemplatesDesc:
-      "Profesyonelce tasarlanmış şablonlardan oluşan bir kütüphaneden seçim yapın. Her biri belirli bir sektör için hazırlanmıştır.",
-    featTemplatesBadge: "20+ Şablon",
-    featTemplatesStatLabel: "tasarımlar",
 
     tplModernExecutive: "Modern Yönetici",
     tplModernExecutiveDesc: "Liderlik ve yönetim rolleri için temiz hiyerarşi.",
