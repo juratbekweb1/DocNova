@@ -1,9 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, ChevronRight, Loader2, Award, CheckCircle, Lightbulb } from "lucide-react";
-import { UpgradeModal } from "@/components/modals/UpgradeModal";
-import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
+import {
+  Play,
+  ChevronRight,
+  Loader2,
+  Award,
+  CheckCircle,
+  Lightbulb,
+  Languages,
+} from "lucide-react";
+import { INTERVIEW_QUESTIONS, MAX_ANSWER_CHARS, readinessLevel } from "@/lib/mock-interview-config";
+
+type InterviewResult = { score: number; grammar: string; content: string; summary: string };
+
+const READINESS = {
+  high: { label: "Yuqori", className: "text-emerald-500" },
+  medium: { label: "O'rta", className: "text-amber-500" },
+  low: { label: "Past", className: "text-red-400" },
+};
+
+/** Posts JSON and returns the answer, or throws with the server's own message. */
+async function post(url: string, body: unknown) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    const message =
+      res.status === 401
+        ? "Suhbatni boshlash uchun avval hisobingizga kiring."
+        : data?.upgradeMessage || data?.error || "Xatolik yuz berdi. Qayta urinib ko'ring.";
+    throw new Error(message);
+  }
+  return data;
+}
 
 export default function MockTestPage() {
   const [step, setStep] = useState<"setup" | "test" | "results">("setup");
@@ -13,78 +47,63 @@ export default function MockTestPage() {
   const [questionCount, setQuestionCount] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("");
-  const [activeTab, setActiveTab] = useState("grammar");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<InterviewResult | null>(null);
+  const [activeTab, setActiveTab] = useState("overall");
 
-  const { toast } = useToast();
-
-  const startTest = async () => {
+  const run = async (action: () => Promise<void>) => {
     setIsLoading(true);
+    setError(null);
     try {
-      const res = await fetch("/api/mock-test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "start", role, difficulty, lang }),
-      });
-      if (res.status === 429) {
-        setShowUpgradeModal(true);
+      await action();
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? "Internet aloqasi uzildi. Qayta urinib ko'ring."
+          : (err as Error).message
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startTest = () =>
+    run(async () => {
+      const data = await post("/api/mock-test", { role, difficulty, lang });
+      setToken(data.token);
+      setCurrentQuestion(data.question);
+      setAnswer("");
+      setQuestionCount(1);
+      setStep("test");
+    });
+
+  const submitAnswer = () =>
+    run(async () => {
+      const data = await post("/api/mock-test/answer", { token, answer });
+      if (data.finished) {
+        setResult(data.result);
+        setActiveTab("overall");
+        setStep("results");
         return;
       }
-      if (!res.ok) throw new Error("Tarmoqda xatolik yuz berdi.");
-      const data = await res.json();
-      setCurrentQuestion(data.nextQuestion);
-      setStep("test");
-      setQuestionCount(1);
-    } catch (_error) {
-      toast({
-        title: "Xatolik",
-        description: "Testni boshlashda xatolik yuz berdi.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      setToken(data.token);
+      setCurrentQuestion(data.question);
+      setAnswer("");
+      setQuestionCount((c) => c + 1);
+    });
 
-  const submitAnswer = async () => {
-    if (!answer.trim() || isLoading) return;
-    setIsLoading(true);
-
-    try {
-      const res = await fetch("/api/mock-test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "answer", answer, questionCount }),
-      });
-      if (!res.ok) throw new Error("Tarmoqda xatolik yuz berdi.");
-      const data = await res.json();
-
-      if (data.isFinished) {
-        setScore(data.score);
-        setFeedback(data.feedback);
-        setStep("results");
-        toast({
-          title: "Muvaffaqiyatli",
-          description: "Test yakunlandi. Natijalarni ko'rishingiz mumkin.",
-        });
-      } else {
-        setCurrentQuestion(data.nextQuestion);
-        setAnswer("");
-        setQuestionCount((c) => c + 1);
-      }
-    } catch (_error) {
-      toast({
-        title: "Xatolik",
-        description: "Javobni yuborishda xatolik.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const score = result?.score ?? 0;
+  const readiness = READINESS[readinessLevel(score)];
+  const errorBox = error && (
+    <p
+      role="alert"
+      className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+    >
+      {error}
+    </p>
+  );
 
   return (
     <div className="bg-background flex min-h-[calc(100vh-80px)] flex-col items-center px-4 py-12">
@@ -93,7 +112,7 @@ export default function MockTestPage() {
           <div className="mb-8 text-center">
             <h1 className="text-foreground text-2xl font-bold">AI Mock Interview</h1>
             <p className="text-foreground-secondary mt-2 text-sm">
-              Intervyu uchun sozlashingizni tanlang (5 ta savol)
+              Intervyu uchun sozlashingizni tanlang ({INTERVIEW_QUESTIONS} ta savol)
             </p>
           </div>
 
@@ -107,6 +126,8 @@ export default function MockTestPage() {
               >
                 <option value="EN">English</option>
                 <option value="RU">Русский</option>
+                <option value="TR">Türkçe</option>
+                <option value="UZ">O&apos;zbekcha</option>
               </select>
             </div>
 
@@ -115,6 +136,7 @@ export default function MockTestPage() {
               <input
                 type="text"
                 value={role}
+                maxLength={80}
                 onChange={(e) => setRole(e.target.value)}
                 className="bg-background border-border focus:border-primary/50 text-foreground w-full rounded-xl border px-4 py-3 text-sm"
                 placeholder="e.g. Frontend Developer"
@@ -136,7 +158,7 @@ export default function MockTestPage() {
 
             <button
               onClick={startTest}
-              disabled={isLoading}
+              disabled={isLoading || role.trim().length < 2}
               className="bg-primary text-primary-foreground hover:bg-primary/90 mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition-all disabled:opacity-50"
             >
               {isLoading ? (
@@ -146,6 +168,19 @@ export default function MockTestPage() {
               )}
               Boshlash
             </button>
+            {errorBox}
+
+            <Link
+              href="/academic/mock-test"
+              className="border-border hover:border-primary/50 text-foreground-secondary hover:text-foreground flex items-center gap-3 rounded-xl border p-4 text-sm transition-colors"
+            >
+              <Languages className="text-primary h-5 w-5 shrink-0" />
+              <span>
+                <strong className="text-foreground block">Til darajangizni bilmoqchimisiz?</strong>
+                Ingliz, rus va turk tili testlari (IELTS / CEFR, TRKI, TÖMER)
+              </span>
+              <ChevronRight className="ml-auto h-4 w-4 shrink-0" />
+            </Link>
           </div>
         </div>
       )}
@@ -154,7 +189,7 @@ export default function MockTestPage() {
         <div className="bg-surface border-border w-full max-w-2xl rounded-2xl border p-8 shadow-xl">
           <div className="mb-6 flex items-center justify-between">
             <span className="text-primary bg-primary/10 rounded-full px-3 py-1 text-sm font-bold">
-              Savol {questionCount}/5
+              Savol {questionCount}/{INTERVIEW_QUESTIONS}
             </span>
           </div>
           <h2 className="text-foreground mb-6 text-xl leading-relaxed font-semibold">
@@ -165,24 +200,33 @@ export default function MockTestPage() {
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             rows={5}
+            maxLength={MAX_ANSWER_CHARS}
+            disabled={isLoading}
             className="bg-background border-border focus:border-primary/50 text-foreground w-full resize-none rounded-xl border p-4 text-sm"
             placeholder="Javobingizni yozing..."
           />
 
+          {errorBox}
           <div className="mt-6 flex justify-end">
             <button
               onClick={submitAnswer}
               disabled={!answer.trim() || isLoading}
               className="bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 rounded-xl px-6 py-2.5 font-bold transition-all disabled:opacity-50"
             >
-              {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Keyingisi"}
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : questionCount >= INTERVIEW_QUESTIONS ? (
+                "Yakunlash"
+              ) : (
+                "Keyingisi"
+              )}
               {!isLoading && <ChevronRight className="h-4 w-4" />}
             </button>
           </div>
         </div>
       )}
 
-      {step === "results" && (
+      {step === "results" && result && (
         <div className="bg-surface border-border w-full max-w-3xl rounded-2xl border p-8 text-center shadow-xl">
           <div className="bg-primary/10 relative mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full">
             <svg className="absolute inset-0 h-full w-full -rotate-90 transform">
@@ -243,22 +287,20 @@ export default function MockTestPage() {
             <div className="p-6">
               {activeTab === "grammar" && (
                 <p className="text-foreground-secondary text-sm leading-relaxed whitespace-pre-line">
-                  {feedback ||
-                    "Grammatika bo'yicha jiddiy xatolar topilmadi. O'tgan zamon fe'llaridan to'g'ri foydalanishga harakat qiling."}
+                  {result.grammar || "Til xatolari bo'yicha izoh berilmadi."}
                 </p>
               )}
               {activeTab === "content" && (
                 <p className="text-foreground-secondary text-sm leading-relaxed whitespace-pre-line">
-                  {
-                    "Sizning javoblaringiz asosiy tushunchalarni yaxshi yoritib bergan. Texnik so'z boyligingiz o'z o'rnida ishlatilgan. Rezyumedagi tajribangiz bilan javoblarni ko'proq bog'lashga harakat qiling."
-                  }
+                  {result.content}
                 </p>
               )}
               {activeTab === "overall" && (
                 <p className="text-foreground-secondary text-sm leading-relaxed whitespace-pre-line">
-                  {"Suhbatdan o'tish ehtimoli: "}
-                  <span className="font-bold text-emerald-500">Yuqori</span>.
-                  {" Siz o'z tajribangizni yaxshi namoyon qila oldingiz!"}
+                  Suhbatga tayyorgarlik darajasi:{" "}
+                  <span className={`font-bold ${readiness.className}`}>{readiness.label}</span>
+                  {"\n\n"}
+                  {result.summary}
                 </p>
               )}
             </div>
@@ -267,7 +309,7 @@ export default function MockTestPage() {
           <button
             onClick={() => {
               setStep("setup");
-              setScore(0);
+              setResult(null);
               setQuestionCount(0);
             }}
             className="bg-surface-elevated hover:bg-border/50 text-foreground border-border mt-8 rounded-xl border px-6 py-2.5 font-semibold transition-colors"
@@ -276,13 +318,6 @@ export default function MockTestPage() {
           </button>
         </div>
       )}
-
-      <UpgradeModal
-        isOpen={showUpgradeModal}
-        onClose={() => setShowUpgradeModal(false)}
-        title="Mock Test Limiti Tugadi"
-        description="Joriy ta'rifingizda oylik Mock Test limitiga yetib keldingiz."
-      />
     </div>
   );
 }

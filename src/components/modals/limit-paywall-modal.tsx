@@ -43,6 +43,8 @@ function mapUrlToSectionId(url: string): string | null {
   if (url.includes("/api/ai/cover-letter")) {
     return "document_generation";
   }
+  // Answers belong to an interview that is already paid for: only its start uses the quota.
+  if (url.includes("/api/mock-test/answer")) return null;
   if (url.includes("/api/ai/language-test") || url.includes("/api/mock-test")) {
     return "mock_test";
   }

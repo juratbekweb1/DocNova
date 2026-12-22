@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Mock test",
+  title: "AI ish suhbati (mock interview)",
   description:
-    "Ingliz, rus yoki turk tilida mock test topshiring va AI orqali IELTS, TRKI yoki TÖMER darajangizni bilib oling.",
+    "Ish suhbatiga AI bilan tayyorlaning: lavozimingizga mos 5 ta savol, halol ball va aniq maslahatlar.",
   alternates: { canonical: "/mock-test" },
 };
 
