@@ -15,7 +15,7 @@ import {
 import { useLanguage } from "@/components/providers/language-provider";
 import type { ResumeAnalysis } from "@/lib/ai/resume-analysis";
 
-type CheckError = "text" | "limit" | "notResume" | "busy" | "failed" | "offline";
+type CheckError = "login" | "text" | "limit" | "notResume" | "busy" | "failed" | "offline";
 type Level = "high" | "medium" | "low";
 
 const level = (score: number): Level => (score >= 75 ? "high" : score >= 50 ? "medium" : "low");
@@ -25,6 +25,9 @@ const LEVEL_COLORS: Record<Level, string> = {
   low: "text-red-400",
 };
 
+/** The text waits here while the visitor signs in. */
+const PENDING_TEXT = "docnova_ats_text";
+
 const COPY = {
   uz: {
     levels: { high: "Yaxshi", medium: "O‘rta", low: "Past" },
@@ -33,8 +36,10 @@ const COPY = {
     found: "Topildi",
     missing: "Yetishmaydi",
     openBuilder: "CV yaratuvchini ochish",
+    signIn: "Kirish",
     plans: "Tariflar",
     errors: {
+      login: "Rezyumeni tekshirish uchun hisobingizga kiring. Matningiz shu yerda saqlanib turadi.",
       text: "Matn juda qisqa yoki juda uzun. Rezyumeni to‘liq joylashtiring.",
       limit: "Bu oylik limitingiz tugadi. Davom etish uchun tarifingizni oshiring.",
       notResume: "Bu matn rezyumega o‘xshamaydi. Limitingiz sarflanmadi.",
@@ -50,8 +55,10 @@ const COPY = {
     found: "Найдено",
     missing: "Не хватает",
     openBuilder: "Открыть конструктор резюме",
+    signIn: "Войти",
     plans: "Тарифы",
     errors: {
+      login: "Войдите в аккаунт, чтобы проверить резюме. Ваш текст сохранится здесь.",
       text: "Текст слишком короткий или слишком длинный. Вставьте резюме целиком.",
       limit: "Лимит на этот месяц исчерпан. Чтобы продолжить, смените тариф.",
       notResume: "Этот текст не похож на резюме. Лимит не потрачен.",
@@ -67,8 +74,10 @@ const COPY = {
     found: "Found",
     missing: "Missing",
     openBuilder: "Open the CV builder",
+    signIn: "Sign in",
     plans: "Plans",
     errors: {
+      login: "Sign in to check your resume. Your text will stay here.",
       text: "The text is too short or too long. Paste the whole resume.",
       limit: "You have used this month’s limit. Upgrade your plan to continue.",
       notResume: "This text does not look like a resume. Your limit was not used.",
@@ -84,8 +93,10 @@ const COPY = {
     found: "Bulundu",
     missing: "Eksik",
     openBuilder: "Özgeçmiş oluşturucuyu aç",
+    signIn: "Giriş yap",
     plans: "Tarifeler",
     errors: {
+      login: "Özgeçmişinizi kontrol etmek için giriş yapın. Metniniz burada kalacak.",
       text: "Metin çok kısa veya çok uzun. Özgeçmişin tamamını yapıştırın.",
       limit: "Bu ayki limitiniz doldu. Devam etmek için tarifenizi yükseltin.",
       notResume: "Bu metin özgeçmişe benzemiyor. Limitiniz kullanılmadı.",
@@ -189,6 +200,18 @@ export default function ATSFormattingPage() {
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
   const [error, setError] = useState<CheckError | null>(null);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const saved = sessionStorage.getItem(PENDING_TEXT);
+        if (!saved) return;
+        sessionStorage.removeItem(PENDING_TEXT);
+        setResumeText(saved);
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleCheck = async () => {
     if (!resumeText.trim()) return;
     setIsLoading(true);
@@ -208,11 +231,18 @@ export default function ATSFormattingPage() {
       }
       const reasons: Record<number, CheckError> = {
         400: "text",
+        401: "login",
         403: "limit",
         422: "notResume",
         429: "busy",
       };
-      setError(reasons[res.status] ?? "failed");
+      const reason = reasons[res.status] ?? "failed";
+      if (reason === "login") {
+        try {
+          sessionStorage.setItem(PENDING_TEXT, resumeText);
+        } catch {}
+      }
+      setError(reason);
     } catch {
       setError("offline");
     } finally {
@@ -311,6 +341,14 @@ export default function ATSFormattingPage() {
                 className="rounded-2xl border border-red-500/40 bg-red-500/10 p-6 text-sm text-red-400"
               >
                 {copy.errors[error]}
+                {error === "login" && (
+                  <Link
+                    href="/login?callbackUrl=/features/ats-formatting"
+                    className="ml-2 font-bold underline"
+                  >
+                    {copy.signIn}
+                  </Link>
+                )}
                 {error === "limit" && (
                   <Link href="/pricing" className="ml-2 font-bold underline">
                     {copy.plans}

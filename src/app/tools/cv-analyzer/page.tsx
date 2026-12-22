@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRecentTool } from "@/hooks/useRecentTool";
 import { BarChart, CheckCircle2, AlertTriangle, Loader2, Sparkles, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ export default function CvAnalyzerPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<ResumeAnalysis | null>(null);
   const [error, setError] = useState("");
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [upgradeMessage, setUpgradeMessage] = useState("");
 
@@ -26,6 +28,7 @@ export default function CvAnalyzerPage() {
     setIsAnalyzing(true);
     setResult(null);
     setError("");
+    setNeedsLogin(false);
     try {
       const res = await fetch("/api/ai/ats-analyzer", {
         method: "POST",
@@ -42,6 +45,7 @@ export default function CvAnalyzerPage() {
         return;
       }
 
+      if (res.status === 401) setNeedsLogin(true);
       if (!res.ok) throw new Error(data.error);
       setResult(data);
     } catch (err) {
@@ -104,6 +108,14 @@ export default function CvAnalyzerPage() {
                   className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-400"
                 >
                   {error}
+                  {needsLogin && (
+                    <Link
+                      href="/login?callbackUrl=/tools/cv-analyzer"
+                      className="ml-2 font-bold underline"
+                    >
+                      Kirish
+                    </Link>
+                  )}
                 </p>
               )}
 

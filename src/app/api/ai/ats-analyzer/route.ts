@@ -20,6 +20,15 @@ export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     const userId = session?.user?.id;
+    if (!userId) {
+      return NextResponse.json(
+        {
+          error: "Rezyumeni tekshirish uchun hisobingizga kiring yoki ro'yxatdan o'ting.",
+          requireLogin: true,
+        },
+        { status: 401 }
+      );
+    }
 
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
@@ -30,31 +39,28 @@ export async function POST(req: Request) {
     }
     const { resumeText, jobDescription, lang } = parsed.data;
 
-    let plan = "FREE";
-    if (userId) {
-      const busy = await aiFairShareGate(userId, session?.user?.role);
-      if (busy) return busy;
-      ({ plan } = await getUserSubscription(userId));
+    const busy = await aiFairShareGate(userId, session?.user?.role);
+    if (busy) return busy;
+    const { plan } = await getUserSubscription(userId);
 
-      const limit = await checkUserLimit(userId, "resume_analysis");
-      if (!limit.allowed) {
-        await trackAIUsage({
-          userId,
-          plan,
-          feature: "RESUME_ANALYSIS",
-          status: "QUOTA_EXCEEDED",
-          errorCode: "LIMIT_EXCEEDED",
-        });
-        return NextResponse.json(
-          {
-            error: "Limit reached",
-            requireUpgrade: true,
-            upgradeMessage: limit.error,
-            code: limit.code,
-          },
-          { status: 403 }
-        );
-      }
+    const limit = await checkUserLimit(userId, "resume_analysis");
+    if (!limit.allowed) {
+      await trackAIUsage({
+        userId,
+        plan,
+        feature: "RESUME_ANALYSIS",
+        status: "QUOTA_EXCEEDED",
+        errorCode: "LIMIT_EXCEEDED",
+      });
+      return NextResponse.json(
+        {
+          error: "Limit reached",
+          requireUpgrade: true,
+          upgradeMessage: limit.error,
+          code: limit.code,
+        },
+        { status: 403 }
+      );
     }
 
     const startedAt = Date.now();
@@ -83,24 +89,22 @@ export async function POST(req: Request) {
         inputTokens: usage.promptTokenCount,
         outputTokens: usage.candidatesTokenCount,
       });
-      if (userId) {
-        const { overallScore, keywordScore, formatScore, completenessScore } = analysis;
-        // The result is ready; a failed history record must not take it away from the user.
-        await prisma.atsAnalysis
-          .create({
-            data: {
-              userId,
-              resumeText: xss(resumeText),
-              jobDescription: xss(jobDescription),
-              overallScore,
-              keywordScore,
-              formatScore,
-              completenessScore,
-              feedback: { ...analysis },
-            },
-          })
-          .catch((error) => console.error("[ATS_ANALYZER_SAVE_ERROR]", error));
-      }
+      const { overallScore, keywordScore, formatScore, completenessScore } = analysis;
+      // The result is ready; a failed history record must not take it away from the user.
+      await prisma.atsAnalysis
+        .create({
+          data: {
+            userId,
+            resumeText: xss(resumeText),
+            jobDescription: xss(jobDescription),
+            overallScore,
+            keywordScore,
+            formatScore,
+            completenessScore,
+            feedback: { ...analysis },
+          },
+        })
+        .catch((error) => console.error("[ATS_ANALYZER_SAVE_ERROR]", error));
       return NextResponse.json({ success: true, ...analysis });
     } catch (error) {
       if (error instanceof AiFairShareError) {

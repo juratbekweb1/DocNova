@@ -103,10 +103,12 @@ describe("POST /api/ai/ats-analyzer", () => {
     expect((await check()).status).toBe(200);
   });
 
-  it("refuses short text and a used-up limit without calling the AI", async () => {
+  it("refuses visitors, short text and a used-up limit without calling the AI", async () => {
     expect((await check({ resumeText: "a" })).status).toBe(400);
     m.limit.mockResolvedValue({ allowed: false });
     expect((await check()).status).toBe(403);
+    m.session.mockResolvedValue(null);
+    expect((await check()).status).toBe(401);
     expect(m.ai).not.toHaveBeenCalled();
   });
 });
