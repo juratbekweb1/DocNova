@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, role, company, skills, tone } = body;
+    const { name, role, company, skills, tone, lang } = body;
 
     const prompt = `You are a professional career coach. Write a highly converting cover letter.
 Name: ${name || "The Candidate"}
@@ -48,7 +48,11 @@ Key Skills/Experience: ${skills || "relevant skills"}
 Tone: ${tone || "Professional and confident"}
 
 Instructions:
-Write a cover letter that is 3-4 paragraphs long. It should be engaging, highlight the skills provided, and match the specified tone. Do not include placeholders like "[Your Phone Number]" - just write the body of the letter. Return plain text only.`;
+Write a cover letter that is 3-4 paragraphs long. It should be engaging, highlight the skills provided, and match the specified tone. Do not include placeholders like "[Your Phone Number]" - just write the body of the letter. Return plain text only.${
+      lang === "uz"
+        ? "\nWrite in the language of the role and skills above; if it is unclear, write in Uzbek (Latin script)."
+        : ""
+    }`;
 
     const startTime = Date.now();
     let status: "SUCCESS" | "FAILED" = "SUCCESS";

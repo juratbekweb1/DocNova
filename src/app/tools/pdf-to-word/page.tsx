@@ -84,7 +84,7 @@ export default function PdfToWordPage() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error || "Failed to extract");
+        throw new Error(errData?.error || "PDF matnini o'qib bo'lmadi. Qayta urinib ko'ring.");
       }
 
       const data = await res.json();
@@ -153,7 +153,7 @@ export default function PdfToWordPage() {
           <FileText className="text-primary h-10 w-10" />
         </div>
         <h1 className="text-foreground mb-4 text-center text-4xl font-extrabold">
-          PDF to Text / Word
+          PDF&apos;dan Word&apos;ga
         </h1>
         <p className="text-foreground-secondary mb-12 max-w-2xl text-center text-lg">
           PDF hujjatdagi barcha matnlarni bir zumda ajratib oling va Word (.docx) yoki Matn (.txt)

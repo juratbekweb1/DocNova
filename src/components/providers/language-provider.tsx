@@ -246,6 +246,8 @@ export const translations = {
     expiryDate: "Amal qilish muddati",
     cvv: "CVV",
     payNow: "To'lovni amalga oshirish",
+    paymentsSecure: "To'lov himoyalangan va shifrlangan",
+    paymentStartFailed: "To'lovni boshlab bo'lmadi. Qayta urinib ko'ring.",
     processing: "Qayta ishlanmoqda...",
     paymentSuccess: "To'lov muvaffaqiyatli amalga oshirildi!",
     paymentSuccessDesc:
@@ -676,6 +678,8 @@ export const translations = {
     expiryDate: "Срок действия",
     cvv: "CVV",
     payNow: "Оплатить",
+    paymentsSecure: "Платёж защищён и зашифрован",
+    paymentStartFailed: "Не удалось начать оплату. Попробуйте ещё раз.",
     processing: "Обработка...",
     paymentSuccess: "Оплата прошла успешно!",
     paymentSuccessDesc:
@@ -1104,6 +1108,8 @@ export const translations = {
     expiryDate: "Expiry Date (MM/YY)",
     cvv: "CVV",
     payNow: "Complete Payment",
+    paymentsSecure: "Payments are secure and encrypted",
+    paymentStartFailed: "The payment could not be started. Please try again.",
     processing: "Processing...",
     paymentSuccess: "Payment Successful!",
     paymentSuccessDesc:
@@ -1534,6 +1540,8 @@ export const translations = {
     expiryDate: "Son Kullanma Tarihi (AA/YY)",
     cvv: "CVV",
     payNow: "Ödemeyi Tamamla",
+    paymentsSecure: "Ödemeler güvenli ve şifrelidir",
+    paymentStartFailed: "Ödeme başlatılamadı. Lütfen tekrar deneyin.",
     processing: "İşleniyor...",
     paymentSuccess: "Ödeme Başarılı!",
     paymentSuccessDesc:

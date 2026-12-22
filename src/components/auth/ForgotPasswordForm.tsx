@@ -63,7 +63,7 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
         />
         <div className="mt-8 space-y-6">
           <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-            If an account exists, you will receive a password reset email shortly.
+            Agar bu email ro‘yxatdan o‘tgan bo‘lsa, parolni tiklash havolasi tez orada keladi.
           </div>
           {onBackToLogin ? (
             <button
@@ -71,7 +71,7 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
               onClick={onBackToLogin}
               className="border-border bg-surface-elevated hover:bg-surface/60 w-full rounded-full border px-6 py-3 text-sm font-medium text-white transition hover:border-white/20"
             >
-              Back to login
+              Kirish sahifasiga qaytish
             </button>
           ) : null}
         </div>

@@ -13,8 +13,12 @@ import { PasswordStrength } from "./PasswordStrength";
 
 const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
-    confirmPassword: z.string(),
+    password: z
+      .string({ message: "Parol kiriting" })
+      .min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
+    confirmPassword: z
+      .string({ message: "Parolni qayta kiriting" })
+      .min(1, "Parolni qayta kiriting"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Parollar mos kelmadi",
@@ -72,13 +76,13 @@ export function ResetPasswordForm({ onSubmit, onSuccess }: ResetPasswordFormProp
         <AuthHeader title="Parol yangilandi" subtitle="Parolingiz muvaffaqiyatli tiklandi" />
         <div className="mt-8 space-y-6">
           <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-            You can now sign in with your new password.
+            Endi yangi parolingiz bilan kirishingiz mumkin.
           </div>
           <a
             href="/login"
             className="block w-full rounded-full bg-cyan-400 px-6 py-3 text-center text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
           >
-            Sign in
+            Kirish
           </a>
         </div>
       </AuthCard>

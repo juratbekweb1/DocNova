@@ -76,7 +76,7 @@ function CheckoutContent() {
           await refreshPromo();
           throw new Error(p.priceChanged);
         }
-        throw new Error(errData.error || "Failed to generate payment url");
+        throw new Error(errData.error || t.paymentStartFailed);
       }
 
       const data = await res.json();
@@ -85,7 +85,7 @@ function CheckoutContent() {
       if (targetUrl) {
         window.location.href = targetUrl;
       } else {
-        throw new Error("No payment url returned");
+        throw new Error(t.paymentStartFailed);
       }
     } catch (err: unknown) {
       const errorMsg =
@@ -163,7 +163,7 @@ function CheckoutContent() {
               </button>
               <p className="text-foreground-secondary mt-4 flex items-center justify-center gap-1.5 text-center text-xs">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Payments are secure and encrypted
+                {t.paymentsSecure}
               </p>
             </form>
           </motion.div>

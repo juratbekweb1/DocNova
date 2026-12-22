@@ -29,8 +29,12 @@ const registerSchema = z
         /^\+998 \d{2} \d{3} \d{2} \d{2}$/,
         "Telefon raqamni to‘liq kiriting: +998 90 123 45 67"
       ),
-    password: z.string().min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
-    confirmPassword: z.string(),
+    password: z
+      .string({ message: "Parol kiriting" })
+      .min(8, "Parol kamida 8 ta belgidan iborat bo‘lsin"),
+    confirmPassword: z
+      .string({ message: "Parolni qayta kiriting" })
+      .min(1, "Parolni qayta kiriting"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Parollar mos kelmadi",

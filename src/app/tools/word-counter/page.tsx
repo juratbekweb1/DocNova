@@ -2,10 +2,12 @@
 
 import React, { useState } from "react";
 import { useRecentTool } from "@/hooks/useRecentTool";
+import { useUzText } from "@/hooks/use-uz-text";
 import { Type, Clock, AlignLeft, Scissors } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function WordCounterPage() {
+  const tx = useUzText();
   useRecentTool("word-counter", "Word Counter", "Tools Hub", "/tools/word-counter");
 
   const [text, setText] = useState("");
@@ -25,9 +27,14 @@ export default function WordCounterPage() {
         <div className="bg-primary/10 border-primary/20 mb-6 inline-flex h-20 w-20 items-center justify-center rounded-2xl border">
           <Type className="text-primary h-10 w-10" />
         </div>
-        <h1 className="text-foreground mb-4 text-center text-4xl font-extrabold">Word Counter</h1>
+        <h1 className="text-foreground mb-4 text-center text-4xl font-extrabold">
+          {tx("So'z hisoblagich", "Word Counter")}
+        </h1>
         <p className="text-foreground-secondary mb-12 max-w-2xl text-center text-lg">
-          Count words, characters, and estimate reading time instantly as you type.
+          {tx(
+            "Yozishingiz bilan so'zlar, belgilar soni va o'qish vaqtini ko'rsatadi.",
+            "Count words, characters, and estimate reading time instantly as you type."
+          )}
         </p>
 
         <div className="bg-surface border-border w-full rounded-3xl border p-8 shadow-lg">
@@ -38,7 +45,7 @@ export default function WordCounterPage() {
               </div>
               <h3 className="text-foreground mb-1 text-3xl font-black">{words}</h3>
               <p className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
-                Words
+                {tx("So'zlar", "Words")}
               </p>
             </div>
 
@@ -48,7 +55,7 @@ export default function WordCounterPage() {
               </div>
               <h3 className="text-foreground mb-1 text-3xl font-black">{chars}</h3>
               <p className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
-                Characters
+                {tx("Belgilar", "Characters")}
               </p>
             </div>
 
@@ -58,7 +65,7 @@ export default function WordCounterPage() {
               </div>
               <h3 className="text-foreground mb-1 text-3xl font-black">{charsNoSpaces}</h3>
               <p className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
-                Without Spaces
+                {tx("Bo'sh joylarsiz", "Without Spaces")}
               </p>
             </div>
 
@@ -68,10 +75,12 @@ export default function WordCounterPage() {
               </div>
               <h3 className="text-foreground mb-1 text-3xl font-black">
                 {readingTime}{" "}
-                <span className="text-foreground-secondary text-lg font-medium">min</span>
+                <span className="text-foreground-secondary text-lg font-medium">
+                  {tx("daqiqa", "min")}
+                </span>
               </h3>
               <p className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
-                Reading Time
+                {tx("O'qish vaqti", "Reading Time")}
               </p>
             </div>
           </div>
@@ -80,7 +89,10 @@ export default function WordCounterPage() {
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Start typing or paste your text here..."
+              placeholder={tx(
+                "Matnni shu yerga yozing yoki joylang...",
+                "Start typing or paste your text here..."
+              )}
               className="bg-background border-border text-foreground focus:border-primary/50 focus:ring-primary/50 h-80 w-full resize-y rounded-2xl border p-6 text-base outline-none focus:ring-1"
             />
             {text && (
@@ -90,7 +102,7 @@ export default function WordCounterPage() {
                 onClick={clearText}
                 className="bg-surface text-foreground-secondary absolute right-4 bottom-4 transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-500"
               >
-                Clear Text
+                {tx("Matnni tozalash", "Clear Text")}
               </Button>
             )}
           </div>
