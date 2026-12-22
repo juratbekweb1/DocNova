@@ -301,11 +301,6 @@ export const translations = {
       "Dasturchilar, talabalar, o'qituvchilar, shifokorlar va boshqaruvchilar uchun maxsus yaratilgan chiroyli dizaynlar to'plami.",
     featTemplatesBadge: "20+ Shablon",
     featTemplatesStatLabel: "dizaynlar",
-    featVersionsTitle: "Cheksiz rezyumelar saqlash",
-    featVersionsDesc:
-      "Bir nechta turli sohalar uchun alohida-alohida rezyumelar ochib saqlang va xohlagan vaqtingizda osongina tahrirlang yoki nusxa ko'chiring.",
-    featVersionsBadge: "Avto saqlash",
-    featVersionsStatLabel: "cheksiz variant",
 
     tplModernExecutive: "Zamonaviy Rahbar",
     tplModernExecutiveDesc: "Rahbarlik va boshqaruv rollari uchun aniq iyerarxiya.",
@@ -759,11 +754,6 @@ export const translations = {
       "Коллекция красивых и удобных дизайнов для программистов, студентов, преподавателей, врачей и руководителей.",
     featTemplatesBadge: "20+ шаблонов",
     featTemplatesStatLabel: "дизайнов",
-    featVersionsTitle: "Неограниченное сохранение резюме",
-    featVersionsDesc:
-      "Создавайте и сохраняйте отдельные резюме под разные вакансии, легко копируйте и редактируйте в любое время.",
-    featVersionsBadge: "Автосохранение",
-    featVersionsStatLabel: "вариантов",
 
     tplModernExecutive: "Современный руководитель",
     tplModernExecutiveDesc: "Четкая иерархия для руководящих и управленческих ролей.",
@@ -1214,11 +1204,6 @@ export const translations = {
       "Choose from a curated library of professionally designed templates. Each one is crafted for a specific industry, role level, and visual style.",
     featTemplatesBadge: "20+ Templates",
     featTemplatesStatLabel: "designs",
-    featVersionsTitle: "Unlimited Resume Versions",
-    featVersionsDesc:
-      "Keep multiple versions of your resume for different roles. Duplicate, branch, and compare — so you can always go back to a version that worked.",
-    featVersionsBadge: "Auto-saved",
-    featVersionsStatLabel: "versions",
 
     tplModernExecutive: "Modern Executive",
     tplModernExecutiveDesc: "Clean hierarchy for leadership and management roles.",
@@ -1672,11 +1657,6 @@ export const translations = {
       "Profesyonelce tasarlanmış şablonlardan oluşan bir kütüphaneden seçim yapın. Her biri belirli bir sektör için hazırlanmıştır.",
     featTemplatesBadge: "20+ Şablon",
     featTemplatesStatLabel: "tasarımlar",
-    featVersionsTitle: "Sınırsız Özgeçmiş Kaydetme",
-    featVersionsDesc:
-      "Farklı roller için özgeçmişinizin birden fazla sürümünü saklayın. Çoğaltın, dallandırın ve karşılaştırın.",
-    featVersionsBadge: "Otomatik kaydedilen",
-    featVersionsStatLabel: "sürümler",
 
     tplModernExecutive: "Modern Yönetici",
     tplModernExecutiveDesc: "Liderlik ve yönetim rolleri için temiz hiyerarşi.",

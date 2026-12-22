@@ -247,7 +247,6 @@ function CheckoutContent() {
                   t.featExportTitle,
                   t.featPreviewTitle,
                   t.featTemplatesTitle,
-                  t.featVersionsTitle,
                 ].map((feat, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <CheckCircle
