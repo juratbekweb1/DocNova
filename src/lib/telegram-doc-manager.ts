@@ -261,7 +261,7 @@ export async function saveNewDocumentVersion(params: {
       topic: params.topic || doc.title,
       workType: params.workType || "Academic Document",
       subject: params.subject,
-      fileName: params.fileName || `${doc.title}.doc`,
+      fileName: params.fileName || `${doc.title}.docx`,
       version: newVersion,
       timestamp: Date.now(),
     };

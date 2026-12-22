@@ -517,6 +517,17 @@ function buildDocxTable(tableRows: string[][]): Table {
  * Markdown matnini GOST / MOVSO RUz standartiga to'liq javob beruvchi
  * `Paragraph` va `Table` elementlariga aylantirish
  */
+/**
+ * A 1pt line that starts a new page. A page-break character would itself move to the next page
+ * when the page before is full, and leave that page empty.
+ */
+const pageStart = () =>
+  new Paragraph({
+    pageBreakBefore: true,
+    spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT },
+    children: [],
+  });
+
 function parseMarkdownBlockToDocxNodes(
   markdown: string,
   options: { isCoverPage?: boolean } = {}
@@ -534,7 +545,7 @@ function parseMarkdownBlockToDocxNodes(
     breakPending = nodes.length > 0;
   };
   const add = (...items: Array<Paragraph | Table>) => {
-    if (breakPending) nodes.push(new Paragraph({ children: [new PageBreak()] }));
+    if (breakPending) nodes.push(pageStart());
     breakPending = false;
     nodes.push(...items);
   };
@@ -1117,109 +1128,14 @@ async function buildQrVerificationFooterNodes(params: {
   return nodes;
 }
 
-/**
- * ASOSIY GENERATOR:
- * Markdown yoki sahifalangan akademik kontentdan 100% standartga mos
- * haqiqiy Microsoft Word (.docx) fayl va oxirgi sahifada QR-kod yaratish.
- */
-export async function generateAcademicDocx(
-  input: AcademicDocxExportInput
-): Promise<AcademicDocxExportResult> {
-  const topic = (input.topic || "Akademik Hujjat").trim();
-  const workType = (input.workType || "Kurs ishi").trim();
-  const subject = (input.subject || "Mutaxassislik fani").trim();
-  const university = (input.university || "Oliy ta'lim muassasasi").trim();
-  const studentName = (input.studentName || "Talaba").trim();
-  const language = input.language || "uz";
-
-  // 1. To'liq matnni yig'ish va statistikani hisoblash
-  const combinedMarkdown =
-    input.pages && input.pages.length > 0
-      ? input.pages.map((p) => p.content).join("\n\n---\n\n")
-      : input.markdownContent || "";
-
-  const wordCount = combinedMarkdown
-    .replace(/[#*|_\-]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean).length;
-
-  const pagesEstimate =
-    input.pages && input.pages.length > 0
-      ? input.pages.length
-      : Math.max(1, Math.round(wordCount / 260));
-
-  const contentHash = crypto
-    .createHash("sha256")
-    .update(`${topic}|${workType}|${combinedMarkdown.slice(0, 4000)}`)
-    .digest("hex")
-    .slice(0, 16);
-
-  // 2. Noyob verifikatsiya kodi va URL yaratish
-  const verificationCode =
-    input.documentId && input.documentId.startsWith("DN-")
-      ? input.documentId
-      : generateVerificationCode(topic, studentName);
-
-  const verificationPayload: AcademicVerificationPayload = {
-    code: verificationCode,
-    topic,
-    workType,
-    subject,
-    university,
-    faculty: input.faculty,
-    studentName,
-    teacherName: input.teacherName,
-    language,
-    pagesEstimate,
-    wordCount,
-    issuedAt: new Date().toISOString(),
-    contentHash,
-  };
-
-  const verificationUrl = await registerDocumentVerification(verificationPayload);
-
-  // 3. Sahifalar yoki Markdown matnni DOCX elementlariga o'girish
-  const documentChildren: Array<Paragraph | Table> = [];
-
-  if (input.pages && input.pages.length > 0) {
-    input.pages.forEach((page, pageIdx) => {
-      if (pageIdx > 0) {
-        documentChildren.push(
-          new Paragraph({
-            children: [new PageBreak()],
-          })
-        );
-      }
-      const pageNodes = parseMarkdownBlockToDocxNodes(page.content, {
-        isCoverPage: pageIdx === 0 || page.type === "title",
-      });
-      documentChildren.push(...pageNodes);
-    });
-  } else {
-    const nodes = parseMarkdownBlockToDocxNodes(combinedMarkdown, {
-      isCoverPage: true,
-    });
-    documentChildren.push(...nodes);
-  }
-
-  // 4. Akademik hujjatlarga QR-kod avtomatik joylashtirilmaydi (10-bo'lim qoidasi).
-  // Faqat includeQrVerification === true bo'lgandagina qo'shiladi.
-  if (input.includeQrVerification === true) {
-    const qrFooterNodes = await buildQrVerificationFooterNodes({
-      verificationCode,
-      verificationUrl,
-      payload: verificationPayload,
-      separatePage: Boolean(input.qrOnSeparatePage),
-    });
-    documentChildren.push(...qrFooterNodes);
-  }
-
-  // 5. Rasmiy GOST / MOVSO RUz sahifa va shrift sozlamalari bilan Document yaratish
+/** Rasmiy GOST / MOVSO RUz sahifa va shrift sozlamalari bilan .docx fayl yaratish */
+function packAcademicDocument(
+  documentChildren: Array<Paragraph | Table>,
+  meta: { title: string; subject?: string; description?: string }
+): Promise<Buffer> {
   const doc = new Document({
     creator: "DocNova AI Academic Platform",
-    title: `${workType}: ${topic}`,
-    subject: `${subject} — ${topic}`,
-    description: `DocNova AI tomonidan yaratilgan va tasdiqlangan akademik hujjat (${verificationCode})`,
+    ...meta,
     styles: {
       default: {
         document: {
@@ -1291,7 +1207,128 @@ export async function generateAcademicDocx(
     ],
   });
 
-  const buffer = await Packer.toBuffer(doc);
+  return Packer.toBuffer(doc);
+}
+
+const CITY_YEAR_LINE = /^[A-Za-z'ʻʼ\u0400-\u04FF\s().,]+[—–-]\s*\d{4}$/;
+
+/**
+ * The same Word layout from Markdown alone, without a verification record. The first page is laid
+ * out as a title page only if it ends like one ("Toshkent — 2026").
+ */
+export function buildAcademicDocxBuffer(input: {
+  markdown: string;
+  title: string;
+  subject?: string;
+}): Promise<Buffer> {
+  const firstLines = input.markdown.split("\n").filter((line) => line.trim());
+  const isCoverPage = firstLines
+    .slice(0, 40)
+    .some((line) => CITY_YEAR_LINE.test(line.replace(/\*/g, "").trim()));
+  return packAcademicDocument(parseMarkdownBlockToDocxNodes(input.markdown, { isCoverPage }), {
+    title: input.title,
+    subject: input.subject,
+  });
+}
+
+/**
+ * ASOSIY GENERATOR:
+ * Markdown yoki sahifalangan akademik kontentdan 100% standartga mos
+ * haqiqiy Microsoft Word (.docx) fayl va oxirgi sahifada QR-kod yaratish.
+ */
+export async function generateAcademicDocx(
+  input: AcademicDocxExportInput
+): Promise<AcademicDocxExportResult> {
+  const topic = (input.topic || "Akademik Hujjat").trim();
+  const workType = (input.workType || "Kurs ishi").trim();
+  const subject = (input.subject || "Mutaxassislik fani").trim();
+  const university = (input.university || "Oliy ta'lim muassasasi").trim();
+  const studentName = (input.studentName || "Talaba").trim();
+  const language = input.language || "uz";
+
+  // 1. To'liq matnni yig'ish va statistikani hisoblash
+  const combinedMarkdown =
+    input.pages && input.pages.length > 0
+      ? input.pages.map((p) => p.content).join("\n\n---\n\n")
+      : input.markdownContent || "";
+
+  const wordCount = combinedMarkdown
+    .replace(/[#*|_\-]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  const pagesEstimate =
+    input.pages && input.pages.length > 0
+      ? input.pages.length
+      : Math.max(1, Math.round(wordCount / 260));
+
+  const contentHash = crypto
+    .createHash("sha256")
+    .update(`${topic}|${workType}|${combinedMarkdown.slice(0, 4000)}`)
+    .digest("hex")
+    .slice(0, 16);
+
+  // 2. Noyob verifikatsiya kodi va URL yaratish
+  const verificationCode =
+    input.documentId && input.documentId.startsWith("DN-")
+      ? input.documentId
+      : generateVerificationCode(topic, studentName);
+
+  const verificationPayload: AcademicVerificationPayload = {
+    code: verificationCode,
+    topic,
+    workType,
+    subject,
+    university,
+    faculty: input.faculty,
+    studentName,
+    teacherName: input.teacherName,
+    language,
+    pagesEstimate,
+    wordCount,
+    issuedAt: new Date().toISOString(),
+    contentHash,
+  };
+
+  const verificationUrl = await registerDocumentVerification(verificationPayload);
+
+  // 3. Sahifalar yoki Markdown matnni DOCX elementlariga o'girish
+  const documentChildren: Array<Paragraph | Table> = [];
+
+  if (input.pages && input.pages.length > 0) {
+    input.pages.forEach((page, pageIdx) => {
+      if (pageIdx > 0) {
+        documentChildren.push(pageStart());
+      }
+      const pageNodes = parseMarkdownBlockToDocxNodes(page.content, {
+        isCoverPage: pageIdx === 0 || page.type === "title",
+      });
+      documentChildren.push(...pageNodes);
+    });
+  } else {
+    const nodes = parseMarkdownBlockToDocxNodes(combinedMarkdown, {
+      isCoverPage: true,
+    });
+    documentChildren.push(...nodes);
+  }
+
+  // 4. Akademik hujjatlarga QR-kod avtomatik joylashtirilmaydi (10-bo'lim qoidasi).
+  // Faqat includeQrVerification === true bo'lgandagina qo'shiladi.
+  if (input.includeQrVerification === true) {
+    const qrFooterNodes = await buildQrVerificationFooterNodes({
+      verificationCode,
+      verificationUrl,
+      payload: verificationPayload,
+      separatePage: Boolean(input.qrOnSeparatePage),
+    });
+    documentChildren.push(...qrFooterNodes);
+  }
+
+  const buffer = await packAcademicDocument(documentChildren, {
+    title: `${workType}: ${topic}`,
+    subject: `${subject} — ${topic}`,
+    description: `DocNova AI tomonidan yaratilgan va tasdiqlangan akademik hujjat (${verificationCode})`,
+  });
 
   // Xavfsiz va tushunarli fayl nomi (.docx)
   const cleanWorkPrefix = workType

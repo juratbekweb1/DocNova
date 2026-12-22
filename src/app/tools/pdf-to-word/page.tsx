@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { UpgradeModal } from "@/components/modals/upgrade-modal";
 import { useToast } from "@/hooks/use-toast";
 import {
+  DOCX_MIME,
+  StaleBuildError,
+  deliverFile,
+  importWithRetry,
+  inAppHint,
+} from "@/lib/pdf-export";
+import {
   uploadFileDirectlyToStorage,
   type DirectUploadProgress,
 } from "@/lib/storage/client-upload";
@@ -114,24 +121,27 @@ export default function PdfToWordPage() {
     toast({ title: "Yuklab olindi", description: "Matn .txt fayl sifatida saqlandi." });
   };
 
-  const downloadWordDoc = () => {
+  const downloadWordDoc = async () => {
     if (!result) return;
-    const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>DocNova Extracted Document</title><style>
-      body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #111; }
-      p { margin-bottom: 6pt; }
-    </style></head><body>`;
-    const footer = "</body></html>";
-    const formattedHtml = result.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br/>");
-    const sourceHTML = header + `<p>${formattedHtml}</p>` + footer;
-    const source = "data:application/vnd.ms-word;charset=utf-8," + encodeURIComponent(sourceHTML);
-    const fileDownload = document.createElement("a");
-    document.body.appendChild(fileDownload);
-    fileDownload.href = source;
-    fileDownload.download = `DocNova_${file?.name.replace(".pdf", "") || "Document"}.doc`;
-    fileDownload.click();
-    document.body.removeChild(fileDownload);
-    toast({ title: "Yuklab olindi", description: "Hujjat Word (.doc) formatida saqlandi." });
+    const name = file?.name.replace(/\.pdf$/i, "") || "Document";
+    try {
+      const { createTextDocx } = await importWithRetry(() => import("@/lib/text-docx"));
+      const blob = await createTextDocx(result, { title: name });
+      const delivered = await deliverFile(blob, `DocNova_${name}.docx`, DOCX_MIME);
+      if (delivered !== "cancelled") {
+        toast({
+          title: "Yuklab olindi",
+          description: inAppHint() ?? "Hujjat Word (.docx) formatida saqlandi.",
+        });
+      }
+    } catch (err) {
+      console.error("Word export failed:", err);
+      toast({
+        title: "Word faylni yaratib bo'lmadi",
+        description: err instanceof StaleBuildError ? err.message : "Qayta urinib ko'ring.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -146,7 +156,7 @@ export default function PdfToWordPage() {
           PDF to Text / Word
         </h1>
         <p className="text-foreground-secondary mb-12 max-w-2xl text-center text-lg">
-          PDF hujjatdagi barcha matnlarni bir zumda ajratib oling va Word (.doc) yoki Matn (.txt)
+          PDF hujjatdagi barcha matnlarni bir zumda ajratib oling va Word (.docx) yoki Matn (.txt)
           shaklida saqlang (50 MB gacha).
         </p>
 
@@ -241,7 +251,7 @@ export default function PdfToWordPage() {
                     size="sm"
                     className="bg-primary text-primary-foreground gap-1.5 font-semibold"
                   >
-                    <FileDown className="h-4 w-4" /> Word (.doc)
+                    <FileDown className="h-4 w-4" /> Word (.docx)
                   </Button>
                 </div>
               </div>

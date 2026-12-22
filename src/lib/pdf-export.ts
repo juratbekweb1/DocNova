@@ -248,6 +248,8 @@ export async function deliverPdf(blob: Blob, filename: string): Promise<Delivery
   return deliverFile(blob, safeName, "application/pdf");
 }
 
+export const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
 /** The same for any file; `safeName` already has its extension. */
 export async function deliverFile(
   blob: Blob,

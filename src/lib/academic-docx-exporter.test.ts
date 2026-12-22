@@ -140,7 +140,7 @@ Mavzuning dolzarbligi **«O'zbekiston — 2030» strategiyasi** doirasida raqaml
     });
     const zip = await JSZip.loadAsync(buffer);
     const xml = await zip.file("word/document.xml")!.async("string");
-    expect(xml.match(/<w:br w:type="page"\/>/g)).toHaveLength(1);
+    expect(xml.match(/<w:pageBreakBefore\/>/g)).toHaveLength(1);
     expect(xml).not.toContain("&gt; <");
     expect(xml).toContain("Natija: 5 &gt; 3");
     expect(xml).toMatch(/2563EB[\s\S]{0,300}███/);

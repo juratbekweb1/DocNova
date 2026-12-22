@@ -48,6 +48,7 @@ import {
   type LanguageItem,
 } from "@/lib/cv-draft";
 import {
+  DOCX_MIME,
   StaleBuildError,
   deliverFile,
   deliverPdf,
@@ -57,7 +58,6 @@ import {
   inAppHint,
 } from "@/lib/pdf-export";
 
-const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** These templates have English section titles. */
 const CLASSIC_TEMPLATES = ["corporate", "harvard", "oxford", "stanford", "swiss"];
 

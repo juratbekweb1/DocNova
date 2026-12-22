@@ -3,7 +3,15 @@
 import { useState } from "react";
 import { Download, User, Briefcase, Star, Printer, RefreshCw } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
-import { StaleBuildError, deliverPdf, exportElementsToPdf } from "@/lib/pdf-export";
+import { useToast } from "@/hooks/use-toast";
+import {
+  DOCX_MIME,
+  StaleBuildError,
+  deliverFile,
+  deliverPdf,
+  exportElementsToPdf,
+  importWithRetry,
+} from "@/lib/pdf-export";
 
 interface ResumeData {
   name: string;
@@ -56,6 +64,8 @@ export default function ExportsPage() {
   const { t } = useLanguage();
   const [data, setData] = useState<ResumeData>(defaultData);
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportingWord, setIsExportingWord] = useState(false);
+  const { toast } = useToast();
 
   const update = (field: keyof ResumeData, value: string) =>
     setData((prev) => ({ ...prev, [field]: value }));
@@ -94,65 +104,58 @@ export default function ExportsPage() {
     }
   };
 
-  const handleDOCX = () => {
-    const htmlContent = `
-      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-      <head>
-        <meta charset='utf-8'>
-        <title>${data.name} - Resume</title>
-        <!--[if gte mso 9]>
-        <xml>
-        <w:WordDocument>
-        <w:View>Print</w:View>
-        <w:Zoom>100</w:Zoom>
-        <w:DoNotOptimizeForBrowser/>
-        </w:WordDocument>
-        </xml>
-        <![endif]-->
-        <style>
-          @page { size: 21cm 29.7cm; margin: 2cm; }
-          body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; line-height: 1.4; color: #1f2937; }
-          h1 { font-size: 22pt; margin: 0 0 4pt 0; color: #111827; text-align: center; }
-          .title { font-size: 13pt; font-weight: bold; color: #0284c7; text-align: center; margin: 0 0 6pt 0; }
-          .contact { font-size: 10pt; color: #64748b; text-align: center; margin-bottom: 12pt; border-bottom: 1.5pt solid #e2e8f0; padding-bottom: 8pt; }
-          h3 { font-size: 12pt; text-transform: uppercase; letter-spacing: 1pt; color: #0f172a; border-bottom: 1pt solid #cbd5e1; padding-bottom: 3pt; margin-top: 14pt; margin-bottom: 6pt; }
-          .role-header { font-weight: bold; font-size: 11pt; color: #0f172a; margin-top: 6pt; }
-          .company { color: #0284c7; font-weight: 600; font-size: 10pt; margin-bottom: 4pt; }
-          .bullets { margin-left: 14pt; margin-top: 3pt; margin-bottom: 8pt; white-space: pre-wrap; font-size: 10.5pt; color: #334155; }
-        </style>
-      </head>
-      <body>
-        <h1>${data.name}</h1>
-        <p class="title">${data.title}</p>
-        <p class="contact">${data.email} &nbsp;|&nbsp; ${data.phone} &nbsp;|&nbsp; ${data.linkedin}</p>
-        
-        ${data.summary ? `<h3>${t.summary || "PROFESSIONAL SUMMARY"}</h3><p style="margin-bottom: 10pt; color: #334155;">${data.summary}</p>` : ""}
-        
-        <h3>${t.experience || "WORK EXPERIENCE"}</h3>
-        ${data.experience
-          .map(
-            (e) => `
-          <div style="margin-bottom: 10pt;">
-            <p class="role-header">${e.role} <span style="float: right; font-weight: normal; color: #64748b;">${e.period}</span></p>
-            <p class="company">${e.company}</p>
-            <div class="bullets">${e.bullets}</div>
-          </div>
-        `
-          )
-          .join("")}
-        
-        ${data.skills ? `<h3>${t.skillsTab || "TECHNICAL & PROFESSIONAL SKILLS"}</h3><p style="color: #334155;">${data.skills}</p>` : ""}
-        ${data.education ? `<h3>${t.education || "EDUCATION"}</h3><p style="color: #334155;">${data.education}</p>` : ""}
-      </body>
-      </html>
-    `;
-    const blob = new Blob([htmlContent], { type: "application/msword;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${data.name.replace(/\s+/g, "_") || "DocNova"}_Resume.doc`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDOCX = async () => {
+    setIsExportingWord(true);
+    try {
+      const { accentFromClass, createCvDocx } = await importWithRetry(
+        () => import("@/lib/cv-docx")
+      );
+      const blob = await createCvDocx(
+        {
+          personalInfo: {
+            fullName: data.name,
+            role: data.title,
+            email: data.email,
+            phone: data.phone,
+            location: "",
+            website: data.linkedin,
+            summary: data.summary,
+          },
+          experiences: data.experience.map(({ bullets, ...item }, index) => ({
+            ...item,
+            id: String(index),
+            description: bullets,
+          })),
+          education: [{ id: "education", degree: data.education, school: "", year: "" }],
+          skills: [data.skills],
+          languages: [],
+        },
+        {
+          accent: accentFromClass("bg-sky-600"),
+          headings: {
+            summary: t.summary,
+            experience: t.experience,
+            education: t.education,
+            skills: t.skillsTab,
+            languages: "",
+          },
+        }
+      );
+      const name = data.name
+        .replace(/[\\/:*?"<>|]/g, "")
+        .trim()
+        .replace(/\s+/g, "_");
+      await deliverFile(blob, `${name || "DocNova"}_Resume.docx`, DOCX_MIME);
+    } catch (err) {
+      console.error("Word export failed:", err);
+      toast({
+        title: "Word faylni yaratib bo'lmadi",
+        description: err instanceof StaleBuildError ? err.message : "Qayta urinib ko'ring.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExportingWord(false);
+    }
   };
 
   return (
@@ -195,9 +198,10 @@ export default function ExportsPage() {
               </button>
               <button
                 onClick={handleDOCX}
-                className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-5 py-2.5 text-sm font-semibold text-emerald-300 transition-all hover:bg-emerald-400/20"
+                disabled={isExportingWord}
+                className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-5 py-2.5 text-sm font-semibold text-emerald-300 transition-all hover:bg-emerald-400/20 disabled:opacity-50"
               >
-                <Download className="h-4 w-4" /> Word (.doc) yuklab olish
+                <Download className="h-4 w-4" /> Word (.docx) yuklab olish
               </button>
               <button
                 onClick={() => window.print()}

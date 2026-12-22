@@ -18,9 +18,11 @@ import {
   getPartEditOptionsKeyboard,
   getLengthOptionsKeyboard,
   getRegenConfirmKeyboard,
+  docxFileName,
   generateWordDocumentBuffer,
   BotWizardState,
 } from "@/lib/telegram-docnova-ai";
+import { createTextDocxBuffer } from "@/lib/text-docx";
 import {
   acquireUserLock,
   releaseUserLock,
@@ -511,7 +513,7 @@ if (docnovaAiBot) {
   docnovaAiBot.command("help", async (ctx) => {
     await ctx.reply(
       `🤖 *DocNova AI Boti bo'yicha qo'llanma:*\n\n` +
-        `Ushbu bot yordamida bir necha soniyada O'zbekiston OTMlari talablariga mos ilmiy va akademik ishlarni tayyorlab, tayyor *Microsoft Word (.doc)* faylini yuklab olishingiz mumkin.\n\n` +
+        `Ushbu bot yordamida bir necha soniyada O'zbekiston OTMlari talablariga mos ilmiy va akademik ishlarni tayyorlab, tayyor *Microsoft Word (.docx)* faylini yuklab olishingiz mumkin.\n\n` +
         `📋 *Xizmatlar:*\n` +
         `1. *Kurs ishi* — Titul, reja, kirish (dolzarblik, ilmiy apparat), 3 ta bob, statistik jadval, xulosa va 15+ adabiyotlar.\n` +
         `2. *Referat / Mustaqil ish* — 3-5, 5-8 yoki 10-15 betlik akademik referatlar.\n` +
@@ -662,9 +664,9 @@ if (docnovaAiBot) {
     if (!ctx.from) return;
     await setBotSession(ctx.from.id, { type: "pdf_to_word", step: "pdf_wait" });
     await ctx.reply(
-      `📄 *PDF dan Word (.doc) ga o'tkazish*\n\n` +
+      `📄 *PDF dan Word (.docx) ga o'tkazish*\n\n` +
         `Marhamat, o'zingizdagi *.pdf* faylni shu chatga yuboring (maksimal 20 MB).\n\n` +
-        `🤖 Bot PDF ichidagi barcha matnlarni o'qib olib, sizga tayyor *Microsoft Word (.doc)* formatida qaytarib beradi!`,
+        `🤖 Bot PDF ichidagi barcha matnlarni o'qib olib, sizga tayyor *Microsoft Word (.docx)* formatida qaytarib beradi!`,
       { parse_mode: "Markdown" }
     );
   });
@@ -1712,10 +1714,9 @@ if (docnovaAiBot) {
     const { snapshot, targetVersion } = revertResult;
 
     // Generate Word document Buffer from reverted snapshot
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: snapshot.topic,
       bodyContent: snapshot.markdown,
-      workType: snapshot.workType,
       subject: snapshot.subject,
     });
 
@@ -1727,8 +1728,8 @@ if (docnovaAiBot) {
       selectedPart: undefined,
     });
 
-    await ctx.replyWithDocument(new InputFile(buffer, snapshot.fileName || "Hujjat.doc"), {
-      caption: `⏪ *Hujjat avvalgi v${targetVersion} versiyasiga muvaffaqiyatli qaytarildi!*\n\n📌 *Mavzu:* ${snapshot.topic}\n📄 *Format:* Microsoft Word (.doc)`,
+    await ctx.replyWithDocument(new InputFile(buffer, docxFileName(snapshot.fileName)), {
+      caption: `⏪ *Hujjat avvalgi v${targetVersion} versiyasiga muvaffaqiyatli qaytarildi!*\n\n📌 *Mavzu:* ${snapshot.topic}\n📄 *Format:* Microsoft Word (.docx)`,
       parse_mode: "Markdown",
     });
 
@@ -1741,7 +1742,7 @@ if (docnovaAiBot) {
   });
 
   // =========================================================================
-  // DOCUMENT MESSAGE HANDLER (PDF to Word .doc Conversion directly in Bot)
+  // DOCUMENT MESSAGE HANDLER (PDF to Word .docx Conversion directly in Bot)
   // =========================================================================
   docnovaAiBot.on("message:document", async (ctx) => {
     if (!ctx.from || !ctx.message?.document) return;
@@ -1752,7 +1753,7 @@ if (docnovaAiBot) {
 
     if (!isPdf) {
       await ctx.reply(
-        "⚠️ Iltimos, faqat *.pdf* formatidagi fayl yuboring. Bot PDF fayl ichidagi matnlarni o'qib, *Microsoft Word (.doc)* formatiga o'girib beradi.",
+        "⚠️ Iltimos, faqat *.pdf* formatidagi fayl yuboring. Bot PDF fayl ichidagi matnlarni o'qib, *Microsoft Word (.docx)* formatiga o'girib beradi.",
         { parse_mode: "Markdown" }
       );
       return;
@@ -1767,7 +1768,7 @@ if (docnovaAiBot) {
     if (!lock.acquired) return;
 
     try {
-      await ctx.reply(`⏳ *«${fileName}» o'qilmoqda va Word (.doc) formatiga o'tkazilmoqda...*`, {
+      await ctx.reply(`⏳ *«${fileName}» o'qilmoqda va Word (.docx) formatiga o'tkazilmoqda...*`, {
         parse_mode: "Markdown",
       });
 
@@ -1802,22 +1803,21 @@ if (docnovaAiBot) {
       const cleanBaseName = fileName
         .replace(/\.pdf$/i, "")
         .replace(/[^a-zA-Z0-9_\-\u0400-\u04FF]/g, "_");
-      const wordBuffer = generateWordDocumentBuffer({
+      const wordBuffer = await createTextDocxBuffer(extractedText, {
         title: cleanBaseName || "PDF_to_Word",
-        bodyContent: `# ${fileName.replace(/\.pdf$/i, "")}\n\n${extractedText}`,
-        workType: "PDF dan Word ga o'tkazilgan hujjat",
+        heading: fileName.replace(/\.pdf$/i, ""),
       });
 
       const wordCount = extractedText.split(/\s+/).filter(Boolean).length;
-      const outFileName = `${cleanBaseName || "DocNova_Converted"}.doc`;
+      const outFileName = `${cleanBaseName || "DocNova_Converted"}.docx`;
 
       await ctx.replyWithDocument(new InputFile(wordBuffer, outFileName), {
         caption:
-          `✅ *PDF muvaffaqiyatli Word (.doc) formatiga o'tkazildi!*\n\n` +
+          `✅ *PDF muvaffaqiyatli Word (.docx) formatiga o'tkazildi!*\n\n` +
           `📄 *Asl fayl:* ${fileName}\n` +
           `📑 *Sahifalar:* ${pdfData?.numpages || 1} bet\n` +
           `📝 *So'zlar soni:* ${wordCount.toLocaleString()} ta so'z\n` +
-          `🏛 *Format:* Microsoft Word (.doc)`,
+          `🏛 *Format:* Microsoft Word (.docx)`,
         parse_mode: "Markdown",
       });
 
@@ -1936,12 +1936,13 @@ if (docnovaAiBot) {
       return;
     }
 
-    if (text === "📄 PDF → Word (.doc)") {
+    // Keyboards sent before the change still say ".doc".
+    if (text === "📄 PDF → Word (.docx)" || text === "📄 PDF → Word (.doc)") {
       await setBotSession(tgId, { type: "pdf_to_word", step: "pdf_wait" });
       await ctx.reply(
-        `📄 *PDF dan Word (.doc) ga o'tkazish*\n\n` +
+        `📄 *PDF dan Word (.docx) ga o'tkazish*\n\n` +
           `Marhamat, o'zingizdagi *.pdf* faylni shu chatga yuboring (maksimal 20 MB).\n\n` +
-          `🤖 Bot PDF ichidagi barcha matnlarni o'qib olib, sizga tayyor *Microsoft Word (.doc)* formatida qaytarib beradi!`,
+          `🤖 Bot PDF ichidagi barcha matnlarni o'qib olib, sizga tayyor *Microsoft Word (.docx)* formatida qaytarib beradi!`,
         { parse_mode: "Markdown" }
       );
       return;
@@ -2804,10 +2805,9 @@ if (docnovaAiBot) {
         return;
       }
 
-      const buffer = generateWordDocumentBuffer({
+      const buffer = await generateWordDocumentBuffer({
         title: snapshot.topic,
         bodyContent: snapshot.markdown,
-        workType: snapshot.workType,
         subject: snapshot.subject,
       });
 
@@ -2820,13 +2820,13 @@ if (docnovaAiBot) {
 
       // 4. Send document with safe Markdown error fallback
       try {
-        await ctx.replyWithDocument(new InputFile(buffer, snapshot.fileName || "Hujjat.doc"), {
-          caption: `📄 *${snapshot.topic}*\nFormat: Microsoft Word (.doc)`,
+        await ctx.replyWithDocument(new InputFile(buffer, docxFileName(snapshot.fileName)), {
+          caption: `📄 *${snapshot.topic}*\nFormat: Microsoft Word (.docx)`,
           parse_mode: "Markdown",
         });
       } catch {
-        await ctx.replyWithDocument(new InputFile(buffer, snapshot.fileName || "Hujjat.doc"), {
-          caption: `Hujjat: ${snapshot.topic}\nFormat: Microsoft Word (.doc)`,
+        await ctx.replyWithDocument(new InputFile(buffer, docxFileName(snapshot.fileName)), {
+          caption: `Hujjat: ${snapshot.topic}\nFormat: Microsoft Word (.docx)`,
         });
       }
 

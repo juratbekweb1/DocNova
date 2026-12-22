@@ -1,5 +1,6 @@
 import { Bot, InlineKeyboard, Keyboard } from "grammy";
 import crypto from "crypto";
+import { buildAcademicDocxBuffer } from "@/lib/academic-docx-exporter";
 import { prisma } from "@/lib/prisma";
 
 const botToken = process.env.DOCNOVA_AI_BOT_TOKEN;
@@ -190,7 +191,7 @@ export async function getLinkedUser(telegramId: string | number) {
 export function getMainReplyKeyboard() {
   return new Keyboard()
     .text("🎓 Talabalar uchun")
-    .text("📄 PDF → Word (.doc)")
+    .text("📄 PDF → Word (.docx)")
     .row()
     .text("💎 Tarif va limitlar")
     .text("👤 Mening akkauntim")
@@ -212,7 +213,7 @@ export function getStudentInlineMenu() {
     .text("✍️ Insho / Esse", "wiz_essay")
     .text("📝 Imtihon biletlari", "wiz_exam")
     .row()
-    .text("📄 PDF → Word (.doc)", "wiz_pdf_to_word")
+    .text("📄 PDF → Word (.docx)", "wiz_pdf_to_word")
     .text("💬 Fikr bildirish", "wiz_feedback")
     .row()
     .text("❌ Bekor qilish", "wiz_cancel");
@@ -364,226 +365,19 @@ export function getRegenConfirmKeyboard() {
     .text("⬅️ Orqaga", "ed_menu");
 }
 
-function formatInlineMd(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-    .replace(/__(.*?)__/g, "<strong>$1</strong>")
-    .replace(/\*(.*?)\*/g, "<em>$1</em>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>");
-}
-
-/**
- * Converts Markdown academic content to clean, multi-page HTML for Microsoft Word (.doc) export.
- * Supports explicit page breaks (---), Markdown tables, headings, lists, and GOST paragraphs.
- */
-export function markdownToWordHtml(markdown: string): string {
-  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
-  const resultLines: string[] = [];
-  let inTable = false;
-  let tableRows: string[][] = [];
-
-  const flushTable = () => {
-    if (tableRows.length === 0) return;
-    let tableHtml = "<table><thead><tr>";
-    const headers = tableRows[0];
-    headers.forEach((h) => {
-      tableHtml += `<th>${formatInlineMd(h)}</th>`;
-    });
-    tableHtml += "</tr></thead><tbody>";
-    tableRows.slice(1).forEach((row) => {
-      tableHtml += "<tr>";
-      row.forEach((cell) => {
-        tableHtml += `<td>${formatInlineMd(cell)}</td>`;
-      });
-      tableHtml += "</tr>";
-    });
-    tableHtml += "</tbody></table>";
-    resultLines.push(tableHtml);
-    tableRows = [];
-    inTable = false;
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-
-    // Table detection
-    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
-      const cells = trimmed
-        .slice(1, -1)
-        .split("|")
-        .map((c) => c.trim());
-      if (cells.every((c) => /^:?-+:?$/.test(c))) {
-        continue;
-      }
-      inTable = true;
-      tableRows.push(cells);
-      continue;
-    } else if (inTable) {
-      flushTable();
-    }
-
-    if (!trimmed) {
-      continue;
-    }
-
-    // Page break marker (--- or ===PAGE_BREAK===)
-    if (
-      trimmed === "---" ||
-      trimmed === "***" ||
-      trimmed === "___" ||
-      trimmed === "<!-- PAGE_BREAK -->"
-    ) {
-      resultLines.push(
-        `<br clear="all" style="page-break-before:always; mso-break-type:page-break" />`
-      );
-      continue;
-    }
-
-    // Headings (always rendered as standalone block elements, never glued to adjacent text)
-    if (trimmed.startsWith("# ")) {
-      resultLines.push(`<h1>${formatInlineMd(trimmed.slice(2).trim())}</h1>`);
-      continue;
-    }
-    if (trimmed.startsWith("## ")) {
-      resultLines.push(`<h2>${formatInlineMd(trimmed.slice(3).trim())}</h2>`);
-      continue;
-    }
-    if (trimmed.startsWith("### ")) {
-      resultLines.push(`<h3>${formatInlineMd(trimmed.slice(4).trim())}</h3>`);
-      continue;
-    }
-    if (trimmed.startsWith("#### ")) {
-      resultLines.push(`<h4>${formatInlineMd(trimmed.slice(5).trim())}</h4>`);
-      continue;
-    }
-
-    // Unordered list items
-    if (/^[-*•]\s+/.test(trimmed)) {
-      resultLines.push(
-        `<p style="margin-left: 18pt; text-indent: -10pt; margin-bottom: 6pt;">• ${formatInlineMd(
-          trimmed.replace(/^[-*•]\s+/, "")
-        )}</p>`
-      );
-      continue;
-    }
-
-    // Numbered list items
-    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
-    if (numMatch) {
-      resultLines.push(
-        `<p style="margin-left: 18pt; text-indent: -12pt; margin-bottom: 6pt;">${numMatch[1]}. ${formatInlineMd(
-          numMatch[2]
-        )}</p>`
-      );
-      continue;
-    }
-
-    // Standard academic paragraph
-    resultLines.push(`<p>${formatInlineMd(trimmed)}</p>`);
-  }
-
-  if (inTable) {
-    flushTable();
-  }
-
-  return resultLines.join("\n");
-}
-
-/**
- * Builds a complete Word document (.doc) Buffer conforming to MOVSO RUz and GOST standards
- */
+/** Builds a real Word (.docx) file with the same GOST layout as the site's academic works. */
 export function generateWordDocumentBuffer(params: {
   title: string;
   bodyContent: string;
-  workType?: string;
   subject?: string;
-  studentName?: string;
-  university?: string;
-  year?: number;
-}): Buffer {
-  const formattedHtml = markdownToWordHtml(params.bodyContent);
-
-  const wordDocHTML = `
-    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head>
-      <meta charset="utf-8">
-      <title>${params.title}</title>
-      <!--[if gte mso 9]>
-      <xml>
-      <w:WordDocument>
-      <w:View>Print</w:View>
-      <w:Zoom>100</w:Zoom>
-      <w:DoNotOptimizeForBrowser/>
-      </w:WordDocument>
-      </xml>
-      <![endif]-->
-      <style>
-        @page Section1 {
-          size: 21.0cm 29.7cm;
-          margin: 3.0cm 1.5cm 2.0cm 2.5cm;
-          mso-header-margin: 36.0pt;
-          mso-footer-margin: 36.0pt;
-          mso-paper-source: 0;
-        }
-        div.Section1 { page: Section1; }
-        body {
-          font-family: 'Times New Roman', Times, serif;
-          font-size: 14pt;
-          line-height: 1.5;
-          color: #000000;
-          text-align: justify;
-        }
-        h1 {
-          font-size: 16pt;
-          font-weight: bold;
-          text-align: center;
-          text-transform: uppercase;
-          margin-top: 20pt;
-          margin-bottom: 14pt;
-        }
-        h2 {
-          font-size: 14pt;
-          font-weight: bold;
-          margin-top: 16pt;
-          margin-bottom: 8pt;
-        }
-        h3 {
-          font-size: 14pt;
-          font-weight: bold;
-          margin-top: 12pt;
-          margin-bottom: 6pt;
-        }
-        p {
-          text-indent: 1.25cm;
-          margin-top: 0;
-          margin-bottom: 8pt;
-          line-height: 1.5;
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-top: 12pt;
-          margin-bottom: 12pt;
-        }
-        th, td {
-          border: 1pt solid #000000;
-          padding: 6pt;
-          font-size: 12pt;
-        }
-        th {
-          background-color: #f1f5f9;
-          font-weight: bold;
-          text-align: center;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="Section1">
-        ${formattedHtml}
-      </div>
-    </body>
-    </html>
-  `;
-
-  return Buffer.from(wordDocHTML, "utf-8");
+}): Promise<Buffer> {
+  return buildAcademicDocxBuffer({
+    markdown: params.bodyContent,
+    title: params.title,
+    subject: params.subject,
+  });
 }
+
+/** Works saved before the bot made .docx files still carry an old .doc name. */
+export const docxFileName = (name?: string) =>
+  name ? name.replace(/\.docx?$/i, "") + ".docx" : "Hujjat.docx";

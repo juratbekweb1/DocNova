@@ -6,6 +6,13 @@ import { PencilRuler, Sparkles, Loader2, Copy, Eraser, FileDown } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { UpgradeModal } from "@/components/modals/upgrade-modal";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DOCX_MIME,
+  StaleBuildError,
+  deliverFile,
+  importWithRetry,
+  inAppHint,
+} from "@/lib/pdf-export";
 
 export default function AiWriterPage() {
   useRecentTool("ai-writer", "AI Writer", "Tools Hub", "/tools/ai-writer");
@@ -62,24 +69,26 @@ export default function AiWriterPage() {
     toast({ title: "Nusxalandi!", description: "Matn xotiraga nusxalandi." });
   };
 
-  const downloadWordDoc = () => {
+  const downloadWordDoc = async () => {
     if (!result) return;
-    const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-    <head><meta charset='utf-8'><title>DocNova AI Writer</title><style>
-      body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #111; }
-      h1, h2, h3 { color: #000; }
-    </style></head><body>`;
-    const footer = "</body></html>";
-    const formattedHtml = result.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br/>");
-    const sourceHTML = header + `<p>${formattedHtml}</p>` + footer;
-    const source = "data:application/vnd.ms-word;charset=utf-8," + encodeURIComponent(sourceHTML);
-    const fileDownload = document.createElement("a");
-    document.body.appendChild(fileDownload);
-    fileDownload.href = source;
-    fileDownload.download = `DocNova_Writer_${Date.now()}.doc`;
-    fileDownload.click();
-    document.body.removeChild(fileDownload);
-    toast({ title: "Yuklab olindi", description: "Hujjat Word (.doc) formatida saqlandi." });
+    try {
+      const { createTextDocx } = await importWithRetry(() => import("@/lib/text-docx"));
+      const blob = await createTextDocx(result, { title: "DocNova AI Writer", markdown: true });
+      const delivered = await deliverFile(blob, `DocNova_Writer_${Date.now()}.docx`, DOCX_MIME);
+      if (delivered !== "cancelled") {
+        toast({
+          title: "Yuklab olindi",
+          description: inAppHint() ?? "Hujjat Word (.docx) formatida saqlandi.",
+        });
+      }
+    } catch (err) {
+      console.error("Word export failed:", err);
+      toast({
+        title: "Word faylni yaratib bo'lmadi",
+        description: err instanceof StaleBuildError ? err.message : "Qayta urinib ko'ring.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -178,7 +187,7 @@ export default function AiWriterPage() {
                   onClick={downloadWordDoc}
                   className="border-border h-8"
                 >
-                  <FileDown className="mr-1.5 h-4 w-4" /> Word (.doc)
+                  <FileDown className="mr-1.5 h-4 w-4" /> Word (.docx)
                 </Button>
                 <Button
                   variant="outline"

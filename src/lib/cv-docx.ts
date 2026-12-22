@@ -13,11 +13,16 @@ import {
 import type { CvData } from "@/lib/cv-draft";
 import { applyUzScript, type UzScript } from "@/lib/uzbek-new-alphabet";
 
+export type CvHeadings = Record<
+  "summary" | "experience" | "education" | "skills" | "languages",
+  string
+>;
+
 export interface CvDocxOptions {
   /** Hex colour of the name line and section headings, without "#". */
   accent?: string;
-  /** Section titles; the classic templates use English ones on screen too. */
-  headings?: "uz" | "en";
+  /** Section titles, or a language: the classic templates use English ones on screen too. */
+  headings?: "uz" | "en" | CvHeadings;
   /** Spelling of Uzbek text, as the page shows it. */
   uzScript?: UzScript;
 }
@@ -83,7 +88,12 @@ export function buildCvDocument(
   { accent = "0F172A", headings = "uz", uzScript = "old" }: CvDocxOptions = {}
 ): Document {
   const cv = applyUzScript(source, uzScript);
-  const titles = headings === "uz" ? applyUzScript(HEADINGS.uz, uzScript) : HEADINGS.en;
+  const titles =
+    typeof headings === "object"
+      ? headings
+      : headings === "uz"
+        ? applyUzScript(HEADINGS.uz, uzScript)
+        : HEADINGS.en;
   const { personalInfo } = cv;
   const children: Paragraph[] = [];
 

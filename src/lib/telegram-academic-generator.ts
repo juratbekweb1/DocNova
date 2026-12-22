@@ -153,7 +153,6 @@ export async function generateCourseworkDoc(params: {
     };
   }
 
-  const currentYear = new Date().getFullYear();
   const subjectName = params.subject || "Umumkasbiy va mutaxassislik fanlari";
   const authorName = params.studentName || "DocNova talabasi";
   const parsedPages = Math.max(10, Math.min(300, parseInt(params.pageCount || "25", 10) || 25));
@@ -185,13 +184,10 @@ export async function generateCourseworkDoc(params: {
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `Kurs_Ishi_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Kurs ishi",
       subject: subjectName,
-      studentName: authorName,
-      year: currentYear,
     });
 
     if (!Buffer.isBuffer(buffer) || buffer.length < 500) {
@@ -199,14 +195,14 @@ export async function generateCourseworkDoc(params: {
     }
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `Kurs_Ishi_${safeTopic}_${gen.pagesCount}bet_DocNova.doc`;
+    const fileName = `Kurs_Ishi_${safeTopic}_${gen.pagesCount}bet_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `📘 *Kurs ishi muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📚 *Fan:* ${subjectName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.doc)\n🏛 *Standart:* MOVSO RUz / GOST\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `📘 *Kurs ishi muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📚 *Fan:* ${subjectName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.docx)\n🏛 *Standart:* MOVSO RUz / GOST\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_COURSEWORK_GEN_ERR]", err);
@@ -240,7 +236,6 @@ export async function generateReferatDoc(params: {
     };
   }
 
-  const currentYear = new Date().getFullYear();
   const subjectName = params.subject || "Umumta'lim fanlari";
   const authorName = params.studentName || "DocNova talabasi";
   const isRu = params.language === "ru";
@@ -288,13 +283,10 @@ export async function generateReferatDoc(params: {
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `Referat_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Referat / Mustaqil ish",
       subject: subjectName,
-      studentName: authorName,
-      year: currentYear,
     });
 
     if (!Buffer.isBuffer(buffer) || buffer.length < 500) {
@@ -302,14 +294,14 @@ export async function generateReferatDoc(params: {
     }
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `Referat_${safeTopic}_${gen.pagesCount}bet_DocNova.doc`;
+    const fileName = `Referat_${safeTopic}_${gen.pagesCount}bet_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `📑 *Referat / Mustaqil ish tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📚 *Fan:* ${subjectName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.doc)\n🏛 *Standart:* MOVSO RUz / GOST\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `📑 *Referat / Mustaqil ish tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📚 *Fan:* ${subjectName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.docx)\n🏛 *Standart:* MOVSO RUz / GOST\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_REFERAT_GEN_ERR]", err);
@@ -341,7 +333,6 @@ export async function generateBmiDoc(params: {
     };
   }
 
-  const currentYear = new Date().getFullYear();
   const specialtyName = params.specialty || "Axborot texnologiyalari va iqtisodiyot";
   const authorName = params.studentName || "Bitiruvchi talaba";
   const parsedPages = Math.max(20, Math.min(350, parseInt(params.pageCount || "70", 10) || 70));
@@ -373,13 +364,10 @@ export async function generateBmiDoc(params: {
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `BMI_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Bitiruv Malakaviy Ishi (BMI)",
       subject: specialtyName,
-      studentName: authorName,
-      year: currentYear,
     });
 
     if (!Buffer.isBuffer(buffer) || buffer.length < 500) {
@@ -387,14 +375,14 @@ export async function generateBmiDoc(params: {
     }
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `BMI_${safeTopic}_${gen.pagesCount}bet_DocNova.doc`;
+    const fileName = `BMI_${safeTopic}_${gen.pagesCount}bet_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `🎓 *Bitiruv malakaviy ishi (BMI) tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n🏛 *Yo'nalish:* ${specialtyName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.doc)\n📚 *Tarkib:* Titul, Mundarija, Kirish, 3 ta Bob, Jadval, Xulosa, Adabiyotlar\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `🎓 *Bitiruv malakaviy ishi (BMI) tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n🏛 *Yo'nalish:* ${specialtyName}\n📏 *Hajm:* ${gen.pagesCount} bet (to'liq sahifalangan)\n📄 *Format:* Microsoft Word (.docx)\n📚 *Tarkib:* Titul, Mundarija, Kirish, 3 ta Bob, Jadval, Xulosa, Adabiyotlar\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_BMI_GEN_ERR]", err);
@@ -464,21 +452,20 @@ Format: Markdown ko'rinishida aniq sarlavhalar bilan yozing.`;
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `Taqdimot_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Taqdimot va Ma'ruza Matni",
     });
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `Taqdimot_${safeTopic}_DocNova.doc`;
+    const fileName = `Taqdimot_${safeTopic}_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `📊 *Taqdimot (slaydlar) muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📑 *Slaydlar soni:* ${count} ta\n🎙 *Tarkib:* Har bir slayd mazmuni + Spiker nutqi (Speaker Notes)\n📄 *Format:* Microsoft Word (.doc)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `📊 *Taqdimot (slaydlar) muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📑 *Slaydlar soni:* ${count} ta\n🎙 *Tarkib:* Har bir slayd mazmuni + Spiker nutqi (Speaker Notes)\n📄 *Format:* Microsoft Word (.docx)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_PRES_GEN_ERR]", err);
@@ -540,21 +527,20 @@ Format: Markdown formatida ravon va jozibali o'zbek tilida yozing.`;
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `Insho_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Insho / Esse",
     });
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `Insho_${safeTopic}_DocNova.doc`;
+    const fileName = `Insho_${safeTopic}_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `✍️ *Insho / Esse muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📄 *Format:* Microsoft Word (.doc)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `✍️ *Insho / Esse muvaffaqiyatli tayyorlandi!*\n\n📌 *Mavzu:* ${params.topic}\n📄 *Format:* Microsoft Word (.docx)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_ESSAY_GEN_ERR]", err);
@@ -615,21 +601,20 @@ Format: Markdown ko'rinishida yozing.`;
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: `Imtihon_Biletlari_${params.topic.slice(0, 30)}`,
       bodyContent: content,
-      workType: "Imtihon biletlari va konspekt",
     });
 
     const safeTopic = params.topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `Imtihon_${safeTopic}_DocNova.doc`;
+    const fileName = `Imtihon_${safeTopic}_DocNova.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `📝 *Imtihon biletlari va yechimlari tayyorlandi!*\n\n📌 *Fan / Mavzu:* ${params.topic}\n📚 *Tarkib:* 10 ta asosiy bilet savoli va batafsil javoblar\n📄 *Format:* Microsoft Word (.doc)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `📝 *Imtihon biletlari va yechimlari tayyorlandi!*\n\n📌 *Fan / Mavzu:* ${params.topic}\n📚 *Tarkib:* 10 ta asosiy bilet savoli va batafsil javoblar\n📄 *Format:* Microsoft Word (.docx)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_EXAM_GEN_ERR]", err);
@@ -703,22 +688,21 @@ QAT'IY TALABLAR:
     });
 
     const topic = params.topic || "Akademik_Hujjat";
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: topic,
       bodyContent: content,
-      workType: params.workType,
       subject: params.subject,
     });
 
     const safeTopic = topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `${params.workType ? params.workType.replace(/\s+/g, "_") : "Hujjat"}_${safeTopic}_Tahrirlangan.doc`;
+    const fileName = `${params.workType ? params.workType.replace(/\s+/g, "_") : "Hujjat"}_${safeTopic}_Tahrirlangan.docx`;
 
     return {
       success: true,
       docBuffer: buffer,
       fileName,
       markdownContent: content,
-      summaryText: `✍️ *Hujjat talabingiz asosida qayta tahrirlandi!*\n\n📌 *Talab:* _"${params.instruction.slice(0, 60)}${params.instruction.length > 60 ? "..." : ""}"_\n📄 *Format:* Microsoft Word (.doc)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+      summaryText: `✍️ *Hujjat talabingiz asosida qayta tahrirlandi!*\n\n📌 *Talab:* _"${params.instruction.slice(0, 60)}${params.instruction.length > 60 ? "..." : ""}"_\n📄 *Format:* Microsoft Word (.docx)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
     };
   } catch (err) {
     console.error("[TELEGRAM_REWRITE_ERR]", err);
@@ -843,22 +827,21 @@ ${params.currentMarkdown}`;
   }
 
   const topic = params.topic || "Akademik_Hujjat";
-  const buffer = generateWordDocumentBuffer({
+  const buffer = await generateWordDocumentBuffer({
     title: topic,
     bodyContent: newMarkdown,
-    workType: params.workType,
     subject: params.subject,
   });
 
   const safeTopic = topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-  const fileName = `${safeTopic}_Qism_Yangilandi.doc`;
+  const fileName = `${safeTopic}_Qism_Yangilandi.docx`;
 
   return {
     success: true,
     docBuffer: buffer,
     fileName,
     markdownContent: newMarkdown,
-    summaryText: `📝 *«${targetSection?.label || params.sectionKey}» bo'limi muvaffaqiyatli yangilandi!*\n\n📌 *Talab:* _"${params.sectionInstruction.slice(0, 60)}"_\n📄 *Format:* Microsoft Word (.doc)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
+    summaryText: `📝 *«${targetSection?.label || params.sectionKey}» bo'limi muvaffaqiyatli yangilandi!*\n\n📌 *Talab:* _"${params.sectionInstruction.slice(0, 60)}"_\n📄 *Format:* Microsoft Word (.docx)\n⏱ *Vaqt:* ${Math.round((Date.now() - startTime) / 1000)} soniya`,
   };
 }
 
@@ -949,15 +932,14 @@ export async function adjustAcademicLength(params: {
       requestDurationMs: Date.now() - startTime,
     });
 
-    const buffer = generateWordDocumentBuffer({
+    const buffer = await generateWordDocumentBuffer({
       title: topic,
       bodyContent: gen.markdown,
-      workType: workTypeLabel,
       subject,
     });
 
     const safeTopic = topic.replace(/[^a-zA-Z0-9\u0400-\u04FF]/g, "_").slice(0, 30);
-    const fileName = `${workTypeLabel.replace(/\s+/g, "_")}_${safeTopic}_${gen.pagesCount}bet.doc`;
+    const fileName = `${workTypeLabel.replace(/\s+/g, "_")}_${safeTopic}_${gen.pagesCount}bet.docx`;
 
     return {
       success: true,
