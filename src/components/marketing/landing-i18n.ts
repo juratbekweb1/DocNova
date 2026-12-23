@@ -287,6 +287,11 @@ const uz = {
     },
     rights: "Barcha huquqlar himoyalangan.",
   },
+  greeting: {
+    title: "Yangi yilda yangi omadlar tilaymiz!",
+    body: "DocNova’ga xush kelibsiz. O‘qishingizda va barcha ishlaringizda omad yor bo‘lsin!",
+    button: "Rahmat, boshladik",
+  },
   pricing: {
     monthly: "Oylik",
     yearly: "Yillik",
@@ -630,6 +635,11 @@ const ru: LandingCopy = {
     },
     rights: "Все права защищены.",
   },
+  greeting: {
+    title: "Желаем новых удач в новом году!",
+    body: "Добро пожаловать в DocNova. Пусть удача сопутствует вам в учёбе и во всех делах!",
+    button: "Спасибо, начнём",
+  },
   pricing: {
     monthly: "Помесячно",
     yearly: "Ежегодно",
@@ -971,6 +981,11 @@ const en: LandingCopy = {
     },
     rights: "All rights reserved.",
   },
+  greeting: {
+    title: "Wishing you new luck in the New Year!",
+    body: "Welcome to DocNova. May your studies and everything you do go well!",
+    button: "Thanks, let’s start",
+  },
   pricing: {
     monthly: "Monthly",
     yearly: "Yearly",
@@ -1301,6 +1316,11 @@ const tr: LandingCopy = {
       company: ["Fiyatlandırma", "Yardım merkezi", "Arkadaşlarını davet et", "Gizlilik politikası"],
     },
     rights: "Tüm hakları saklıdır.",
+  },
+  greeting: {
+    title: "Yeni yılda yeni şanslar dileriz!",
+    body: "DocNova’ya hoş geldiniz. Derslerinizde ve tüm işlerinizde şans sizinle olsun!",
+    button: "Teşekkürler, başlayalım",
   },
   pricing: {
     monthly: "Aylık",

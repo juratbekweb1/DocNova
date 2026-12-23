@@ -13,6 +13,7 @@ import {
   Leaf,
   Library,
   LogIn,
+  MessageSquareHeart,
   MessageSquarePlus,
   PenLine,
   Sparkles,
@@ -25,6 +26,7 @@ import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/ai/chat-turns";
 import { NovaStar } from "@/components/holiday/nova-star";
 import { StarFir } from "@/components/holiday/star-fir";
 import { useHoliday } from "@/components/holiday/use-holiday";
+import { openFeedback } from "@/components/modals/feedback-widget";
 import { cn } from "@/lib/utils";
 import styles from "./ai-chat.module.css";
 
@@ -207,16 +209,28 @@ export default function AiChatPage() {
               </p>
             </div>
           </div>
-          {messages.length > 0 && (
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={newChat}
-              className="border-border bg-surface-elevated text-foreground hover:bg-border/50 flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors sm:text-sm"
+              onClick={openFeedback}
+              title="Kamchilik yoki taklif bildirish"
+              aria-label="Fikr bildirish"
+              className="text-foreground-secondary hover:bg-surface-elevated hover:text-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:text-sm"
             >
-              <MessageSquarePlus className="text-gilt h-4 w-4" />
-              <span className="hidden sm:inline">Yangi suhbat</span>
+              <MessageSquareHeart className="text-primary h-4 w-4" />
+              <span className="hidden sm:inline">Fikr bildirish</span>
             </button>
-          )}
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={newChat}
+                className="border-border bg-surface-elevated text-foreground hover:bg-border/50 flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors sm:text-sm"
+              >
+                <MessageSquarePlus className="text-gilt h-4 w-4" />
+                <span className="hidden sm:inline">Yangi suhbat</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

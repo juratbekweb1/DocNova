@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { MessageSquarePlus, X, Send, Loader2, CheckCircle2, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -12,6 +12,11 @@ const CATEGORIES = [
   { id: "💳 To'lov / Limit", label: "💳 To'lov / Limit" },
 ];
 
+const OPEN_EVENT = "docnova:open-feedback";
+
+/** Lets a page with its own feedback button open the form. */
+export const openFeedback = () => window.dispatchEvent(new Event(OPEN_EVENT));
+
 export function FeedbackWidget() {
   const pathname = usePathname();
   const { toast } = useToast();
@@ -22,6 +27,12 @@ export function FeedbackWidget() {
   const [contact, setContact] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,26 +87,24 @@ export function FeedbackWidget() {
     }
   };
 
-  const isChatPage = pathname?.startsWith("/chat");
+  // AI Chat has the button in its header: a floating one covers the question box.
+  const isChatPage = pathname === "/ai-chat";
 
   return (
     <div className="print:hidden">
-      {/* Floating Trigger Button: Repositioned away from chat input on mobile chat pages */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className={`border-primary/40 bg-surface/90 text-foreground hover:border-primary hover:bg-primary/10 z-40 flex cursor-pointer items-center gap-2 rounded-full border p-3 text-xs font-bold shadow-xl backdrop-blur transition-all hover:scale-105 sm:px-4 sm:py-2.5 ${
-          isChatPage
-            ? "fixed top-20 right-4 sm:top-24 sm:right-6"
-            : "fixed bottom-4 left-4 sm:bottom-5 sm:left-5"
-        }`}
-        title="Kamchilik yoki taklif bildirish"
-        aria-label="Fikr bildirish"
-      >
-        <MessageSquarePlus className="text-primary h-4 w-4" />
-        {/* Phones get a round icon button, so it does not cover the text under it. */}
-        <span className="hidden sm:inline">Fikr bildirish</span>
-      </button>
+      {!isChatPage && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="border-primary/40 bg-surface/90 text-foreground hover:border-primary hover:bg-primary/10 fixed bottom-4 left-4 z-40 flex cursor-pointer items-center gap-2 rounded-full border p-3 text-xs font-bold shadow-xl backdrop-blur transition-all hover:scale-105 sm:bottom-5 sm:left-5 sm:px-4 sm:py-2.5"
+          title="Kamchilik yoki taklif bildirish"
+          aria-label="Fikr bildirish"
+        >
+          <MessageSquarePlus className="text-primary h-4 w-4" />
+          {/* Phones get a round icon button, so it does not cover the text under it. */}
+          <span className="hidden sm:inline">Fikr bildirish</span>
+        </button>
+      )}
 
       {/* Modal Overlay */}
       {isOpen && (

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
+import { NewYearGreeting } from "@/components/holiday/new-year-greeting";
 import { Snow } from "@/components/holiday/snow";
 import { Toaster } from "@/components/ui/toaster";
 import { LimitPaywallModal } from "@/components/modals/limit-paywall-modal";
@@ -78,6 +79,7 @@ export function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
       </main>
       <LimitPaywallModal />
       <FeedbackWidget />
+      <NewYearGreeting />
       <Toaster />
       {/* Top Sonner Toaster for Color-Coded Notifications */}
       <SonnerToaster
