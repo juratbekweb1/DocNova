@@ -2,23 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Crown,
-  Gift,
-  GraduationCap,
-  Lock,
-  Minus,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { NovaStar } from "@/components/ui/nova-star";
 import { cn, formatUzs } from "@/lib/utils";
 import { useLanguage } from "@/components/providers/language-provider";
 import { usePromo } from "@/hooks/use-promo";
 import { NEW_YEAR_PROMO, PLAN_PRICES, planPrice } from "@/lib/billing/plan-prices";
 import { useLandingCopy } from "./landing-i18n";
-import styles from "./pricing-3d.module.css";
 
 type DbPlan = {
   slug: string;
@@ -26,10 +15,8 @@ type DbPlan = {
   priceMonthly: number;
 };
 
-type Tone = "free" | "pro" | "premium";
-
 type Plan = {
-  tone: Tone;
+  slug: "free" | "pro" | "premium";
   title: string;
   description: string;
   price: number;
@@ -37,42 +24,21 @@ type Plan = {
   oldPrice?: number;
   period: string;
   note: React.ReactNode;
-  listLabel: string;
-  features: { name: string; included: boolean }[];
+  /** The plan's lines; the first six state a limit each, in the order of `limits`. */
+  lines: string[];
   cta: string;
   ctaHref: string;
-  icon: React.ReactNode;
 };
+
+const DAY_MS = 86_400_000;
 
 const DEFAULT_PRICES = {
   pro: { ...PLAN_PRICES.pro, works: 30 },
   premium: { ...PLAN_PRICES.premium, works: 100 },
 };
 
-/** Puts the first number of a feature line ("Oyiga 30 ta …") in bold. */
-function highlightNumber(text: string) {
-  const match = text.match(/\d[\d\s.,]*/);
-  if (!match || match.index === undefined) return text;
-  const end = match.index + match[0].trimEnd().length;
-  return (
-    <>
-      {text.slice(0, match.index)}
-      <strong>{text.slice(match.index, end)}</strong>
-      {text.slice(end)}
-    </>
-  );
-}
-
-function tiltCard(event: React.MouseEvent<HTMLElement>, tone: Tone) {
-  if (!window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const card = event.currentTarget;
-  const rect = card.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width - 0.5;
-  const y = (event.clientY - rect.top) / rect.height - 0.5;
-  const lift = tone === "pro" ? "translateZ(40px) scale(1.03)" : "";
-  card.style.transform = `${lift} rotateY(${x * 14}deg) rotateX(${-y * 10}deg) translateZ(30px)`;
-}
+/** "Oyiga 30 ta prezentatsiya" → "30". landing-i18n.test.ts keeps these equal to PLAN_LIMITS. */
+const limitOf = (line: string) => line.match(/\d+/)?.[0];
 
 export function PricingSection() {
   const { t } = useLanguage();
@@ -80,6 +46,8 @@ export function PricingSection() {
   const [isYearly, setIsYearly] = useState(false);
   const [dbPlans, setDbPlans] = useState<DbPlan[]>([]);
   const { applies: promo } = usePromo();
+  const [openedAt] = useState(() => Date.now());
+  const daysLeft = Math.max(1, Math.floor((NEW_YEAR_PROMO.endsAt.getTime() - openedAt) / DAY_MS));
   const cycle = isYearly ? "yearly" : "monthly";
 
   React.useEffect(() => {
@@ -125,19 +93,15 @@ export function PricingSection() {
       return (
         <>
           {p.promoNext}{" "}
-          <strong>
-            {formatUzs(fullPriceOf(slug))} {p.currency}
-          </strong>{" "}
-          {isYearly ? p.perYear : p.perMonth}
+          <span className="whitespace-nowrap">
+            {formatUzs(fullPriceOf(slug))} {p.currency} {isYearly ? p.perYear : p.perMonth}
+          </span>
         </>
       );
     }
     return (
       <>
-        {p.perWork}{" "}
-        <strong>
-          {formatUzs(monthly / DEFAULT_PRICES[slug].works)} {p.currency}
-        </strong>
+        {p.perWork} {formatUzs(monthly / DEFAULT_PRICES[slug].works)} {p.currency}
         {isYearly && ` · ${slug === "pro" ? p.yearlyPro : p.yearlyPremium}`}
       </>
     );
@@ -145,192 +109,202 @@ export function PricingSection() {
 
   const plans: Plan[] = [
     {
-      tone: "free",
+      slug: "free",
       title: t.freePlan || "Bepul",
       description: t.freePlanDesc || "Asosiy imkoniyatlar bilan tanishish uchun.",
       price: 0,
       period: "",
       note: `${p.forever} · ${p.noCard}`,
-      listLabel: p.included,
-      features: [
-        ...p.free.map((name) => ({ name, included: true })),
-        ...p.freeMissing.map((name) => ({ name, included: false })),
-      ],
+      lines: p.free,
       cta: p.startFree,
       ctaHref: "/register",
-      icon: <GraduationCap className="h-7 w-7" strokeWidth={2} />,
     },
     {
-      tone: "pro",
+      slug: "pro",
       title: t.proPlan || "Pro",
       description: t.proPlanDesc || "Har oy muntazam yozadigan talabalar uchun.",
       price: priceOf("pro"),
       oldPrice: promo ? fullPriceOf("pro") : undefined,
       period: isYearly ? p.perYear : p.perMonth,
       note: perWorkNote("pro"),
-      listLabel: p.everyMonth,
-      features: p.pro.map((name) => ({ name, included: true })),
+      lines: p.pro,
       cta: p.choosePro,
       ctaHref: `/checkout?plan=pro&cycle=${cycle}`,
-      icon: <Zap className="h-7 w-7" strokeWidth={2.2} />,
     },
     {
-      tone: "premium",
+      slug: "premium",
       title: t.premiumPlan || "Premium",
       description: t.premiumPlanDesc || "Eng yuqori oylik limitlar.",
       price: priceOf("premium"),
       oldPrice: promo ? fullPriceOf("premium") : undefined,
       period: isYearly ? p.perYear : p.perMonth,
       note: perWorkNote("premium"),
-      listLabel: p.everyMonth,
-      features: p.premium.map((name) => ({ name, included: true })),
+      lines: p.premium,
       cta: p.choosePremium,
       ctaHref: `/checkout?plan=premium&cycle=${cycle}`,
-      icon: <Crown className="h-7 w-7" strokeWidth={2} />,
     },
   ];
 
   return (
     <section
       id="pricing"
-      className="mx-auto w-full max-w-7xl scroll-mt-24 px-3 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-20 sm:px-8 sm:py-28 lg:px-10"
     >
-      <div className={styles.section}>
-        <div aria-hidden="true">
-          <div className={styles.stars} />
-          <div className={cn(styles.orb, styles.orbGold)} />
-          <div className={cn(styles.orb, styles.orbViolet)} />
-          <div className={cn(styles.orb, styles.orbCyan)} />
-          <div className={styles.ring} />
-          <div className={cn(styles.ring, styles.ringInner)} />
+      <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 className="font-display text-display-lg text-foreground max-w-[14em] text-balance">
+            {p.title}
+          </h2>
+          <p className="text-foreground-secondary mt-4 max-w-xl leading-relaxed">{p.subtitle}</p>
         </div>
 
-        <div className={styles.top}>
-          <span className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            {p.eyebrow}
-          </span>
-          <h2 className={styles.title}>{p.title}</h2>
-          <p className={styles.subtitle}>{p.subtitle}</p>
+        <div
+          role="radiogroup"
+          aria-label={p.period}
+          className="border-border bg-surface flex shrink-0 rounded-full border p-1"
+        >
+          {[
+            { yearly: false, label: p.monthly },
+            { yearly: true, label: p.yearly },
+          ].map((opt) => {
+            const active = isYearly === opt.yearly;
+            return (
+              <button
+                key={opt.label}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setIsYearly(opt.yearly)}
+                className={cn(
+                  "flex-1 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  active
+                    ? "bg-foreground text-background"
+                    : "text-foreground-secondary hover:text-foreground"
+                )}
+              >
+                {opt.label}
+                {opt.yearly && (
+                  <span className={cn("ml-1.5", !active && "text-gilt-700 dark:text-gilt-300")}>
+                    −20%
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-          {promo && (
-            <div className={styles.promo}>
-              <span className={styles.promoIcon} aria-hidden="true">
-                <Gift className="h-6 w-6" strokeWidth={2.2} />
-              </span>
-              <div>
-                <p className={styles.promoLabel}>{p.promoBadge}</p>
-                <p className={styles.promoTitle}>{p.promoTitle}</p>
-                <p className={styles.promoBody}>
-                  {p.promoBody} {p.promoTokens}
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div role="radiogroup" aria-label={p.period} className={styles.toggle}>
-            {[
-              { yearly: false, label: p.monthly },
-              { yearly: true, label: p.yearly },
-            ].map((opt) => {
-              const active = isYearly === opt.yearly;
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setIsYearly(opt.yearly)}
-                  className={cn(styles.toggleOption, active && styles.toggleActive)}
-                >
-                  {opt.label}
-                  {opt.yearly && <span className={styles.discount}>−20%</span>}
-                </button>
-              );
-            })}
+      {promo && (
+        <div className="border-gilt/30! bg-gilt/5 text-foreground-secondary mt-8 flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-[0.9375rem] sm:items-center sm:px-5">
+          <NovaStar className="text-gilt mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
+          <div className="flex-1 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <p>
+              <strong className="text-foreground font-semibold">
+                {p.promoBadge}: {p.promoTitle}.
+              </strong>{" "}
+              {p.promoTokens}
+            </p>
+            <p className="text-gilt-700 dark:text-gilt-300 mt-1 font-semibold whitespace-nowrap sm:mt-0">
+              {p.daysLeft.replace("{n}", String(daysLeft))}
+            </p>
           </div>
         </div>
+      )}
 
-        <div className={styles.stage}>
-          {plans.map((plan) => (
+      {/* "!" on border colours: globals.css sets one on every element, outside the layers. */}
+      {/* Rows are shared (subgrid), so prices, buttons and limits line up across the cards. */}
+      <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:grid-rows-[repeat(4,auto)] lg:gap-x-5 lg:gap-y-0">
+        {plans.map((plan) => {
+          const featured = plan.slug === "pro";
+          return (
             <article
-              key={plan.tone}
-              className={cn(styles.card, styles[plan.tone])}
-              onMouseMove={(event) => tiltCard(event, plan.tone)}
-              onMouseLeave={(event) => {
-                event.currentTarget.style.transform = "";
-              }}
+              key={plan.slug}
+              className={cn(
+                "bg-surface flex flex-col gap-5 rounded-3xl border p-6 transition-[border-color,translate] duration-300 sm:p-7 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:hover:-translate-y-1",
+                featured
+                  ? "border-gilt/60! from-gilt/10 order-first bg-linear-to-b to-transparent to-45% lg:order-none"
+                  : "border-border hover:border-border-strong!"
+              )}
             >
-              {plan.tone === "pro" && <div className={styles.ribbon}>★ {p.mostPopular}</div>}
-              <div className={styles.inner}>
-                <div className={styles.object} aria-hidden="true">
-                  <div className={styles.cube}>{plan.icon}</div>
-                  <div className={styles.cubeShadow} />
+              <div>
+                <div className="flex min-h-7 items-center justify-between gap-3">
+                  <h3 className="text-foreground text-xl font-semibold tracking-tight">
+                    {plan.title}
+                  </h3>
+                  {featured && (
+                    <span className="border-gilt/40! text-gilt-700 dark:text-gilt-300 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap">
+                      {p.mostPopular}
+                    </span>
+                  )}
                 </div>
+                <p className="text-foreground-secondary mt-2 text-sm leading-relaxed">
+                  {plan.description}
+                </p>
+              </div>
 
-                <h3 className={styles.name}>{plan.title}</h3>
-                <p className={styles.desc}>{plan.description}</p>
-
+              <div className="lg:self-end">
                 {plan.oldPrice !== undefined && (
-                  <p className={styles.oldPrice}>
-                    <s>
-                      {formatUzs(plan.oldPrice)} {p.currency}
-                    </s>
-                    <span className={styles.promoPercent}>−{NEW_YEAR_PROMO.percentOff}%</span>
-                  </p>
+                  <s className="text-foreground-muted decoration-gilt text-[0.9375rem]">
+                    {formatUzs(plan.oldPrice)} {p.currency}
+                  </s>
                 )}
-                <div className={cn(styles.price, plan.oldPrice !== undefined && styles.pricePromo)}>
-                  <span className={styles.amount}>{formatUzs(plan.price)}</span>
-                  <span className={styles.period}>
+                <p className="text-foreground text-[2.75rem] leading-tight font-bold tracking-tighter whitespace-nowrap tabular-nums lg:text-4xl xl:text-[2.75rem]">
+                  {formatUzs(plan.price)}
+                  <span className="text-foreground-secondary ml-2 text-[0.9375rem] font-normal tracking-normal">
                     {p.currency} {plan.period}
                   </span>
-                </div>
-                <p className={styles.note}>{plan.note}</p>
+                </p>
+                <p className="text-foreground-muted mt-1 text-[13px] lg:min-h-10">{plan.note}</p>
+              </div>
 
-                <Link href={plan.ctaHref} className={styles.button}>
-                  {plan.cta}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+              <Link
+                href={plan.ctaHref}
+                className={cn(
+                  "flex h-12 items-center justify-center rounded-2xl px-4 text-[0.9375rem] font-semibold transition-colors",
+                  featured
+                    ? "bg-[#f0b65a] text-[#1a1206] hover:bg-[#f5c679]"
+                    : "border-border-strong/60! text-foreground hover:bg-surface-elevated border"
+                )}
+              >
+                {plan.cta}
+              </Link>
 
-                <div className={styles.separator} />
-                <p className={styles.listLabel}>{plan.listLabel}</p>
-                <ul className={styles.list}>
-                  {plan.features.map((feature, index) => (
-                    <li
-                      key={feature.name}
-                      className={cn(styles.item, !feature.included && styles.itemOff)}
-                      style={{ animationDelay: `${0.7 + index * 0.1}s` }}
-                    >
-                      <span className={styles.tick} aria-hidden="true">
-                        {feature.included ? (
-                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                        ) : (
-                          <Minus className="h-3.5 w-3.5" strokeWidth={3} />
+              <div className="border-border border-t pt-5">
+                <p className="text-foreground-muted text-[13px]">{p.everyMonth}</p>
+                <dl className="mt-1.5 text-[0.9375rem]">
+                  {p.limits.map((label, i) => (
+                    <div key={label} className="flex justify-between gap-3 py-1.5">
+                      <dt className="text-foreground-secondary">{label}</dt>
+                      <dd
+                        className={cn(
+                          "font-semibold whitespace-nowrap tabular-nums",
+                          featured ? "text-gilt-700 dark:text-gilt-300" : "text-foreground"
                         )}
-                      </span>
-                      <span>{highlightNumber(feature.name)}</span>
-                    </li>
+                      >
+                        {limitOf(plan.lines[i])}
+                        {/* The free academic papers are a one-time gift, not a monthly limit. */}
+                        {plan.slug === "free" && i === 0 && ` (${p.once})`}
+                      </dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               </div>
             </article>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        <div className={styles.trust}>
-          <span className={styles.trustItem}>
-            <Lock className="h-4 w-4 text-[#f7b955]" />
-            <strong>{p.trustSecure}</strong> · Uzcard / Humo / Visa
-          </span>
-          <span className={styles.trustItem}>
-            <Zap className="h-4 w-4 text-[#f7b955]" />
-            <strong>{p.trustInstant}</strong> {p.trustInstantBody}
-          </span>
-          <span className={styles.trustItem}>
-            <ShieldCheck className="h-4 w-4 text-[#f7b955]" />
-            <strong>{p.trustCard}</strong> {p.trustCardBody}
-          </span>
-        </div>
+      <div className="text-foreground-muted mt-7 space-y-3 text-center text-sm">
+        <p>{p.pro[6]}</p>
+        <ul className="flex flex-wrap justify-center gap-x-8 gap-y-1.5">
+          <li>Uzcard, Humo, Visa</li>
+          <li>
+            {p.trustInstant} {p.trustInstantBody}
+          </li>
+          <li>
+            {p.trustCard} {p.trustCardBody}
+          </li>
+        </ul>
       </div>
     </section>
   );

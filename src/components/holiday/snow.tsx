@@ -30,7 +30,7 @@ export function Snow() {
   const holiday = useHoliday();
   const place = PAGES[usePathname()];
   if (!holiday || !place) return null;
-  return <SnowCanvas className={place === "front" ? "z-30" : "-z-10"} />;
+  return <SnowCanvas className={place === "front" ? "z-[5]" : "-z-10"} />;
 }
 
 /** Shown on the dark theme only: white snow cannot be seen on the light one. */
