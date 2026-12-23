@@ -2,13 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { ArrowRight, FileCheck2, Lock, Plus, ScanSearch, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
 import { useLandingCopy } from "./landing-i18n";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Reveal on scroll, once. Respects reduced motion.
@@ -27,28 +24,37 @@ export function Reveal({
   className?: string;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const [belowFold, setBelowFold] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduce) return;
-    if (el.getBoundingClientRect().top > window.innerHeight) setBelowFold(true);
-  }, [reduce]);
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top <= window.innerHeight) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHidden(!entry.isIntersecting);
+        if (entry.isIntersecting) observer.disconnect();
+      },
+      { rootMargin: "-80px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  const hidden = belowFold && !inView;
   return (
-    <motion.div
+    <div
       ref={ref}
-      className={className}
-      initial={false}
-      animate={hidden ? { opacity: 0, y: 22 } : { opacity: 1, y: 0 }}
-      transition={hidden ? { duration: 0 } : { duration: 0.9, delay, ease: EASE }}
+      className={cn(
+        className,
+        hidden
+          ? "translate-y-[22px] opacity-0"
+          : "ease-out-expo transition-[opacity,translate] duration-900"
+      )}
+      style={hidden ? undefined : { transitionDelay: `${delay}s` }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -308,20 +314,17 @@ function FaqItem({ faq, index }: { faq: (typeof faqs)[number]; index: number }) 
           <Plus className="h-4 w-4" strokeWidth={1.6} />
         </span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={id}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <p className="text-foreground-secondary max-w-2xl pb-7 leading-relaxed">{faq.answer}</p>
-          </motion.div>
+      <div
+        id={id}
+        className={cn(
+          "ease-out-expo grid transition-[grid-template-rows,opacity,visibility] duration-400",
+          open ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"
         )}
-      </AnimatePresence>
+      >
+        <div className="overflow-hidden">
+          <p className="text-foreground-secondary max-w-2xl pb-7 leading-relaxed">{faq.answer}</p>
+        </div>
+      </div>
     </div>
   );
 }

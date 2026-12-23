@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { GalleryImageLink } from "@/components/academic/gallery-image-link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -397,7 +396,42 @@ export function ServicesGridSection() {
   const tools = quickTools.map((tool, i) => ({ ...tool, title: c.tools[i] ?? tool.title }));
   const core = coreServices.map((service, i) => ({ ...service, ...c.core[i] }));
   const [activeTab, setActiveTab] = useState<Tab>("students");
-  const reduceMotion = useReducedMotion();
+  const pillRef = React.useRef<HTMLSpanElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const pillFrom = React.useRef<DOMRect | null>(null);
+
+  const openTab = (tab: Tab) => {
+    if (tab === activeTab) return;
+    pillFrom.current = pillRef.current?.getBoundingClientRect() ?? null;
+    setActiveTab(tab);
+  };
+
+  // After a switch the pill slides over from the old tab and the new cards fade in.
+  React.useLayoutEffect(() => {
+    const from = pillFrom.current;
+    const pill = pillRef.current;
+    pillFrom.current = null;
+    if (!from || !pill?.animate) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = pill.getBoundingClientRect();
+    pill.animate(
+      [
+        {
+          transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})`,
+          transformOrigin: "left",
+        },
+        { transform: "none", transformOrigin: "left" },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" }
+    );
+    panelRef.current?.animate(
+      [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 350, easing: "cubic-bezier(0.25, 1, 0.5, 1)" }
+    );
+  }, [activeTab]);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
@@ -414,15 +448,6 @@ export function ServicesGridSection() {
     { id: "students", label: c.tabStudents },
     { id: "services", label: c.tabServices },
   ];
-
-  const fade = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 12 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: -8 },
-        transition: { duration: 0.35, ease: [0.25, 1, 0.5, 1] as const },
-      };
 
   return (
     <section className="relative mx-auto w-full max-w-7xl px-5 py-24 sm:px-8 sm:py-32 lg:px-10">
@@ -473,17 +498,16 @@ export function ServicesGridSection() {
               role="tab"
               aria-selected={active}
               aria-label={tab.label}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => openTab(tab.id)}
               className={cn(
                 "relative flex-1 rounded-xl px-3 py-2.5 text-[13px] leading-tight font-medium whitespace-nowrap transition-colors sm:flex-none sm:rounded-full sm:px-5",
                 active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
               )}
             >
               {active && (
-                <motion.span
-                  layoutId="services-tab-pill"
+                <span
+                  ref={pillRef}
                   className="bg-surface absolute inset-0 rounded-xl shadow-sm sm:rounded-full"
-                  transition={{ type: "spring", stiffness: 420, damping: 36 }}
                 />
               )}
               <span className="relative inline-flex items-center justify-center gap-2">
@@ -505,102 +529,100 @@ export function ServicesGridSection() {
         })}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {activeTab === "students" ? (
-          <motion.div key="students" {...fade} className="mt-10">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {modules
-                .filter((module) => !module.wide)
-                .map((module, i) => (
-                  <ModuleCard key={module.id} module={module} index={i} imageLabel={c.image} />
-                ))}
-              <TokenCard />
-              {modules
-                .filter((module) => module.wide)
-                .map((module, i) => (
-                  <ModuleCard
-                    key={module.id}
-                    module={module}
-                    index={modules.length - 1 + i}
-                    imageLabel={c.image}
-                  />
-                ))}
-            </div>
+      {activeTab === "students" ? (
+        <div key="students" ref={panelRef} className="mt-10">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {modules
+              .filter((module) => !module.wide)
+              .map((module, i) => (
+                <ModuleCard key={module.id} module={module} index={i} imageLabel={c.image} />
+              ))}
+            <TokenCard />
+            {modules
+              .filter((module) => module.wide)
+              .map((module, i) => (
+                <ModuleCard
+                  key={module.id}
+                  module={module}
+                  index={modules.length - 1 + i}
+                  imageLabel={c.image}
+                />
+              ))}
+          </div>
 
-            {/* Quick tools */}
-            <div className="mt-20">
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h3 className="font-display text-foreground text-[1.75rem]">{c.toolsTitle}</h3>
-                <Link
-                  href="/tools"
-                  className="text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
-                >
-                  {c.toolsAll}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-              <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                {tools.map((tool) => {
-                  const Icon = tool.icon;
-                  return (
-                    <li key={tool.href}>
-                      <Link
-                        href={tool.href}
-                        className="group bg-surface ring-hairline flex h-full flex-col gap-6 rounded-2xl p-5 shadow-xs ring-1 transition-shadow hover:shadow-md"
-                      >
-                        <Icon
-                          className="text-foreground-muted group-hover:text-foreground h-5 w-5 transition-colors"
-                          strokeWidth={1.5}
-                        />
-                        <span className="text-foreground flex items-center justify-between gap-2 text-sm font-medium">
-                          {tool.title}
-                          <ArrowUpRight className="text-foreground-muted h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+          {/* Quick tools */}
+          <div className="mt-20">
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h3 className="font-display text-foreground text-[1.75rem]">{c.toolsTitle}</h3>
+              <Link
+                href="/tools"
+                className="text-foreground-secondary hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+              >
+                {c.toolsAll}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          </motion.div>
-        ) : (
-          <motion.div key="services" {...fade} className="mt-10">
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-              {core.map((service, i) => {
-                const Icon = service.icon;
+            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {tools.map((tool) => {
+                const Icon = tool.icon;
                 return (
-                  <li key={service.href}>
-                    <TiltCard hue={service.hue}>
-                      <Link href={service.href} className="group flex h-full flex-col p-7">
-                        <div className="flex items-center justify-between">
-                          <TiltIcon>
-                            <Icon className="h-5 w-5" strokeWidth={1.7} />
-                          </TiltIcon>
-                          <span className="text-foreground-muted font-mono text-[11px] tracking-[0.12em]">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <h3 className="font-display text-foreground mt-8 text-[1.5rem] leading-tight">
-                          {service.title}
-                        </h3>
-                        <p className="text-foreground-secondary mt-2.5 text-sm leading-relaxed">
-                          {service.description}
-                        </p>
-                        <div className="mt-auto flex items-center justify-between pt-7">
-                          <span className="font-mono text-[11px] tracking-[0.08em] text-[oklch(0.5_0.15_var(--card-h))] uppercase dark:text-[oklch(0.8_0.12_var(--card-h))]">
-                            {service.meta}
-                          </span>
-                          <ArrowUpRight className="text-foreground-muted group-hover:text-foreground h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </div>
-                      </Link>
-                    </TiltCard>
+                  <li key={tool.href}>
+                    <Link
+                      href={tool.href}
+                      className="group bg-surface ring-hairline flex h-full flex-col gap-6 rounded-2xl p-5 shadow-xs ring-1 transition-shadow hover:shadow-md"
+                    >
+                      <Icon
+                        className="text-foreground-muted group-hover:text-foreground h-5 w-5 transition-colors"
+                        strokeWidth={1.5}
+                      />
+                      <span className="text-foreground flex items-center justify-between gap-2 text-sm font-medium">
+                        {tool.title}
+                        <ArrowUpRight className="text-foreground-muted h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                      </span>
+                    </Link>
                   </li>
                 );
               })}
             </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      ) : (
+        <div key="services" ref={panelRef} className="mt-10">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {core.map((service, i) => {
+              const Icon = service.icon;
+              return (
+                <li key={service.href}>
+                  <TiltCard hue={service.hue}>
+                    <Link href={service.href} className="group flex h-full flex-col p-7">
+                      <div className="flex items-center justify-between">
+                        <TiltIcon>
+                          <Icon className="h-5 w-5" strokeWidth={1.7} />
+                        </TiltIcon>
+                        <span className="text-foreground-muted font-mono text-[11px] tracking-[0.12em]">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-foreground mt-8 text-[1.5rem] leading-tight">
+                        {service.title}
+                      </h3>
+                      <p className="text-foreground-secondary mt-2.5 text-sm leading-relaxed">
+                        {service.description}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between pt-7">
+                        <span className="font-mono text-[11px] tracking-[0.08em] text-[oklch(0.5_0.15_var(--card-h))] uppercase dark:text-[oklch(0.8_0.12_var(--card-h))]">
+                          {service.meta}
+                        </span>
+                        <ArrowUpRight className="text-foreground-muted group-hover:text-foreground h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                    </Link>
+                  </TiltCard>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

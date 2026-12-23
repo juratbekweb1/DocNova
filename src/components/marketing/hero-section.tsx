@@ -1,12 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, MessagesSquare } from "lucide-react";
 import { NovaBurst, NovaStar } from "@/components/ui/nova-star";
 import { useLandingCopy } from "./landing-i18n";
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 const contents = [
   ["Kirish", "3"],
@@ -31,24 +28,17 @@ const progress = [
  * with the nova rising behind. Sized with container units so it scales as one piece.
  */
 function DocumentSpecimen() {
-  const reduce = useReducedMotion();
   const c = useLandingCopy();
-  const rise = (delay: number, rotate = 0) =>
-    reduce
-      ? { initial: false as const }
-      : {
-          initial: { opacity: 0, y: 28, rotate: rotate * 0.4 },
-          animate: { opacity: 1, y: 0, rotate },
-          transition: { duration: 1.1, delay, ease: EASE },
-        };
+  // Entrance and floating are CSS (globals.css): the pages show before the scripts arrive.
+  const enter = (vars: Record<"--in", string> & Partial<Record<"--tilt" | "--float", string>>) =>
+    vars as React.CSSProperties;
 
   return (
     <div className="@container relative mx-auto mt-[12%] aspect-[1/1.02] w-full max-w-[560px] lg:mt-[8%]">
       {/* Contents page (behind) */}
-      <motion.div
-        {...rise(0.25, 5)}
-        style={reduce ? { rotate: 5 } : undefined}
-        className="paper-sheet animate-doc-float absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
+      <div
+        style={enter({ "--in": "0.25s", "--tilt": "5deg" })}
+        className="paper-sheet doc-enter animate-doc-float absolute top-[4%] right-[2%] w-[58%] origin-bottom-left rounded-[1.4cqw] p-[5.5cqw]"
       >
         <p className="font-paper text-nova-600 dark:text-nova-300 text-center text-[2.4cqw] font-bold tracking-[0.2em]">
           MUNDARIJA
@@ -77,29 +67,19 @@ function DocumentSpecimen() {
             </li>
           ))}
         </ul>
-      </motion.div>
+      </div>
 
       {/* The nova, rising between the pages */}
-      <motion.div
-        {...(reduce
-          ? { initial: false as const }
-          : {
-              initial: { opacity: 0, scale: 0.6 },
-              animate: { opacity: 1, scale: 1 },
-              transition: { duration: 1.6, delay: 0.45, ease: EASE },
-            })}
-        className="pointer-events-none absolute top-[-25%] left-[23%] h-[60%] w-[60%]"
-      >
+      <div className="nova-enter pointer-events-none absolute top-[-25%] left-[23%] h-[60%] w-[60%]">
         <div className="animate-nova-breathe absolute inset-[28%] rounded-full bg-[radial-gradient(circle,oklch(0.81_0.125_77/0.42),transparent_66%)] dark:bg-[radial-gradient(circle,oklch(0.81_0.125_77/0.34),transparent_66%)]" />
         <NovaBurst className="animate-nova-spin text-gilt-600 dark:text-gilt-300 absolute inset-0 h-full w-full opacity-75" />
         <NovaStar className="text-gilt-500 dark:text-gilt-200 absolute top-1/2 left-1/2 h-[15%] w-[15%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_14px_oklch(0.81_0.125_77/0.7)]" />
-      </motion.div>
+      </div>
 
       {/* Title page (front) */}
-      <motion.div
-        {...rise(0.1, -3)}
-        style={reduce ? { rotate: -3 } : undefined}
-        className="paper-sheet animate-doc-float absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center [animation-delay:-2s]"
+      <div
+        style={enter({ "--in": "0.1s", "--tilt": "-3deg", "--float": "-2s" })}
+        className="paper-sheet doc-enter animate-doc-float absolute top-[12%] left-[4%] flex aspect-[1/1.414] w-[56%] origin-bottom-right flex-col rounded-[1.4cqw] px-[5cqw] py-[5.5cqw] text-center"
       >
         <p className="font-paper text-foreground-secondary text-[1.55cqw] leading-snug font-bold tracking-[0.06em] uppercase">
           O‘zbekiston Respublikasi
@@ -140,18 +120,12 @@ function DocumentSpecimen() {
         <p className="font-paper text-foreground-muted mt-[3cqw] text-[1.5cqw] font-semibold">
           Toshkent — 2026
         </p>
-      </motion.div>
+      </div>
 
       {/* Live generation status */}
-      <motion.div
-        {...(reduce
-          ? { initial: false as const }
-          : {
-              initial: { opacity: 0, y: 16 },
-              animate: { opacity: 1, y: 0 },
-              transition: { duration: 0.9, delay: 0.7, ease: EASE },
-            })}
-        className="paper-sheet animate-doc-float absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw] [animation-delay:-4s]"
+      <div
+        style={enter({ "--in": "0.7s", "--float": "-4s" })}
+        className="paper-sheet doc-enter animate-doc-float absolute right-[3%] bottom-[3%] w-[48%] rounded-[2cqw] p-[3.2cqw]"
       >
         <div className="flex items-center justify-between">
           <span className="text-gilt-700 dark:text-gilt-300 font-mono text-[1.75cqw] tracking-[0.14em] uppercase">
@@ -160,12 +134,7 @@ function DocumentSpecimen() {
           <span className="text-nova font-mono text-[1.9cqw] font-semibold tabular-nums">72%</span>
         </div>
         <div className="bg-surface-sunken mt-[1.8cqw] h-[0.7cqw] overflow-hidden rounded-full">
-          <motion.div
-            className="h-full rounded-full bg-[linear-gradient(90deg,oklch(0.58_0.2_268),oklch(0.6_0.2_310),oklch(0.8_0.14_75))] shadow-[0_0_12px_oklch(0.6_0.2_290/0.6)]"
-            initial={reduce ? false : { width: "8%" }}
-            animate={{ width: "72%" }}
-            transition={{ duration: 2.4, delay: 0.9, ease: EASE }}
-          />
+          <div className="bar-fill h-full w-[72%] rounded-full bg-[linear-gradient(90deg,oklch(0.58_0.2_268),oklch(0.6_0.2_310),oklch(0.8_0.14_75))] shadow-[0_0_12px_oklch(0.6_0.2_290/0.6)]" />
         </div>
         <ul className="mt-[2.4cqw] space-y-[1.4cqw]">
           {progress.map((step, i) => (
@@ -192,13 +161,12 @@ function DocumentSpecimen() {
             </li>
           ))}
         </ul>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 export function HeroSection() {
-  const reduce = useReducedMotion();
   const c = useLandingCopy();
   // CSS entrance (works before hydration); globals.css honours reduced motion.
   const delay = (seconds: number) => ({ animationDelay: `${seconds}s` });
@@ -226,15 +194,14 @@ export function HeroSection() {
                 preserveAspectRatio="none"
                 className="text-gilt absolute -bottom-[0.06em] left-0 h-[0.14em] w-full"
               >
-                <motion.path
+                <path
+                  className="line-draw"
+                  pathLength={1}
                   d="M2 8 C 70 2, 150 2, 298 6"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"
                   strokeLinecap="round"
-                  initial={reduce ? false : { pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.2, delay: 0.7, ease: EASE }}
                 />
               </svg>
             </span>

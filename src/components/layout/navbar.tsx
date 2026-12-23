@@ -8,7 +8,7 @@ import { NavLinks } from "./nav-links";
 import { MobileMenu } from "./mobile-menu";
 import { ScrollHeader } from "./scroll-header";
 import { Container } from "@/components/ui/container";
-import { motion, AnimatePresence } from "motion/react";
+import { cn } from "@/lib/utils";
 import {
   Globe,
   ChevronDown,
@@ -25,6 +25,11 @@ import { LANGUAGE_OPTIONS, findLanguageOption } from "@/components/providers/lan
 import { UsageIndicator } from "./usage-indicator";
 import { Garland } from "@/components/holiday/garland";
 import { useTheme } from "next-themes";
+
+const DROPDOWN =
+  "border-border bg-surface absolute right-0 z-50 mt-2 overflow-hidden rounded-2xl border shadow-lg transition-[opacity,translate,visibility] duration-200";
+const dropdownState = (open: boolean) =>
+  open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -111,46 +116,39 @@ export function Navbar() {
               />
             </button>
 
-            <AnimatePresence>
-              {langDropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  data-uz-keep
-                  className="border-border bg-surface absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border p-1.5 shadow-lg"
+            <div
+              data-uz-keep
+              className={cn(DROPDOWN, "w-56 p-1.5", dropdownState(langDropdownOpen))}
+            >
+              {LANGUAGE_OPTIONS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => {
+                    setLang(l.lang, l.uzScript);
+                    setLangDropdownOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
+                    currentLang.id === l.id
+                      ? "bg-surface-elevated text-foreground font-medium"
+                      : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
+                  }`}
                 >
-                  {LANGUAGE_OPTIONS.map((l) => (
-                    <button
-                      key={l.id}
-                      type="button"
-                      onClick={() => {
-                        setLang(l.lang, l.uzScript);
-                        setLangDropdownOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs transition-colors ${
-                        currentLang.id === l.id
-                          ? "bg-surface-elevated text-foreground font-medium"
-                          : "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-foreground-muted w-5 font-mono text-[10px] tracking-wider uppercase">
-                          {l.code}
-                        </span>
-                        <span lang={l.labelLang}>{l.label}</span>
-                        {l.badge && (
-                          <span className="bg-gilt/15 text-gilt rounded-md px-1.5 py-0.5 text-[9px] font-medium">
-                            {l.badge}
-                          </span>
-                        )}
-                      </div>
-                      {currentLang.id === l.id && <Check className="text-gilt h-3.5 w-3.5" />}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <div className="flex items-center gap-2">
+                    <span className="text-foreground-muted w-5 font-mono text-[10px] tracking-wider uppercase">
+                      {l.code}
+                    </span>
+                    <span lang={l.labelLang}>{l.label}</span>
+                    {l.badge && (
+                      <span className="bg-gilt/15 text-gilt rounded-md px-1.5 py-0.5 text-[9px] font-medium">
+                        {l.badge}
+                      </span>
+                    )}
+                  </div>
+                  {currentLang.id === l.id && <Check className="text-gilt h-3.5 w-3.5" />}
+                </button>
+              ))}
+            </div>
           </div>
 
           {session ? (
@@ -174,61 +172,50 @@ export function Navbar() {
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
 
-                <AnimatePresence>
-                  {userDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="border-border bg-surface absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border shadow-lg"
+                <div className={cn(DROPDOWN, "w-60", dropdownState(userDropdownOpen))}>
+                  <div className="border-border border-b px-4 py-3.5">
+                    <p className="text-foreground truncate text-sm font-medium">
+                      {session.user?.name}
+                    </p>
+                    <p className="text-foreground-muted truncate text-xs">{session.user?.email}</p>
+                  </div>
+                  <div className="py-2">
+                    {((session.user as Record<string, unknown>)?.role === "SUPER_ADMIN" ||
+                      (session.user as Record<string, unknown>)?.role === "ADMIN") && (
+                      <Link
+                        href={
+                          (session.user as Record<string, unknown>)?.role === "SUPER_ADMIN"
+                            ? "/super-admin"
+                            : "/admin"
+                        }
+                        className="text-foreground hover:bg-surface-elevated mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors"
+                        onClick={() => setUserDropdownOpen(false)}
+                      >
+                        <Shield className="h-4 w-4 shrink-0" />
+                        <span>
+                          {(session.user as Record<string, unknown>)?.role === "SUPER_ADMIN"
+                            ? "Super Admin Panel"
+                            : "Admin Panel"}
+                        </span>
+                      </Link>
+                    )}
+                    <Link
+                      href="/dashboard"
+                      className="text-foreground-secondary hover:bg-surface-elevated hover:text-foreground mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
+                      onClick={() => setUserDropdownOpen(false)}
                     >
-                      <div className="border-border border-b px-4 py-3.5">
-                        <p className="text-foreground truncate text-sm font-medium">
-                          {session.user?.name}
-                        </p>
-                        <p className="text-foreground-muted truncate text-xs">
-                          {session.user?.email}
-                        </p>
-                      </div>
-                      <div className="py-2">
-                        {((session.user as Record<string, unknown>)?.role === "SUPER_ADMIN" ||
-                          (session.user as Record<string, unknown>)?.role === "ADMIN") && (
-                          <Link
-                            href={
-                              (session.user as Record<string, unknown>)?.role === "SUPER_ADMIN"
-                                ? "/super-admin"
-                                : "/admin"
-                            }
-                            className="text-foreground hover:bg-surface-elevated mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors"
-                            onClick={() => setUserDropdownOpen(false)}
-                          >
-                            <Shield className="h-4 w-4 shrink-0" />
-                            <span>
-                              {(session.user as Record<string, unknown>)?.role === "SUPER_ADMIN"
-                                ? "Super Admin Panel"
-                                : "Admin Panel"}
-                            </span>
-                          </Link>
-                        )}
-                        <Link
-                          href="/dashboard"
-                          className="text-foreground-secondary hover:bg-surface-elevated hover:text-foreground mx-1.5 flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
-                          onClick={() => setUserDropdownOpen(false)}
-                        >
-                          <User className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                          <span>Dashboard</span>
-                        </Link>
-                        <button
-                          onClick={handleLogout}
-                          className="text-error hover:bg-error/10 mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
-                        >
-                          <LogOut className="h-4 w-4" />
-                          <span>{t.logout}</span>
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <User className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+                      <span>Dashboard</span>
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="text-error hover:bg-error/10 mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>{t.logout}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </>
           ) : (

@@ -1447,7 +1447,7 @@ describe("<ImageTopicParser />", () => {
     }
   }, 15000);
 
-  it("exposes 'Talabalar uchun' and 'Rasm tashlash' prominently in mobile sub-nav, nav drawer, dashboard widget, and tools hub", () => {
+  it("exposes 'Talabalar uchun' and 'Rasm tashlash' prominently in mobile sub-nav, nav drawer, dashboard widget, and tools hub", async () => {
     // 1. Mobile StudentSubNav keeps "Rasm tashlash" as the 2nd pill (no off-screen scroll required)
     expect(STUDENT_SECTIONS[1]?.id).toBe("image-topics");
     expect(STUDENT_SECTIONS[1]?.shortTitle).toBe("Rasm tashlash");
@@ -1460,10 +1460,10 @@ describe("<ImageTopicParser />", () => {
     expect(rasmNav).toHaveAttribute("href", "/academic/referat?mode=image");
     unmountNav();
 
-    // 3. MobileMenu drawer exposes "Talabalar uchun" and "Rasm tashlash" on click
+    // 3. MobileMenu drawer exposes "Talabalar uchun" and "Rasm tashlash" on click (its code loads apart)
     const { unmount: unmountMobile } = render(<MobileMenu />);
     fireEvent.click(screen.getByRole("button", { name: /Open mobile menu/i }));
-    expect(screen.getByRole("link", { name: /Talabalar uchun/i })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: /Talabalar uchun/i })).toHaveAttribute(
       "href",
       "/academic"
     );

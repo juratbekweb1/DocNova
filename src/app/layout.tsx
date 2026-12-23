@@ -16,6 +16,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Only small labels use it: let the stylesheet and the main font arrive first.
+  preload: false,
 });
 
 // Display serif for headlines: the "printed page" voice of the brand.
@@ -25,6 +27,7 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   display: "swap",
+  preload: false,
 });
 
 import { ThemeProvider } from "@/components/providers/theme-provider";

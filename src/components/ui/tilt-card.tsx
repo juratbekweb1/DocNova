@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type TiltCardProps = {
@@ -19,48 +18,43 @@ type TiltCardProps = {
  * Touch devices and reduced-motion users get a static card.
  */
 export function TiltCard({ hue, className, children, max = 7 }: TiltCardProps) {
-  const reduce = useReducedMotion();
   const ref = React.useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const spring = { stiffness: 180, damping: 18, mass: 0.6 };
-  const rotateX = useSpring(useTransform(py, [0, 1], [max, -max]), spring);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-max, max]), spring);
+
+  const lean = (x: number, y: number) => {
+    ref.current?.style.setProperty(
+      "transform",
+      `perspective(1000px) rotateX(${(max - 2 * max * y).toFixed(2)}deg) rotateY(${(2 * max * x - max).toFixed(2)}deg)`
+    );
+  };
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType === "touch" || !ref.current) return;
+    if (e.pointerType === "touch" || !ref.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = ref.current.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
     const y = (e.clientY - r.top) / r.height;
-    px.set(x);
-    py.set(y);
+    lean(x, y);
     ref.current.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
     ref.current.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
   };
 
-  const onLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
-
   return (
-    <motion.div
+    <div
       ref={ref}
       onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      onPointerLeave={() => lean(0.5, 0.5)}
       style={
         {
-          rotateX: reduce ? 0 : rotateX,
-          rotateY: reduce ? 0 : rotateY,
-          transformPerspective: 1000,
+          transition:
+            "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow var(--duration-slow) var(--ease-out-quart)",
           transformStyle: "preserve-3d",
           "--card-h": hue,
-        } as React.CSSProperties & Record<string, unknown>
+        } as React.CSSProperties
       }
       className={cn("nova-card group/card relative h-full rounded-2xl", className)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
