@@ -1,13 +1,9 @@
 import crypto from "crypto";
+import { appUrl } from "@/lib/app-url";
 import { prisma } from "@/lib/prisma";
 
 const LOGIN_PREFIX = "tg_login_";
 const LOGIN_TTL_MS = 10 * 60 * 1000;
-
-const appUrl = () => {
-  const configured = process.env.NEXT_PUBLIC_APP_URL || "";
-  return configured.includes("localhost") ? configured : "https://www.docnova.uz";
-};
 
 /** A sign-in link for the owner of this Telegram account: works once, for 10 minutes. */
 export async function createTelegramLoginLink(telegramId: string | number): Promise<string> {

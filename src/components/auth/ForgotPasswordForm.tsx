@@ -57,13 +57,11 @@ export function ForgotPasswordForm({ onSubmit, onBackToLogin }: ForgotPasswordFo
   if (success) {
     return (
       <AuthCard>
-        <AuthHeader
-          title="Pochtangizni tekshiring"
-          subtitle="Parolni tiklash havolasini yubordik"
-        />
+        <AuthHeader title="Pochtangizni tekshiring" subtitle="So‘rovingiz qabul qilindi" />
         <div className="mt-8 space-y-6">
           <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-            Agar bu email ro‘yxatdan o‘tgan bo‘lsa, parolni tiklash havolasi tez orada keladi.
+            Agar bu email ro‘yxatdan o‘tgan bo‘lsa, parolni tiklash havolasi tez orada keladi. Xat
+            ko‘rinmasa, “Spam” papkasini ham qarang. Havola 15 daqiqa ishlaydi.
           </div>
           {onBackToLogin ? (
             <button
