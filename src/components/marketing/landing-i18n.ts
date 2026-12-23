@@ -297,7 +297,7 @@ const uz = {
     promoBadge: "Yangi yil aksiyasi",
     promoTitle: "Birinchi xaridga 50% chegirma",
     promoBody:
-      "Yangi ro‘yxatdan o‘tganlar uchun Pro va Premium yarim narxda. Aksiya 10-yanvarda tugaydi.",
+      "Hali tarif sotib olmaganlar uchun Pro va Premium yarim narxda. Aksiya 10-yanvarda tugaydi.",
     promoNext: "Chegirma birinchi to‘lov uchun, keyin",
     promoTokens: "Tokenlarga chegirma yo‘q.",
     priceChanged: "Narx yangilandi. Yangi narxni ko‘rib, qayta bosing.",
@@ -634,7 +634,8 @@ const ru: LandingCopy = {
     forever: "Бесплатно навсегда",
     promoBadge: "Новогодняя акция",
     promoTitle: "Скидка 50% на первую покупку",
-    promoBody: "Для новых пользователей Pro и Premium за полцены. Акция заканчивается 10 января.",
+    promoBody:
+      "Для тех, кто ещё не покупал тариф, Pro и Premium за полцены. Акция заканчивается 10 января.",
     promoNext: "Скидка на первый платёж, далее",
     promoTokens: "На токены скидка не действует.",
     priceChanged: "Цена обновилась. Проверьте новую цену и нажмите ещё раз.",
@@ -969,7 +970,8 @@ const en: LandingCopy = {
     forever: "Free forever",
     promoBadge: "New Year offer",
     promoTitle: "50% off your first purchase",
-    promoBody: "New users get Pro and Premium at half price. The offer ends on 10 January.",
+    promoBody:
+      "If you have not bought a plan yet, Pro and Premium are half price. The offer ends on 10 January.",
     promoNext: "Discount applies to the first payment, then",
     promoTokens: "Tokens are not discounted.",
     priceChanged: "The price has changed. Check the new price and try again.",
@@ -1295,7 +1297,7 @@ const tr: LandingCopy = {
     promoBadge: "Yılbaşı kampanyası",
     promoTitle: "İlk alışverişe %50 indirim",
     promoBody:
-      "Yeni kullanıcılar için Pro ve Premium yarı fiyatına. Kampanya 10 Ocak’ta sona eriyor.",
+      "Henüz plan satın almamış olanlara Pro ve Premium yarı fiyatına. Kampanya 10 Ocak’ta sona eriyor.",
     promoNext: "İndirim ilk ödeme için geçerli, sonra",
     promoTokens: "Tokenlerde indirim yok.",
     priceChanged: "Fiyat güncellendi. Yeni fiyatı kontrol edip tekrar deneyin.",

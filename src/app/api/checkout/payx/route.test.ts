@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockSession, mockCreate, mockLimit, mockUser, mockPaid } = vi.hoisted(() => ({
-  mockUser: vi.fn(),
+const { mockSession, mockCreate, mockLimit, mockPaid } = vi.hoisted(() => ({
   mockPaid: vi.fn(),
   mockSession: vi.fn(),
   mockCreate: vi.fn(),
@@ -14,7 +13,6 @@ vi.mock("@/lib/auth-options", () => ({ authOptions: {} }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     transaction: { create: mockCreate, findFirst: mockPaid },
-    user: { findUnique: mockUser },
   },
 }));
 vi.mock("@/lib/security/rate-limiter", () => ({
@@ -42,8 +40,7 @@ describe("POST /api/checkout/payx", () => {
     vi.stubEnv("PAYX_API_KEY", "payx-test-key");
     mockSession.mockResolvedValue({ user: { id: "u1" } });
     mockLimit.mockResolvedValue({ allowed: true });
-    mockUser.mockResolvedValue({ createdAt: new Date("2026-08-01T00:00:00Z") });
-    mockPaid.mockResolvedValue(null);
+    mockPaid.mockResolvedValue({ id: "paid-before" }); // no promo price
     mockCreate.mockImplementation(async ({ data }) => ({ ...data }));
   });
   afterEach(() => {
@@ -162,7 +159,7 @@ describe("POST /api/checkout/payx", () => {
     }
 
     beforeEach(() => {
-      mockUser.mockResolvedValue({ createdAt: new Date("2026-12-28T09:00:00+05:00") });
+      mockPaid.mockResolvedValue(null);
     });
 
     it.each([
@@ -170,13 +167,8 @@ describe("POST /api/checkout/payx", () => {
       ["pro", "yearly", 187_000],
       ["premium", "monthly", 34_500],
       ["premium", "yearly", 331_000],
-    ])("charges a new user half for %s %s", async (plan, billingCycle, amount) => {
+    ])("charges half on the first purchase of %s %s", async (plan, billingCycle, amount) => {
       expect((await chargedAmount({ plan, billingCycle })).amount).toBe(amount);
-    });
-
-    it("charges the full price to someone who registered before the promo", async () => {
-      mockUser.mockResolvedValue({ createdAt: new Date("2026-12-21T23:59:59+05:00") });
-      expect((await chargedAmount({ plan: "pro" })).amount).toBe(39_000);
     });
 
     it("charges the full price on the second purchase", async () => {

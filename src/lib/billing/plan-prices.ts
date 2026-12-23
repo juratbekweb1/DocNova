@@ -11,7 +11,7 @@ export const PLAN_PRICES: Record<PaidPlan, Record<BillingCycle, number>> = {
 };
 
 /**
- * 50% off the first Pro or Premium purchase of people who register during the promo.
+ * 50% off the first Pro or Premium purchase, for new and existing accounts alike.
  * Times are Tashkent (+05:00). It ends when 10 January begins: 9 January is the last day.
  */
 export const NEW_YEAR_PROMO = {
@@ -22,15 +22,6 @@ export const NEW_YEAR_PROMO = {
 
 export function isPromoActive(now: Date = new Date()): boolean {
   return now >= NEW_YEAR_PROMO.startsAt && now < NEW_YEAR_PROMO.endsAt;
-}
-
-export function qualifiesForPromo(
-  user: { createdAt: Date; hasPaidSubscription: boolean },
-  now: Date = new Date()
-): boolean {
-  return (
-    isPromoActive(now) && user.createdAt >= NEW_YEAR_PROMO.startsAt && !user.hasPaidSubscription
-  );
 }
 
 export function planPrice(plan: PaidPlan, cycle: BillingCycle, withPromo = false): number {

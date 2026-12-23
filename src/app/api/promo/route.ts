@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Tells the pricing and checkout pages whether to show the promo price. A visitor who is not
- * signed in sees it because they can still register for it; the checkout route decides the
+ * signed in sees it because it is meant for every first purchase; the checkout route decides the
  * price that is really charged.
  */
 export async function GET() {
