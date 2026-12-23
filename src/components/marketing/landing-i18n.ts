@@ -339,6 +339,12 @@ const uz = {
       "Rezyume ATS tekshiruvi",
     ],
     once: "bir marta",
+    art: {
+      essay: "Referat",
+      coursework: "Kurs ishi",
+      test: "Mock test",
+      thesis: ["Diplom", "ishi"],
+    },
     daysLeft: "{n} kun qoldi",
     free: [
       "3 ta bepul token — kurs ishi, referat, BMI yoki amaliy ish",
@@ -691,6 +697,12 @@ const ru: LandingCopy = {
       "ATS-проверка резюме",
     ],
     once: "один раз",
+    art: {
+      essay: "Реферат",
+      coursework: "Курсовая",
+      test: "Тест",
+      thesis: ["Диплом"],
+    },
     daysLeft: "Осталось {n} дн.",
     free: [
       "3 бесплатных токена — курсовая, реферат, ВКР или практическая работа",
@@ -1041,6 +1053,7 @@ const en: LandingCopy = {
       "ATS resume checks",
     ],
     once: "one time",
+    art: { essay: "Essay", coursework: "Coursework", test: "Mock test", thesis: ["Thesis"] },
     daysLeft: "Days left: {n}",
     free: [
       "3 free tokens — coursework, essay, thesis or practical assignment",
@@ -1381,6 +1394,7 @@ const tr: LandingCopy = {
       "Özgeçmiş ATS kontrolü",
     ],
     once: "bir kez",
+    art: { essay: "Ödev", coursework: "Dönem ödevi", test: "Deneme", thesis: ["Bitirme", "tezi"] },
     daysLeft: "{n} gün kaldı",
     free: [
       "3 ücretsiz token — dönem ödevi, rapor, tez veya uygulama ödevi",

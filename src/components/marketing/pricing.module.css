@@ -1,0 +1,123 @@
+/* Pricing cards: one colour of light per plan, and a fan of papers that opens on arrival. */
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+}
+
+.free {
+  --glow: oklch(0.7 0.14 268 / 0.28);
+  --card-bg: linear-gradient(180deg, oklch(0.955 0.024 268), var(--surface) 62%);
+}
+.pro {
+  --glow: oklch(0.86 0.13 80 / 0.6);
+  --card-bg: linear-gradient(180deg, oklch(0.915 0.07 82), oklch(0.985 0.014 85) 62%);
+  border-color: oklch(0.7 0.13 72);
+  box-shadow: 0 26px 70px -30px oklch(0.7 0.13 72 / 0.6);
+}
+.premium {
+  --glow: oklch(0.72 0.13 300 / 0.35);
+  --card-bg: linear-gradient(180deg, oklch(0.93 0.036 300), var(--surface) 66%);
+}
+
+:global(.dark) .free {
+  --glow: oklch(0.62 0.17 268 / 0.4);
+  --card-bg: linear-gradient(180deg, #11182e, var(--surface) 60%);
+}
+:global(.dark) .pro {
+  --glow: rgb(255 197 102 / 0.42);
+  --card-bg: linear-gradient(180deg, #4a3110, #241a10 48%, #15130f);
+  border-color: rgb(240 182 90 / 0.8);
+  box-shadow: 0 30px 90px -20px rgb(240 182 90 / 0.32);
+}
+:global(.dark) .premium {
+  --glow: rgb(169 139 255 / 0.42);
+  --card-bg: linear-gradient(180deg, #241a3c, #141226 55%, var(--surface));
+}
+
+/* A glint that runs along the gold edge now and then: across the top, back along the bottom. */
+.pro::before,
+.pro::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff3d6, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.pro::before {
+  top: 0;
+}
+.pro::after {
+  bottom: 0;
+}
+.shown .pro::before {
+  animation: glint 7s 1.2s ease-in-out infinite;
+}
+.shown .pro::after {
+  animation: glint 7s 2.5s ease-in-out infinite reverse;
+}
+@keyframes glint {
+  0% {
+    transform: translateX(-100%);
+    opacity: 1;
+  }
+  22% {
+    transform: translateX(225%);
+    opacity: 1;
+  }
+  22.1%,
+  100% {
+    transform: translateX(225%);
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 360 / 222;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+}
+.sheet,
+.sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sparks {
+  fill: oklch(0.72 0.14 72);
+}
+:global(.dark) .sparks {
+  fill: #ffe2ab;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Until the cards are on screen the papers lie in one pile. */
+  .sheet {
+    transform: translate(var(--dx), 0) rotate(var(--turn));
+    transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  .shown .sheet {
+    transform: none;
+  }
+  .sparks {
+    opacity: 0;
+    transition: opacity 0.8s 0.5s;
+  }
+  .shown .sparks {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .shown .card:hover .sheet {
+      transform: translate(calc(var(--out) * 1.6%), -2.5%) rotate(calc(var(--out) * 3deg));
+      transition-duration: 0.45s;
+    }
+  }
+}

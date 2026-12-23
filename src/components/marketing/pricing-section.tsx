@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NovaStar } from "@/components/ui/nova-star";
 import { cn, formatUzs } from "@/lib/utils";
@@ -8,6 +8,8 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { usePromo } from "@/hooks/use-promo";
 import { NEW_YEAR_PROMO, PLAN_PRICES, planPrice } from "@/lib/billing/plan-prices";
 import { useLandingCopy } from "./landing-i18n";
+import { PlanArt, type PlanSlug } from "./plan-art";
+import styles from "./pricing.module.css";
 
 type DbPlan = {
   slug: string;
@@ -16,7 +18,7 @@ type DbPlan = {
 };
 
 type Plan = {
-  slug: "free" | "pro" | "premium";
+  slug: PlanSlug;
   title: string;
   description: string;
   price: number;
@@ -37,6 +39,19 @@ const DEFAULT_PRICES = {
   premium: { ...PLAN_PRICES.premium, works: 100 },
 };
 
+/** Numbers and outlined parts take the colour of the plan. */
+const ACCENT: Record<PlanSlug, string> = {
+  free: "text-foreground",
+  pro: "text-gilt-700 dark:text-gilt-300",
+  premium: "text-(--plum-700) dark:text-(--plum-300)",
+};
+
+const BUTTON: Record<PlanSlug, string> = {
+  free: "border-border-strong/60! text-foreground hover:bg-surface-elevated border",
+  pro: "bg-[#f0b65a] text-[#1a1206] hover:bg-[#f5c679]",
+  premium: "text-foreground border-[#b9a2f5]/45! bg-[#b9a2f5]/15 hover:bg-[#b9a2f5]/25 border",
+};
+
 /** "Oyiga 30 ta prezentatsiya" → "30". landing-i18n.test.ts keeps these equal to PLAN_LIMITS. */
 const limitOf = (line: string) => line.match(/\d+/)?.[0];
 
@@ -48,9 +63,27 @@ export function PricingSection() {
   const { applies: promo } = usePromo();
   const [openedAt] = useState(() => Date.now());
   const daysLeft = Math.max(1, Math.floor((NEW_YEAR_PROMO.endsAt.getTime() - openedAt) / DAY_MS));
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
   const cycle = isYearly ? "yearly" : "monthly";
 
-  React.useEffect(() => {
+  // The papers fan out once the cards come into view.
+  useEffect(() => {
+    const el = cardsRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setShown(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -20% 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
       fetch("/api/plans")
@@ -211,21 +244,30 @@ export function PricingSection() {
         </div>
       )}
 
-      {/* "!" on border colours: globals.css sets one on every element, outside the layers. */}
       {/* Rows are shared (subgrid), so prices, buttons and limits line up across the cards. */}
-      <div className="mt-5 grid gap-4 lg:grid-cols-3 lg:grid-rows-[repeat(4,auto)] lg:gap-x-5 lg:gap-y-0">
+      <div
+        ref={cardsRef}
+        className={cn(
+          "mt-5 grid gap-4 lg:mt-10 lg:grid-cols-[1fr_1.08fr_1fr] lg:grid-rows-[repeat(5,auto)] lg:gap-x-5 lg:gap-y-0",
+          shown && styles.shown
+        )}
+      >
         {plans.map((plan) => {
           const featured = plan.slug === "pro";
           return (
             <article
               key={plan.slug}
               className={cn(
-                "bg-surface flex flex-col gap-5 rounded-3xl border p-6 transition-[border-color,translate] duration-300 sm:p-7 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:hover:-translate-y-1",
-                featured
-                  ? "border-gilt/60! from-gilt/10 order-first bg-linear-to-b to-transparent to-45% lg:order-none"
-                  : "border-border hover:border-border-strong!"
+                styles.card,
+                styles[plan.slug],
+                "flex flex-col gap-5 rounded-[1.75rem] px-6 pb-6 sm:px-7 lg:row-span-5 lg:grid lg:grid-rows-subgrid",
+                featured && "order-first lg:order-none lg:-my-4 lg:py-4"
               )}
             >
+              <div className="-mx-6 sm:-mx-7">
+                <PlanArt plan={plan.slug} labels={p.art} />
+              </div>
+
               <div>
                 <div className="flex min-h-7 items-center justify-between gap-3">
                   <h3 className="text-foreground text-xl font-semibold tracking-tight">
@@ -244,33 +286,45 @@ export function PricingSection() {
 
               <div className="lg:self-end">
                 {plan.oldPrice !== undefined && (
-                  <s className="text-foreground-muted decoration-gilt text-[0.9375rem]">
-                    {formatUzs(plan.oldPrice)} {p.currency}
-                  </s>
+                  <p className="flex items-center gap-2.5 text-[0.9375rem]">
+                    <s className="text-foreground-secondary decoration-gilt">
+                      {formatUzs(plan.oldPrice)} {p.currency}
+                    </s>
+                    <span className="rounded-full bg-[#f0b65a] px-2.5 py-0.5 text-[13px] font-bold text-[#1a1206]">
+                      −{NEW_YEAR_PROMO.percentOff}%
+                    </span>
+                  </p>
                 )}
-                <p className="text-foreground text-[2.75rem] leading-tight font-bold tracking-tighter whitespace-nowrap tabular-nums lg:text-4xl xl:text-[2.75rem]">
+                <p
+                  className={cn(
+                    "text-foreground leading-tight font-bold tracking-tighter whitespace-nowrap tabular-nums",
+                    featured
+                      ? "text-5xl lg:text-4xl xl:text-[3.25rem]"
+                      : "text-[2.75rem] lg:text-4xl xl:text-[2.75rem]"
+                  )}
+                >
                   {formatUzs(plan.price)}
                   <span className="text-foreground-secondary ml-2 text-[0.9375rem] font-normal tracking-normal">
                     {p.currency} {plan.period}
                   </span>
                 </p>
-                <p className="text-foreground-muted mt-1 text-[13px] lg:min-h-10">{plan.note}</p>
+                <p className="text-foreground-secondary mt-1 text-[13px] lg:min-h-10">
+                  {plan.note}
+                </p>
               </div>
 
               <Link
                 href={plan.ctaHref}
                 className={cn(
                   "flex h-12 items-center justify-center rounded-2xl px-4 text-[0.9375rem] font-semibold transition-colors",
-                  featured
-                    ? "bg-[#f0b65a] text-[#1a1206] hover:bg-[#f5c679]"
-                    : "border-border-strong/60! text-foreground hover:bg-surface-elevated border"
+                  BUTTON[plan.slug]
                 )}
               >
                 {plan.cta}
               </Link>
 
               <div className="border-border border-t pt-5">
-                <p className="text-foreground-muted text-[13px]">{p.everyMonth}</p>
+                <p className="text-foreground-secondary text-[13px]">{p.everyMonth}</p>
                 <dl className="mt-1.5 text-[0.9375rem]">
                   {p.limits.map((label, i) => (
                     <div key={label} className="flex justify-between gap-3 py-1.5">
@@ -278,7 +332,7 @@ export function PricingSection() {
                       <dd
                         className={cn(
                           "font-semibold whitespace-nowrap tabular-nums",
-                          featured ? "text-gilt-700 dark:text-gilt-300" : "text-foreground"
+                          ACCENT[plan.slug]
                         )}
                       >
                         {limitOf(plan.lines[i])}
