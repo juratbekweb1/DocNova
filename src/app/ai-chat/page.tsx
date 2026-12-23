@@ -8,10 +8,13 @@ import ReactMarkdown from "react-markdown";
 import {
   ArrowUp,
   Bot,
+  FileText,
   GraduationCap,
-  Loader2,
+  Leaf,
+  Library,
   LogIn,
   MessageSquarePlus,
+  PenLine,
   Sparkles,
   Square,
   User,
@@ -19,6 +22,11 @@ import {
 import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { useToast } from "@/hooks/use-toast";
 import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/ai/chat-turns";
+import { NovaStar } from "@/components/holiday/nova-star";
+import { StarFir } from "@/components/holiday/star-fir";
+import { useHoliday } from "@/components/holiday/use-holiday";
+import { cn } from "@/lib/utils";
+import styles from "./ai-chat.module.css";
 
 interface ChatMessage {
   id: string;
@@ -30,11 +38,13 @@ interface ChatMessage {
 const LOGIN_URL = `/login?callbackUrl=${encodeURIComponent("/ai-chat")}`;
 
 const SUGGESTIONS = [
-  "Kurs ishim uchun reja tuzib bering: «Raqamli iqtisodiyot»",
-  "Fotosintez jarayonini sodda tushuntiring",
-  "Referat kirish qismini qanday yozish kerak?",
-  "Adabiyotlar ro'yxatini APA uslubida rasmiylashtirish",
+  { icon: FileText, text: "Kurs ishim uchun reja tuzib bering: «Raqamli iqtisodiyot»" },
+  { icon: Leaf, text: "Fotosintez jarayonini sodda tushuntiring" },
+  { icon: PenLine, text: "Referat kirish qismini qanday yozish kerak?" },
+  { icon: Library, text: "Adabiyotlar ro'yxatini APA uslubida rasmiylashtirish" },
 ];
+
+const order = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 function newId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -57,6 +67,7 @@ export default function AiChatPage() {
   const router = useRouter();
   const { status } = useSession();
   const { toast } = useToast();
+  const holiday = useHoliday();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -67,7 +78,7 @@ export default function AiChatPage() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -181,9 +192,9 @@ export default function AiChatPage() {
   };
 
   return (
-    <div className="bg-background flex h-[calc(100dvh-64px)] flex-col md:h-[calc(100dvh-80px)]">
+    <div className="flex h-[calc(100dvh-64px)] flex-col md:h-[calc(100dvh-80px)]">
       {/* Header */}
-      <div className="border-border bg-surface/70 border-b backdrop-blur-md">
+      <div className={cn(holiday && "pt-7")}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <div className="bg-gilt/10 border-gilt/30 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border">
@@ -213,14 +224,28 @@ export default function AiChatPage() {
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center pt-6 text-center sm:pt-12">
-              <div className="bg-gilt/10 border-gilt/30 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border">
-                <GraduationCap className="text-gilt h-7 w-7" />
-              </div>
-              <h2 className="text-foreground text-xl font-bold sm:text-2xl">
-                Bugun nimani o&apos;rganamiz?
+            <div className="flex flex-col items-center pt-4 text-center sm:pt-8">
+              {holiday ? (
+                <StarFir className="mb-3 h-36 sm:h-[clamp(8rem,19vh,13rem)]" />
+              ) : (
+                <div className="bg-gilt/10 border-gilt/30 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border">
+                  <GraduationCap className="text-gilt h-7 w-7" />
+                </div>
+              )}
+              <h2 className={styles.item} style={order(2)}>
+                <span
+                  className={cn(styles.title, "text-2xl font-extrabold tracking-tight sm:text-4xl")}
+                >
+                  Bugun nimani o&apos;rganamiz?
+                </span>
               </h2>
-              <p className="text-foreground-secondary mt-2 max-w-lg text-sm">
+              <p
+                className={cn(
+                  styles.item,
+                  "text-foreground-secondary mt-3 max-w-lg text-sm sm:text-base"
+                )}
+                style={order(3)}
+              >
                 Savol bering, mavzuni tushuntirib beraman, reja tuzaman yoki matningizni ilmiy
                 uslubga keltiraman. Suhbat davomida oldingi gaplarimizni eslab qolaman.
               </p>
@@ -235,17 +260,22 @@ export default function AiChatPage() {
                 </Link>
               )}
 
-              <div className="mt-8 grid w-full max-w-2xl gap-2 sm:grid-cols-2">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => void send(s)}
-                    disabled={isStreaming || status === "loading"}
-                    className="border-border bg-surface hover:border-gilt/40 hover:bg-surface-elevated text-foreground-secondary hover:text-foreground rounded-xl border px-4 py-3 text-left text-sm transition-colors disabled:opacity-50"
-                  >
-                    {s}
-                  </button>
+              <div className="mt-7 grid w-full max-w-3xl gap-2.5 sm:grid-cols-2 sm:gap-3">
+                {SUGGESTIONS.map(({ icon: Icon, text }, i) => (
+                  <div key={text} className={cn(styles.item, "grid")} style={order(5 + i)}>
+                    <button
+                      type="button"
+                      onClick={() => void send(text)}
+                      disabled={isStreaming || status === "loading"}
+                      className={cn(
+                        styles.suggestion,
+                        "border-border bg-surface hover:border-gilt/50 text-foreground-secondary hover:text-foreground flex items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm disabled:opacity-50 sm:py-4"
+                      )}
+                    >
+                      <Icon className="text-gilt h-5 w-5 shrink-0" strokeWidth={1.7} />
+                      {text}
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -283,8 +313,8 @@ export default function AiChatPage() {
                         </div>
                       ) : (
                         waitingFirstChunk && (
-                          <div className="text-foreground-secondary flex items-center gap-2 text-sm">
-                            <Loader2 className="text-gilt h-4 w-4 animate-spin" />
+                          <div className="text-foreground-secondary flex items-center gap-3 text-sm">
+                            <NovaStar className={cn(styles.thinking, "text-gilt h-5 w-5")} />
                             Nova o&apos;ylamoqda...
                           </div>
                         )
@@ -300,7 +330,7 @@ export default function AiChatPage() {
       </div>
 
       {/* Input */}
-      <div className="border-border bg-surface/70 border-t backdrop-blur-md">
+      <div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -308,7 +338,7 @@ export default function AiChatPage() {
           }}
           className="mx-auto max-w-4xl px-4 py-3 sm:px-6"
         >
-          <div className="border-border bg-background focus-within:border-gilt/50 flex items-end gap-2 rounded-2xl border p-2 transition-colors">
+          <div className={cn(styles.box, "flex items-end gap-2 p-2")}>
             <textarea
               ref={inputRef}
               value={input}

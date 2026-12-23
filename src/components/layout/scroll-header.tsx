@@ -41,6 +41,7 @@ export function ScrollHeader({ children, className, ...props }: ScrollHeaderProp
 
   return (
     <header
+      data-scrolled={isScrolled || undefined}
       className={cn(
         "fixed top-0 right-0 left-0 z-50 w-full border-b transition-colors duration-300",
         isScrolled

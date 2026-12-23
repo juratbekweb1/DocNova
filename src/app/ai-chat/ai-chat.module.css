@@ -1,0 +1,105 @@
+@property --edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.item {
+  animation: up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.title {
+  background: linear-gradient(
+    100deg,
+    var(--foreground) 32%,
+    var(--gilt) 50%,
+    var(--foreground) 68%
+  );
+  background-size: 260% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shine 8s linear infinite;
+}
+@keyframes shine {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+.suggestion {
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.suggestion:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px -20px var(--gilt);
+}
+
+/* A slow light runs along the edge of the question box */
+.box {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.25rem;
+}
+.box::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  border-radius: calc(1.25rem + 1px);
+  background: conic-gradient(
+    from var(--edge-angle),
+    var(--border) 0 60%,
+    var(--gilt) 76%,
+    var(--nova-400) 88%,
+    var(--border)
+  );
+  animation: turn 8s linear infinite;
+}
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface);
+}
+.box:focus-within::before {
+  background: var(--gilt);
+}
+@keyframes turn {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+
+.thinking {
+  animation: think 2.4s ease-in-out infinite;
+}
+@keyframes think {
+  50% {
+    transform: rotate(90deg) scale(0.68);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .title,
+  .box::before,
+  .thinking {
+    animation: none;
+  }
+}

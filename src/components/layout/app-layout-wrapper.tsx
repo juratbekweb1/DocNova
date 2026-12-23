@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
+import { Snow } from "@/components/holiday/snow";
 import { Toaster } from "@/components/ui/toaster";
 import { LimitPaywallModal } from "@/components/modals/limit-paywall-modal";
 import { FeedbackWidget } from "@/components/modals/feedback-widget";
@@ -67,6 +68,7 @@ export function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isDashboard && <Navbar />}
+      <Snow />
       <main
         className={`w-full max-w-full min-w-0 flex-1 overflow-x-clip border-none outline-none ${
           !isDashboard ? "pt-16 md:pt-20" : ""

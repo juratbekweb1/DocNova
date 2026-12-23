@@ -23,6 +23,7 @@ import {
 import { useLanguage } from "@/components/providers/language-provider";
 import { LANGUAGE_OPTIONS, findLanguageOption } from "@/components/providers/language-options";
 import { UsageIndicator } from "./usage-indicator";
+import { Garland } from "@/components/holiday/garland";
 import { useTheme } from "next-themes";
 
 export function Navbar() {
@@ -245,6 +246,7 @@ export function Navbar() {
           <MobileMenu />
         </div>
       </Container>
+      <Garland />
     </ScrollHeader>
   );
 }

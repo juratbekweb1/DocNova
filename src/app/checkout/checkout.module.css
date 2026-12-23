@@ -1,0 +1,139 @@
+@property --edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.item {
+  animation: up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.45s + var(--i) * 80ms);
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The order is a ticket: a slow light runs along its edge, a perforation splits it. */
+.ticket {
+  --edge: var(--gilt);
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.75rem;
+}
+.ticket::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  border-radius: calc(1.75rem + 1px);
+  background: conic-gradient(
+    from var(--edge-angle),
+    var(--border) 0 62%,
+    var(--edge) 78%,
+    var(--nova-400) 88%,
+    var(--border)
+  );
+  animation: turn 9s linear infinite;
+}
+.ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px 240px at 100% 0, var(--tint), transparent 70%), var(--surface);
+}
+.pro {
+  --tint: oklch(0.585 0.18 268 / 0.28);
+}
+.premium {
+  --edge: var(--plum-400);
+  --tint: oklch(0.62 0.125 310 / 0.28);
+}
+@keyframes turn {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+.perforation {
+  position: relative;
+  border-top: 2px dashed var(--border);
+}
+.perforation::before,
+.perforation::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--background);
+}
+.perforation::before {
+  left: -13px;
+}
+.perforation::after {
+  right: -13px;
+}
+
+.oldPrice {
+  position: relative;
+  text-decoration: none;
+}
+.oldPrice::after {
+  content: "";
+  position: absolute;
+  inset: 52% -3px auto;
+  height: 2px;
+  background: var(--gilt);
+  transform-origin: left;
+  animation: strike 0.6s 0.7s both;
+}
+@keyframes strike {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.pay {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  box-shadow: 0 14px 40px -16px var(--primary);
+}
+.pay:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 48px -14px var(--primary);
+}
+.pay:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.32) 50%,
+    transparent 58%
+  );
+  transform: translateX(-100%);
+  animation: sweep 5.5s 2.5s infinite;
+}
+@keyframes sweep {
+  22%,
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .ticket::before,
+  .oldPrice::after,
+  .pay::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,109 @@
+/* Garland under the site header */
+.garland {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+/* Out of the way as soon as text scrolls beneath it */
+[data-scrolled] > .garland {
+  opacity: 0;
+}
+.garland svg {
+  flex: none;
+  overflow: visible;
+}
+.wire {
+  fill: none;
+  stroke: var(--gilt);
+  stroke-opacity: 0.35;
+}
+.bulb {
+  animation: glow 4.2s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Snow */
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A fir drawn as a constellation, with the brand's gilt star on top */
+.fir {
+  display: block;
+  overflow: visible;
+}
+/* Pale stars need more ink on the light theme */
+:global(html:not(.dark)) .fir {
+  filter: brightness(0.72) saturate(1.6);
+}
+.line {
+  fill: none;
+  stroke: var(--nova-400);
+  stroke-width: 1.2;
+  stroke-opacity: 0.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.6s 0.2s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.inner {
+  stroke-opacity: 0.24;
+  animation-delay: 1.3s;
+}
+.point {
+  opacity: 0;
+  animation:
+    appear 0.6s forwards,
+    glow 4s ease-in-out infinite;
+}
+.top {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rise 1.1s 2.1s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: scale(0.1) rotate(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .line,
+  .point,
+  .top {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
