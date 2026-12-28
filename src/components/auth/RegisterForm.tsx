@@ -9,6 +9,7 @@ import { z } from "zod";
 import { AuthCard } from "./AuthCard";
 import { AuthHeader } from "./AuthHeader";
 import { AuthFooter } from "./AuthFooter";
+import { GoogleButton } from "./GoogleButton";
 import { PasswordInput } from "./PasswordInput";
 import { PasswordStrength } from "./PasswordStrength";
 
@@ -51,9 +52,11 @@ type RegisterFormProps = {
     phone: string;
     password: string;
   }) => Promise<void> | void;
+  /** Left out when signing up with Google would lose something, e.g. an invitation bonus. */
+  onGoogle?: () => void;
 };
 
-export function RegisterForm({ onSubmit }: RegisterFormProps) {
+export function RegisterForm({ onSubmit, onGoogle }: RegisterFormProps) {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -117,7 +120,27 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         title="Hisob yaratish"
         subtitle="Kurs ishi, referat va diplom ishlarini daqiqalarda tayyorlang"
       />
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="mt-8 space-y-6">
+      {onGoogle ? (
+        <div className="mt-8">
+          <GoogleButton label="Google orqali davom etish" onClick={onGoogle} />
+          <p className="text-foreground-secondary mt-3 text-center text-xs leading-relaxed">
+            Avval Google orqali kirganmisiz? Shu tugmani bosing — qaytadan ro‘yxatdan o‘tish shart
+            emas.
+          </p>
+          <div className="relative mt-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="border-hairline w-full border-t" />
+            </div>
+            <div className="text-foreground-secondary relative flex justify-center text-xs">
+              <span className="bg-surface px-2">yoki email bilan</span>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      <form
+        onSubmit={handleSubmit(handleFormSubmit)}
+        className={`space-y-6 ${onGoogle ? "mt-6" : "mt-8"}`}
+      >
         {serverError ? (
           <motion.div
             initial={{ opacity: 0, y: -10 }}

@@ -1,6 +1,7 @@
 import { aiFairShareGate, AiFairShareError } from "@/lib/ai/fair-share";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { saveWork } from "@/lib/saved-works";
 import { authOptions } from "@/lib/auth-options";
 import {
   checkUserLimit,
@@ -361,6 +362,7 @@ export async function POST(req: NextRequest) {
 
     // One topic-matching photo per slide. Never blocks the deck: on any
     // failure the slides simply go out without photos.
+    let savedSlides: SlideItem[] | null = null;
     const imageQueries = generatedSlides.map((s) => cleanImageQuery(s.imageQuery));
     generatedSlides = generatedSlides.map((s, i) => ({
       ...s,
@@ -385,6 +387,9 @@ export async function POST(req: NextRequest) {
           Math.min(45_000, maxDuration * 1000 - (Date.now() - startTime) - 8_000)
         ),
       ]);
+      // An AI picture is a whole file inside the slide; the saved copy keeps the stock photo's
+      // address instead.
+      savedSlides = generatedSlides.map((s, i) => (images[i] ? { ...s, image: images[i] } : s));
       generatedSlides = generatedSlides.map((s, i) => {
         const image = aiImages[i] ?? images[i];
         return image ? { ...s, image } : s;
@@ -411,12 +416,21 @@ export async function POST(req: NextRequest) {
       requestDurationMs: duration,
     });
 
+    const deckStyle = (
+      ["academic", "modern", "minimalist"].includes(style) ? style : "academic"
+    ) as PresentationStyle;
+    await saveWork({
+      userId,
+      kind: "slides",
+      workType: "Taqdimot",
+      topic: cleanTopic,
+      deck: { style: deckStyle, language: input.language, slides: savedSlides ?? generatedSlides },
+    });
+
     return NextResponse.json({
       success: true,
       topic: cleanTopic,
-      style: (["academic", "modern", "minimalist"].includes(style)
-        ? style
-        : "academic") as PresentationStyle,
+      style: deckStyle,
       slidesCount: generatedSlides.length,
       language: input.language,
       slides: generatedSlides,

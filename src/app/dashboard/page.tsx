@@ -5,15 +5,12 @@ import { prisma } from "@/lib/prisma";
 import { getUserSubscription } from "@/lib/billing/subscription";
 import { reconcilePendingPayx } from "@/lib/billing/payx";
 import { getAllUserSectionLimits } from "@/lib/limits";
-import { getDocuments } from "@/actions/document-actions";
+import { listWorks } from "@/lib/saved-works";
+import { RecentWorks } from "@/components/dashboard/works-list";
 import { getSuperAdminSiteReport } from "@/lib/super-admin-analytics";
 import { SuperAdminCommandCenter } from "@/components/admin/super-admin-command-center";
 
-import {
-  WelcomeWidget,
-  QuickCreateWidget,
-  RecentDocumentsWidget,
-} from "@/components/dashboard/widgets";
+import { WelcomeWidget, QuickCreateWidget } from "@/components/dashboard/widgets";
 import { OverviewCards } from "@/components/dashboard/overview-cards";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +25,7 @@ export default async function DashboardPage() {
   // A PayX payment the webhook has not confirmed yet is checked with PayX before the plan shows.
   await reconcilePendingPayx({ userId: session.user.id, limit: 3 });
 
-  const [dbUser, subscription, limits, sectionLimits, documents] = await Promise.all([
+  const [dbUser, subscription, limits, sectionLimits, works] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true },
@@ -36,7 +33,7 @@ export default async function DashboardPage() {
     getUserSubscription(session.user.id),
     prisma.userApiLimit.findUnique({ where: { userId: session.user.id } }),
     getAllUserSectionLimits(session.user.id),
-    getDocuments(3),
+    listWorks(session.user.id, 5),
   ]);
 
   const isSuperOrAdmin =
@@ -88,8 +85,8 @@ export default async function DashboardPage() {
         <SuperAdminCommandCenter report={adminReport} embedded />
       ) : (
         <>
+          <RecentWorks works={works} />
           <QuickCreateWidget />
-          <RecentDocumentsWidget documents={documents.slice(0, 3)} />
         </>
       )}
     </div>

@@ -9,12 +9,6 @@ import {
   Wand2,
   Trophy,
   FileBadge,
-  MoreVertical,
-  Star,
-  Clock,
-  CheckCircle2,
-  PenTool,
-  PlusCircle,
   GraduationCap,
   PencilRuler,
   Search,
@@ -22,8 +16,6 @@ import {
 } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import type { Document } from "@prisma/client";
 
 export function WelcomeWidget({
   user,
@@ -185,135 +177,5 @@ export function QuickCreateWidget() {
         ))}
       </div>
     </div>
-  );
-}
-
-export function RecentDocumentsWidget({ documents = [] }: { documents?: Document[] }) {
-  const { t } = useLanguage();
-
-  if (documents.length === 0) {
-    return (
-      <Card className="neon-glass col-span-full flex flex-col items-center justify-center rounded-2xl p-12 text-center">
-        <div className="bg-surface-elevated mb-6 flex h-20 w-20 items-center justify-center rounded-full">
-          <FileText className="text-foreground-secondary h-8 w-8" strokeWidth={1.4} />
-        </div>
-        <h3 className="font-display text-foreground mb-2 text-[1.75rem]">
-          {t.noDocsTitle || "Hali hujjatlaringiz yo'q"}
-        </h3>
-        <p className="text-foreground-secondary mb-8 max-w-sm">
-          {t.noDocsDesc ||
-            "AI yordamida birinchi professional hujjatingizni bir necha daqiqada yarating."}
-        </p>
-        <Link href="/dashboard/documents/new">
-          <Button variant="premium" size="lg">
-            <PlusCircle className="h-4 w-4" /> {t.createNewDoc || "Yangi hujjat yaratish"}
-          </Button>
-        </Link>
-      </Card>
-    );
-  }
-
-  return (
-    <Card className="neon-glass col-span-full rounded-2xl p-6 lg:p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <h3 className="font-display text-foreground text-[1.625rem] leading-tight">
-          {t.recentDocsTitle || "So'nggi hujjatlar"}
-        </h3>
-        <Link
-          href="/dashboard/documents"
-          className="text-foreground-secondary hover:text-foreground flex items-center gap-1 text-sm transition-colors"
-        >
-          {t.viewAll || "Barchasini ko'rish"} <span aria-hidden="true">&rarr;</span>
-        </Link>
-      </div>
-
-      <div className="grid gap-3">
-        {documents.map((document) => {
-          const statuses = [
-            {
-              label: t.statusCompleted || "Completed",
-              icon: CheckCircle2,
-              color: "text-emerald-400",
-              bg: "bg-emerald-400/10 border-emerald-400/20",
-            },
-            {
-              label: t.statusInProgress || "In progress",
-              icon: PenTool,
-              color: "text-blue-400",
-              bg: "bg-blue-400/10 border-blue-400/20",
-            },
-            {
-              label: t.statusDraft || "Draft",
-              icon: Clock,
-              color: "text-slate-400",
-              bg: "bg-slate-400/10 border-slate-400/20",
-            },
-          ];
-          const status =
-            document.status === "PUBLISHED"
-              ? statuses[0]
-              : document.status === "DRAFT"
-                ? statuses[2]
-                : statuses[1];
-
-          return (
-            <div
-              key={document.id}
-              className="group hover:bg-surface-elevated flex flex-col justify-between rounded-xl p-4 shadow-[inset_0_-1px_0_var(--hairline)] transition-colors sm:flex-row sm:items-center"
-            >
-              <div className="flex items-center gap-4">
-                <div className="neon-glass relative hidden h-12 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[3px] sm:flex">
-                  <FileText
-                    className="text-foreground-muted relative z-10 h-4 w-4"
-                    strokeWidth={1.5}
-                  />
-                </div>
-                <div className="flex-1 space-y-1">
-                  <Link
-                    href={`/dashboard/editor/${document.id}`}
-                    className="decoration-border-strong underline-offset-4 hover:underline"
-                  >
-                    <p className="text-foreground font-medium">{document.title}</p>
-                  </Link>
-                  <div className="text-foreground-muted flex flex-wrap items-center gap-3 text-xs">
-                    <span className="flex items-center gap-1">
-                      <FileText className="h-3 w-3" /> {document.type.replace("_", " ")}
-                    </span>
-                    <span>•</span>
-                    <span>Updated {document.updatedAt.toLocaleDateString()}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-6 sm:mt-0 sm:justify-end">
-                <div
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium tracking-wider uppercase ${status.bg} ${status.color}`}
-                >
-                  <status.icon className="h-3 w-3" />
-                  {status.label}
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-foreground-muted hover:bg-surface hover:text-foreground h-8 w-8"
-                  >
-                    <Star className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-foreground-muted hover:bg-surface hover:text-foreground h-8 w-8"
-                  >
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
   );
 }

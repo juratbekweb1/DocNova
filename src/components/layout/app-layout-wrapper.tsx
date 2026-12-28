@@ -11,6 +11,17 @@ import { toast as sonnerToast, Toaster as SonnerToaster } from "sonner";
 import React, { useEffect } from "react";
 import { useSession } from "next-auth/react";
 
+/** What NextAuth's error codes mean for the person signing in. */
+export function authErrorMessage(code: string): string {
+  if (code === "AccessDenied") {
+    return "Bu hisob yopilgan. Savolingiz bo'lsa, yordam xizmatiga yozing.";
+  }
+  if (code === "OAuthAccountNotLinked") {
+    return "Bu Google hisobi saytdagi boshqa hisobga ulangan. Avval hisobingizdan chiqing, keyin qayta kiring.";
+  }
+  return "Kirib bo'lmadi. Tugmani yana bir marta bosing — qaytadan ro'yxatdan o'tish shart emas.";
+}
+
 export function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { status } = useSession();
@@ -29,18 +40,16 @@ export function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
       const cleanUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}`;
       window.history.replaceState({}, "", cleanUrl);
 
-      // TASK 3: Color-coded Green notification for Success Login/Register
-      sonnerToast.success(
-        "Tabriklaymiz! Siz muvaffaqiyatli ro'yxatdan o'tdingiz / tizimga kirdingiz",
-        {
-          duration: 5000,
-          style: {
-            backgroundColor: "#065f46",
-            color: "#ffffff",
-            borderColor: "#10b981",
-          },
-        }
-      );
+      // The same words fit a first and a returning sign-in: naming registration here made people
+      // who came back with Google think they had been registered again.
+      sonnerToast.success("Xush kelibsiz! Hisobingizga kirdingiz.", {
+        duration: 5000,
+        style: {
+          backgroundColor: "#065f46",
+          color: "#ffffff",
+          borderColor: "#10b981",
+        },
+      });
     } else if (authError) {
       params.delete("error");
       const nextQuery = params.toString();
@@ -48,8 +57,8 @@ export function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
       window.history.replaceState({}, "", cleanUrl);
 
       // TASK 3: Color-coded Red notification for Auth Error
-      sonnerToast.error("Xatolik yuz berdi. Qayta urinib ko'ring", {
-        duration: 5000,
+      sonnerToast.error(authErrorMessage(authError), {
+        duration: 9000,
         style: {
           backgroundColor: "#7f1d1d",
           color: "#ffffff",

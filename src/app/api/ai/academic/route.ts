@@ -3,6 +3,7 @@ export const maxDuration = 300;
 import { aiFairShareGate } from "@/lib/ai/fair-share";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { saveWork } from "@/lib/saved-works";
 import { authOptions } from "@/lib/auth-options";
 import { generateGeminiContent } from "@/lib/gemini";
 import {
@@ -154,6 +155,26 @@ export async function POST(req: Request) {
       .trim()
       .slice(0, 150);
 
+    const saveResult = (markdown: string, fallbackType: string) =>
+      saveWork({
+        userId,
+        workType: (action === "generate-exam-prep" ? prepType : workType) || fallbackType,
+        kind:
+          action === "generate-exam-prep"
+            ? "exam"
+            : action === "generate-bmi"
+              ? "diploma"
+              : undefined,
+        topic,
+        subject: subject || specialty,
+        university,
+        faculty,
+        studentName,
+        teacherName,
+        language: String(language).slice(0, 10),
+        markdown,
+      });
+
     // Validation: topic is optional when an image is provided.
     // If neither topic nor image is provided, return 400 error.
     if (!topic && !hasImage) {
@@ -275,6 +296,8 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
             outputTokens: geminiRes.usage.candidatesTokenCount,
             model: geminiRes.modelUsed,
           });
+
+          await saveResult(geminiRes.text, "Referat");
 
           return NextResponse.json({
             success: true,
@@ -420,6 +443,8 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
         requestDurationMs: Date.now() - startTime,
       });
 
+      await saveResult(finalBmiText, "Diplom ishi");
+
       return NextResponse.json({
         success: true,
         result: finalBmiText,
@@ -561,6 +586,8 @@ Javobni toza Markdown formatida, har bir mavzuni (# 1. [Mavzu sarlavhasi], # 2. 
         errorCode,
       });
 
+      await saveResult(finalReferatMarkdown, "Referat");
+
       return NextResponse.json({
         success: true,
         result: finalReferatMarkdown,
@@ -622,6 +649,8 @@ Ushbu mavzu bo'yicha talabaning imtihonga tayyorlanishi uchun 10 ta sifatli test
           outputTokens: geminiRes.usage.candidatesTokenCount,
           requestDurationMs: Date.now() - startTime,
         });
+
+        await saveResult(geminiRes.text, "Imtihon tayyorlash");
 
         return NextResponse.json({
           success: true,
@@ -713,6 +742,8 @@ OAK va Scopus talablari (APA 7 / GOST) bo'yicha 15-20 ta nufuzli, yangi (oxirgi 
           outputTokens: Math.ceil(geminiRes.text.length / 4),
           requestDurationMs: Date.now() - startTime,
         });
+
+        await saveResult(geminiRes.text, "Ilmiy maqola");
 
         return NextResponse.json({ success: true, result: geminiRes.text });
       } catch (articleErr) {

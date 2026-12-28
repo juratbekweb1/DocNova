@@ -39,11 +39,18 @@ export async function POST(request: NextRequest) {
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
+      select: { passwordHash: true, deletedAt: true },
     });
 
     if (existingUser) {
       return NextResponse.json(
-        { error: "Bu email bilan hisob allaqachon mavjud" },
+        {
+          error: existingUser.deletedAt
+            ? "Bu hisob yopilgan. Savolingiz bo'lsa, yordam xizmatiga yozing."
+            : existingUser.passwordHash
+              ? "Bu email bilan hisob allaqachon mavjud. Qaytadan ro'yxatdan o'tish shart emas — “Kirish” sahifasidan kiring."
+              : "Bu email bilan hisob allaqachon mavjud. Qaytadan ro'yxatdan o'tish shart emas — “Google orqali davom etish” tugmasini bosing.",
+        },
         { status: 400 }
       );
     }

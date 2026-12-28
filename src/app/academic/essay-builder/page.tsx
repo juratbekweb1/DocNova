@@ -101,7 +101,7 @@ Quyidagi tuzilmani qat'iy saqla:
       const res = await fetch("/api/ai/writer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, action: "write" }),
+        body: JSON.stringify({ prompt, action: "write", essayTopic: topic, essaySubject: field }),
       });
 
       const data = await res.json();

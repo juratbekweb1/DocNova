@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { redirect } from "next/navigation";
-import { getDocuments } from "@/actions/document-actions";
-import { DocumentsClient } from "./documents-client";
+import { listWorks } from "@/lib/saved-works";
+import { WorksPage } from "@/components/dashboard/works-list";
 
 export default async function DocumentsPage() {
   const session = await getServerSession(authOptions);
@@ -11,7 +11,5 @@ export default async function DocumentsPage() {
     redirect("/login");
   }
 
-  const documents = await getDocuments();
-
-  return <DocumentsClient documents={documents} />;
+  return <WorksPage works={await listWorks(session.user.id)} />;
 }

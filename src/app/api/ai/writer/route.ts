@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { saveWork } from "@/lib/saved-works";
 import { authOptions } from "@/lib/auth-options";
 import { AiFairShareError, aiFairShareGate } from "@/lib/ai/fair-share";
 import { withFastRetries } from "@/lib/ai/fast-retry";
@@ -109,6 +110,17 @@ export async function POST(req: NextRequest) {
         outputTokens: tokens.candidatesTokenCount,
         requestDurationMs: Date.now() - startedAt,
       });
+      // Only the essay page names a finished work; other pages ask for a piece of text.
+      if (typeof body.essayTopic === "string" && body.essayTopic.trim()) {
+        await saveWork({
+          userId,
+          kind: "essay",
+          workType: "Akademik insho",
+          topic: body.essayTopic,
+          subject: typeof body.essaySubject === "string" ? body.essaySubject.slice(0, 200) : "",
+          markdown: result,
+        });
+      }
       return NextResponse.json({ success: true, result, modelUsed });
     } catch (error) {
       if (error instanceof AiFairShareError) {

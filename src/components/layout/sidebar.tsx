@@ -9,7 +9,7 @@ import {
   FileText,
   LayoutDashboard,
   Settings,
-  Star,
+  FolderOpen,
   PlusCircle,
   Wand2,
   HelpCircle,
@@ -50,6 +50,7 @@ export function Sidebar() {
           },
         ]
       : []),
+    { name: t.sidebarSaved || "Mening ishlarim", href: "/dashboard/documents", icon: FolderOpen },
     {
       name: t.sidebarStudents || t.sidebarCoursework || "Talabalar uchun",
       href: "/academic",
@@ -58,7 +59,6 @@ export function Sidebar() {
     { name: t.sidebarDocuments || "Hujjatlar", href: "/documents", icon: FileText },
     { name: t.sidebarAts || "ATS Tahlili", href: "/dashboard/ats-analyzer", icon: Search },
     { name: t.sidebarRefinement || "Tahrirlash", href: "/refinement", icon: Wand2 },
-    { name: t.sidebarSaved || "Saqlangan hujjatlar", href: "/dashboard/documents", icon: Star },
   ];
 
   const adminNavigation = [

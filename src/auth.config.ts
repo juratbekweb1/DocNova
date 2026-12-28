@@ -91,6 +91,8 @@ export const authConfig = {
   ],
   pages: {
     signIn: "/login",
+    // Without this a refused sign-in ends on NextAuth's own English page.
+    error: "/login",
   },
   callbacks: {
     async redirect({ url, baseUrl }) {

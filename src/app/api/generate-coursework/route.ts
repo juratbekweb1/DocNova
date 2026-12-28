@@ -11,6 +11,7 @@ import {
   refundUserAiCredit,
   getUserSubscription,
 } from "@/lib/limits";
+import { saveWork } from "@/lib/saved-works";
 import { generateGeminiJson, generateGeminiContent } from "@/lib/gemini";
 import {
   auditAndSanitizeAcademicContent,
@@ -1968,6 +1969,19 @@ Javobni toza Markdown formatida (# 1. [Mavzu], # 2. [Mavzu]...) tarzida yozing.`
             model: geminiRes.modelUsed,
           });
 
+          await saveWork({
+            userId,
+            workType: "Kurs ishi",
+            topic: hasImage ? "" : cleanTopic,
+            subject: cleanSubject,
+            university: cleanUniversity,
+            faculty: cleanFaculty,
+            studentName: cleanStudentName,
+            teacherName: cleanTeacherName,
+            language: lang,
+            markdown: geminiRes.text,
+          });
+
           return NextResponse.json({
             success: true,
             markdown: geminiRes.text,
@@ -2131,6 +2145,21 @@ Javobni toza Markdown formatida (# 1. [Mavzu], # 2. [Mavzu]...) tarzida yozing.`
       outputTokens,
       requestDurationMs: duration,
       errorCode,
+    });
+
+    await saveWork({
+      userId,
+      workType: "Kurs ishi",
+      topic: data.topic,
+      subject: data.subject,
+      university: data.university,
+      faculty: data.faculty,
+      studentName: data.studentName,
+      teacherName: data.teacherName,
+      language: lang,
+      year: data.year,
+      // The page builds its Word file from these pages, so the saved copy keeps the same ones.
+      markdown: rawAcademicMarkdown,
     });
 
     return NextResponse.json({

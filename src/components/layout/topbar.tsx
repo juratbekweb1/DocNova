@@ -45,11 +45,13 @@ export function Topbar({ onOpenMobileMenu }: TopbarProps) {
   const paths = pathname.split("/").filter((p) => p !== "");
   const pageTitle = pathname.startsWith("/dashboard/settings")
     ? tx("Sozlamalar", "Settings")
-    : paths.length > 1
-      ? paths[paths.length - 1].replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
-      : pathname.startsWith("/admin")
-        ? t.adminPanelTitle || "Admin Panel"
-        : t.sidebarDashboard || "Boshqaruv paneli";
+    : /^\/dashboard\/documents(\/|$)/.test(pathname) && !pathname.endsWith("/new")
+      ? t.sidebarSaved || "Mening ishlarim"
+      : paths.length > 1
+        ? paths[paths.length - 1].replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
+        : pathname.startsWith("/admin")
+          ? t.adminPanelTitle || "Admin Panel"
+          : t.sidebarDashboard || "Boshqaruv paneli";
 
   return (
     <header className="bg-background/95 md:bg-background/85 sticky top-0 z-40 flex h-16 items-center justify-between px-4 shadow-[inset_0_-1px_0_var(--hairline)] md:px-8 md:backdrop-blur-md">

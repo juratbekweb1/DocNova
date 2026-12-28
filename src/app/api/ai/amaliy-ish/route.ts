@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { generateGeminiJson } from "@/lib/gemini";
+import { saveWork } from "@/lib/saved-works";
 import {
   checkUserLimit,
   trackAIUsage,
@@ -26,6 +27,22 @@ import {
 // A whole practical work written by the AI (theory, worked problems, tables) takes longer
 // than enriching the calculated ANOVA sample.
 export const maxDuration = 180;
+
+function saveDocument(userId: string | undefined, { meta, markdown }: AmaliyIshDocument) {
+  return saveWork({
+    userId,
+    kind: "practical",
+    workType: "Amaliy ish",
+    topic: meta.topic,
+    subject: meta.subject,
+    university: meta.university,
+    studentName: meta.studentName,
+    teacherName: meta.teacherName,
+    language: meta.language,
+    year: meta.year,
+    markdown,
+  });
+}
 
 /** After this long, a broken first reply is not retried: the request must end in time. */
 const TOPIC_RETRY_CUTOFF_MS = 90_000;
@@ -219,6 +236,8 @@ export async function POST(req: NextRequest) {
           requestDurationMs: Date.now() - startTime,
         }).catch(() => {});
       }
+
+      await saveDocument(userId, topicDocument);
 
       return NextResponse.json({
         success: true,
@@ -431,6 +450,8 @@ ${domainRequirements}`;
         // Ignore tracking errors
       }
     }
+
+    await saveDocument(userId, document);
 
     return NextResponse.json({
       success: true,

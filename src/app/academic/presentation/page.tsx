@@ -41,6 +41,7 @@ import type { SlideItem } from "@/lib/academic/deck/types";
 import { cardsToText, textToCards } from "@/lib/academic/deck/normalize";
 import { layoutSlide } from "@/lib/academic/deck/layout";
 import { writeDeck } from "@/lib/academic/deck/render-pptx";
+import type { SavedWork } from "@/lib/saved-works";
 import { drawSlide } from "@/lib/academic/deck/render-canvas";
 import { deckTheme } from "@/lib/academic/deck/theme";
 import { DeckSlideCanvas } from "@/components/academic/deck-slide-canvas";
@@ -291,6 +292,38 @@ function PresentationContent() {
       window.removeEventListener("popstate", handlePopState);
     };
   }, []);
+
+  // A deck opened from "Mening ishlarim" (?work=…)
+  const savedWorkId = searchParams.get("work");
+  useEffect(() => {
+    if (!savedWorkId) return;
+    let cancelled = false;
+    fetch(`/api/works/${encodeURIComponent(savedWorkId)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("not found"))))
+      .then(({ work }: { work: SavedWork }) => {
+        if (cancelled || !work.deck) return;
+        const { slides: saved, style, language: deckLanguage } = work.deck;
+        setTopic(work.title);
+        setSelectedStyle(style as PresentationStyle);
+        setLanguage(deckLanguage as "uz" | "uz-cyrl" | "ru" | "en");
+        setSlides((saved as SlideItem[]).map((slide) => ({ ...slide, autoImage: slide.image })));
+        setCurrentSlideIndex(0);
+        window.setTimeout(() => {
+          deckSectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+        }, 80);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        toast({
+          title: "Saqlangan slayd ochilmadi",
+          description: "Sahifani yangilab, qayta urinib ko'ring.",
+          variant: "destructive",
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [savedWorkId, toast]);
 
   // Animated progress tracker
   useEffect(() => {

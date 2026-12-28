@@ -1,8 +1,8 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import Credentials from "next-auth/providers/credentials";
 
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/auth.config";
+import { createAuthAdapter, fillOAuthProfile } from "@/lib/auth-adapter";
 import { canUseTelegramLogin, consumeTelegramLoginToken } from "@/lib/telegram-login";
 import {
   checkAccountLockout,
@@ -12,7 +12,7 @@ import {
 
 export const authOptions = {
   ...authConfig,
-  adapter: PrismaAdapter(prisma),
+  adapter: createAuthAdapter(prisma),
   session: {
     strategy: "jwt" as const,
     maxAge: 30 * 24 * 60 * 60,
@@ -215,19 +215,7 @@ export const authOptions = {
       user: { id: string; name?: string | null; email?: string | null; image?: string | null };
     }) {
       try {
-        const emailPrefix = user.email
-          ? user.email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "")
-          : `user_${Date.now()}`;
-        const uniqueUsername = `${emailPrefix}_${Math.floor(1000 + Math.random() * 9000)}`;
-        await prisma.user.update({
-          where: { id: user.id },
-          data: {
-            username: uniqueUsername,
-            displayName: user.name || emailPrefix,
-            avatar: user.image,
-            plan: "FREE",
-          },
-        });
+        await fillOAuthProfile(prisma, user);
       } catch (err) {
         console.error("Failed to initialize OAuth profile in createUser event:", err);
       }

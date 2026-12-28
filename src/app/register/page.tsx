@@ -81,7 +81,15 @@ function RegisterContent() {
             qo&apos;shimcha +1 bepul bonus token beriladi.
           </div>
         )}
-        <RegisterForm onSubmit={handleRegister} />
+        <RegisterForm
+          onSubmit={handleRegister}
+          // The invitation bonus is given only by the form below.
+          onGoogle={
+            refCode
+              ? undefined
+              : () => signIn("google", { callbackUrl }, { prompt: "select_account" })
+          }
+        />
       </motion.div>
     </div>
   );

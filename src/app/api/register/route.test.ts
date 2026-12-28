@@ -45,7 +45,9 @@ describe("POST /api/register", () => {
       })
     );
     expect(res.status).toBe(201);
-    expect(mockFindUnique).toHaveBeenCalledWith({ where: { email: "ali.valiyev@gmail.com" } });
+    expect(mockFindUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { email: "ali.valiyev@gmail.com" } })
+    );
     const data = mockCreate.mock.calls[0][0].data;
     expect(data.email).toBe("ali.valiyev@gmail.com");
     expect(data.phone).toBe("+998 90 123 45 67");

@@ -19,6 +19,7 @@ const {
   mockGetUserSubscription: vi.fn(),
 }));
 
+vi.mock("@/lib/saved-works", () => ({ saveWork: vi.fn() }));
 vi.mock("next-auth", () => ({ getServerSession: mockGetServerSession }));
 vi.mock("@/lib/auth-options", () => ({ authOptions: {} }));
 vi.mock("@/lib/ai/fair-share", () => ({ aiFairShareGate: vi.fn(async () => null) }));

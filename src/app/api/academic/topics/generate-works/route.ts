@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { generateGeminiContent } from "@/lib/gemini";
+import { saveWork } from "@/lib/saved-works";
 import { getUserSubscription, trackAIUsage } from "@/lib/limits";
 import { aiDemoRateLimiter } from "@/lib/security/rate-limiter";
 import {
@@ -601,6 +602,22 @@ export async function POST(request: NextRequest) {
       outputTokens: totalOutputTokens,
       requestDurationMs: Date.now() - startedAt,
     });
+
+    // The ready-made outline that stands in for a failed answer is not a finished work.
+    await Promise.all(
+      generatedResults
+        .filter((item) => !item.usedFallback)
+        .map((item) =>
+          saveWork({
+            userId,
+            workType: workTypeLabel,
+            topic: item.topic.title,
+            subject: subject?.trim(),
+            language: item.language,
+            markdown: item.topic.content,
+          })
+        )
+    );
 
     return NextResponse.json(
       {

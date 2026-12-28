@@ -6,19 +6,6 @@ import { authOptions } from "@/lib/auth-options";
 import { revalidatePath } from "next/cache";
 import { DocumentType, DocumentStatus, Prisma } from "@prisma/client";
 
-export async function getDocuments(limit?: number) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-
-  const docs = await prisma.document.findMany({
-    where: { userId: session.user.id, deletedAt: null },
-    orderBy: { updatedAt: "desc" },
-    ...(typeof limit === "number" && limit > 0 ? { take: limit } : {}),
-  });
-
-  return docs;
-}
-
 export async function createDocument(type: DocumentType, title: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) throw new Error("Unauthorized");
@@ -101,7 +88,7 @@ export async function getDocumentForEditor(id: string) {
     },
   });
 
-  if (!doc) throw new Error("Document not found");
+  if (!doc || doc.deletedAt) throw new Error("Document not found");
   if (doc.userId !== session.user.id) throw new Error("Unauthorized access to document");
 
   return doc;
