@@ -20,6 +20,9 @@ const NO_USAGE = {
   durationMs: 0,
 };
 
+/** Today in Tashkent, e.g. 2026-12-29: the model does not know the date by itself. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tashkent" });
+
 /**
  * AI Chat: answers a signed-in user's question as plain text, streamed as it is written.
  * The browser sends the whole conversation each time, so the model keeps its context.
@@ -51,7 +54,9 @@ export async function POST(req: Request) {
     const turns = toChatTurns(body?.messages);
     if (!turns) {
       return NextResponse.json(
-        { error: `Xabar bo'sh yoki juda uzun (ko'pi bilan ${MAX_CHAT_MESSAGE_CHARS} belgi).` },
+        {
+          error: `Xabar bo'sh, juda uzun (ko'pi bilan ${MAX_CHAT_MESSAGE_CHARS} belgi) yoki rasm yaroqsiz.`,
+        },
         { status: 400 }
       );
     }
@@ -68,6 +73,13 @@ export async function POST(req: Request) {
         status: "QUOTA_EXCEEDED",
         errorCode: limitCheck.code || "LIMIT_EXCEEDED",
       });
+      if (limitCheck.code?.endsWith("BUDGET_EXCEEDED")) {
+        // The whole site's daily AI budget is spent: a bigger plan would not help this user.
+        return NextResponse.json(
+          { error: "AI hozir band. Birozdan keyin qayta urinib ko'ring." },
+          { status: 503 }
+        );
+      }
       return NextResponse.json(
         {
           error: "Limit reached",
@@ -83,7 +95,7 @@ export async function POST(req: Request) {
     let started: GeminiChatStream;
     try {
       started = await streamGeminiChat(turns, {
-        systemInstruction: AI_PROMPTS.STUDY_CHAT_SYSTEM,
+        systemInstruction: `${AI_PROMPTS.STUDY_CHAT_SYSTEM}\n- Bugungi sana: ${today()}.`,
         signal: req.signal,
       });
     } catch (err) {
@@ -139,6 +151,13 @@ export async function POST(req: Request) {
             controller.enqueue(
               encoder.encode(
                 "Kechirasiz, bu savolga javob bera olmadim. Savolni boshqacha yozib ko'ring."
+              )
+            );
+          }
+          if (answered && usage.truncated) {
+            controller.enqueue(
+              encoder.encode(
+                "\n\n_Javob uzun bo'lgani uchun shu yerda to'xtadi. «Davom et» deb yozing._"
               )
             );
           }

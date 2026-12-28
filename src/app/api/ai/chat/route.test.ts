@@ -111,6 +111,33 @@ describe("POST /api/ai/chat", () => {
     expect(mockStreamGeminiChat).not.toHaveBeenCalled();
   });
 
+  it("says the AI is busy, not that the user's limit is spent, when the site budget is out", async () => {
+    mockCheckUserLimit.mockResolvedValue({ allowed: false, code: "GLOBAL_BUDGET_EXCEEDED" });
+    const res = await POST(chatRequest({ messages: [{ role: "user", content: "Savol" }] }));
+    expect(res.status).toBe(503);
+    expect(await res.json()).not.toHaveProperty("requireUpgrade");
+  });
+
+  it("passes a picture to the AI and says when the answer was cut short", async () => {
+    mockStreamGeminiChat.mockResolvedValue({
+      modelUsed: "m",
+      chunks: (async function* () {
+        yield "Javob";
+        return { ...USAGE, truncated: true };
+      })(),
+    });
+    const res = await POST(
+      chatRequest({
+        messages: [{ role: "user", content: "", images: ["data:image/jpeg;base64,/9j/AA=="] }],
+      })
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("«Davom et»");
+    expect(mockStreamGeminiChat.mock.calls[0][0][0].images).toEqual([
+      { mimeType: "image/jpeg", data: "/9j/AA==" },
+    ]);
+  });
+
   it("streams the answer with the whole conversation as context and counts one use", async () => {
     mockStreamGeminiChat.mockResolvedValue({
       modelUsed: "gemini-3.5-flash-lite",
@@ -140,7 +167,8 @@ describe("POST /api/ai/chat", () => {
       { role: "model", text: "Bu o'simliklardagi jarayon." },
       { role: "user", text: "Soddaroq tushuntiring" },
     ]);
-    expect(options.systemInstruction).toBe(AI_PROMPTS.STUDY_CHAT_SYSTEM);
+    expect(options.systemInstruction).toContain(AI_PROMPTS.STUDY_CHAT_SYSTEM);
+    expect(options.systemInstruction).toMatch(/Bugungi sana: \d{4}-\d{2}-\d{2}\./);
 
     expect(mockDeductUserAiCredit).toHaveBeenCalledWith("user-chat-1", "chat");
     expect(mockTrackAIUsage).toHaveBeenCalledWith(

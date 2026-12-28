@@ -591,10 +591,17 @@ export async function generateGeminiContent(
   }
 }
 
+/** A picture the user attached to a chat turn (base64, without the data URL prefix). */
+export interface GeminiChatImage {
+  mimeType: string;
+  data: string;
+}
+
 /** One turn of a chat conversation, oldest first. */
 export interface GeminiChatTurn {
   role: "user" | "model";
   text: string;
+  images?: GeminiChatImage[];
 }
 
 export interface GeminiChatStreamOptions {
@@ -607,10 +614,15 @@ export interface GeminiChatStreamOptions {
   signal?: AbortSignal;
 }
 
+export interface GeminiChatUsage extends GeminiUsageMetadata {
+  /** The answer reached the length limit and stops before its end. */
+  truncated?: boolean;
+}
+
 export interface GeminiChatStream {
   modelUsed: string;
   /** Yields the answer piece by piece and returns the token usage when it ends. */
-  chunks: AsyncGenerator<string, GeminiUsageMetadata, void>;
+  chunks: AsyncGenerator<string, GeminiChatUsage, void>;
 }
 
 /**
@@ -651,7 +663,10 @@ export async function streamGeminiChat(
     await enterRequestSlot(ctx);
   }
 
-  const contents = turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] }));
+  const contents = turns.map((turn) => ({
+    role: turn.role,
+    parts: [...(turn.images ?? []).map((image) => ({ inlineData: image })), { text: turn.text }],
+  }));
   const promptChars = turns.reduce((sum, turn) => sum + turn.text.length, 0);
   const aiClient = getGenAI(currentApiKey);
   const startTime = Date.now();
@@ -680,9 +695,10 @@ export async function streamGeminiChat(
         acquired = false;
         rateLimiter.recordSuccess(modelCandidate);
 
-        const chunks = (async function* (): AsyncGenerator<string, GeminiUsageMetadata, void> {
+        const chunks = (async function* (): AsyncGenerator<string, GeminiChatUsage, void> {
           let answerChars = 0;
           let usageMetadata: UsageMetadata | undefined;
+          let truncated = false;
           try {
             for await (const chunk of result.stream) {
               let text = "";
@@ -692,6 +708,7 @@ export async function streamGeminiChat(
                 text = ""; // a blocked or empty candidate: nothing to show
               }
               if (chunk.usageMetadata) usageMetadata = chunk.usageMetadata;
+              if (chunk.candidates?.[0]?.finishReason === "MAX_TOKENS") truncated = true;
               if (text) {
                 answerChars += text.length;
                 yield text;
@@ -708,6 +725,7 @@ export async function streamGeminiChat(
               candidatesTokenCount,
               totalTokenCount,
               durationMs: Date.now() - startTime,
+              truncated,
             };
           } finally {
             if (ctx) await leaveRequestSlot(ctx);

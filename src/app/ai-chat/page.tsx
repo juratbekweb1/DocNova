@@ -4,25 +4,36 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import ReactMarkdown from "react-markdown";
 import {
   ArrowUp,
   Bot,
+  Check,
+  Copy,
   FileText,
   GraduationCap,
+  ImagePlus,
   Leaf,
   Library,
   LogIn,
   MessageSquareHeart,
   MessageSquarePlus,
   PenLine,
+  RotateCcw,
   Sparkles,
   Square,
   User,
+  X,
 } from "lucide-react";
 import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { useToast } from "@/hooks/use-toast";
-import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/ai/chat-turns";
+import { ChatAnswer } from "@/components/chat/chat-answer";
+import { isPicture, readChatImage } from "@/lib/ai/chat-image";
+import {
+  MAX_CHAT_CONTEXT_IMAGE_CHARS,
+  MAX_CHAT_CONTEXT_IMAGES,
+  MAX_CHAT_IMAGES,
+  MAX_CHAT_MESSAGE_CHARS,
+} from "@/lib/ai/chat-turns";
 import { NovaStar } from "@/components/holiday/nova-star";
 import { StarFir } from "@/components/holiday/star-fir";
 import { useHoliday } from "@/components/holiday/use-holiday";
@@ -34,6 +45,8 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  /** Pictures sent with a question, as data URLs. */
+  images?: string[];
   failed?: boolean;
 }
 
@@ -55,19 +68,65 @@ function newId(): string {
   return Math.random().toString(36).slice(2, 11);
 }
 
-const markdownClass =
-  "text-foreground space-y-3 text-sm leading-relaxed break-words " +
-  "[&_a]:text-gilt [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 " +
-  "[&_code]:bg-surface-elevated [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[13px] " +
-  "[&_h1]:text-base [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-bold [&_h3]:font-semibold " +
-  "[&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 " +
-  "[&_pre]:bg-surface-elevated [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:p-3 " +
-  "[&_strong]:font-semibold [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 " +
-  "[&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1";
+/** The open conversation survives a page refresh, in this tab only and per user. */
+const chatKey = (userId: string) => `docnova:ai-chat:${userId}`;
+const DRAFT_KEY = "docnova:ai-chat:draft";
+
+function readStore<T>(key: string): T | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(key) ?? "null") as T | null;
+  } catch {
+    return null;
+  }
+}
+
+function saveChat(userId: string, messages: ChatMessage[]) {
+  const key = chatKey(userId);
+  try {
+    if (messages.length === 0) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify(messages));
+  } catch {
+    // Too many pictures for the browser's store: keep the words.
+    try {
+      const words = messages.map((m) => ({
+        ...m,
+        images: undefined,
+        content: m.content || (m.images ? "(rasm)" : ""),
+      }));
+      sessionStorage.setItem(key, JSON.stringify(words));
+    } catch {
+      /* storage is off: the chat still works, it just is not kept */
+    }
+  }
+}
+
+/** What the model needs to know: finished exchanges, with the newest pictures that fit. */
+function toHistory(messages: ChatMessage[], newImages: string[]) {
+  let count = newImages.length;
+  let chars = newImages.join("").length;
+  return messages
+    .filter((m, i) => !m.failed && !messages[i + 1]?.failed && (m.content.trim() || m.images))
+    .reverse()
+    .map(({ role, content, images }) => {
+      if (!images) return { role, content };
+      count += images.length;
+      chars += images.join("").length;
+      return count <= MAX_CHAT_CONTEXT_IMAGES && chars <= MAX_CHAT_CONTEXT_IMAGE_CHARS
+        ? { role, content, images }
+        : { role, content: content || "(rasm)" };
+    })
+    .reverse();
+}
+
+const actionClass =
+  "text-foreground-secondary hover:bg-surface-elevated hover:text-foreground flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs transition-colors";
+
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
 export default function AiChatPage() {
   const router = useRouter();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const userId = session?.user?.id;
   const { toast } = useToast();
   const holiday = useHoliday();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -75,13 +134,50 @@ export default function AiChatPage() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [upgradeText, setUpgradeText] = useState<string | undefined>();
+  const [images, setImages] = useState<string[]>([]);
+  const [readingImages, setReadingImages] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
+  const restoredFor = useRef<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  // Follow the answer as it is written, unless the reader has scrolled up.
   useEffect(() => {
-    if (messages.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const list = listRef.current;
+    if (list && followRef.current && messages.length > 0) list.scrollTop = list.scrollHeight;
   }, [messages]);
+
+  useEffect(() => {
+    if (!userId || restoredFor.current === userId) return;
+    restoredFor.current = userId;
+    const saved = readStore<ChatMessage[]>(chatKey(userId));
+    const draft = readStore<string>(DRAFT_KEY);
+    sessionStorage.removeItem(DRAFT_KEY);
+    queueMicrotask(() => {
+      if (Array.isArray(saved)) {
+        setMessages(
+          saved.map((m) =>
+            m.role === "assistant" && !m.content
+              ? { ...m, content: "Javob kelmay qoldi.", failed: true }
+              : m
+          )
+        );
+      }
+      if (typeof draft === "string") setInput(draft);
+    });
+  }, [userId]);
+
+  const messageCount = messages.length;
+  useEffect(() => {
+    if (userId && messageCount > 0) saveChat(userId, messages);
+    // Saved when a question is sent and when its answer ends, not on every streamed word.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, messageCount, isStreaming]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -97,11 +193,44 @@ export default function AiChatPage() {
       return next;
     });
 
-  const send = async (text: string) => {
-    const question = text.trim();
-    if (!question || isStreaming) return;
+  const goToLogin = (draft: string) => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      /* storage is off */
+    }
+    router.push(LOGIN_URL);
+  };
+
+  const addFiles = async (files: File[]) => {
+    const pictures = files.filter(isPicture);
+    if (files.length === 0 || readingImages) return;
     if (!isSignedIn) {
-      router.push(LOGIN_URL);
+      goToLogin(input);
+      return;
+    }
+    const room = MAX_CHAT_IMAGES - images.length;
+    let problem = "";
+    if (pictures.length < files.length) problem = "Chatga faqat rasm yuborish mumkin (JPG, PNG).";
+    if (pictures.length > room) problem = `Bitta savolga ko'pi bilan ${MAX_CHAT_IMAGES} ta rasm.`;
+
+    setReadingImages(true);
+    const read = await Promise.allSettled(pictures.slice(0, room).map(readChatImage));
+    setReadingImages(false);
+    const ready = read.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    if (ready.length < read.length) {
+      problem = "Bu rasmni ochib bo'lmadi. JPG yoki PNG rasm tanlang yoki skrinshot yuboring.";
+    }
+    setImages((prev) => [...prev, ...ready].slice(0, MAX_CHAT_IMAGES));
+    if (problem) toast({ title: "Rasm", description: problem, variant: "destructive" });
+    if (!isTouch()) inputRef.current?.focus();
+  };
+
+  const send = async (text: string, pictures: string[] = images, earlier = messages) => {
+    const question = text.trim();
+    if ((!question && pictures.length === 0) || isStreaming || readingImages) return;
+    if (!isSignedIn) {
+      goToLogin(question);
       return;
     }
     if (question.length > MAX_CHAT_MESSAGE_CHARS) {
@@ -113,13 +242,19 @@ export default function AiChatPage() {
       return;
     }
 
-    const history = messages
-      .filter((m) => !m.failed && m.content.trim())
-      .map(({ role, content }) => ({ role, content }));
-    const userMessage: ChatMessage = { id: newId(), role: "user", content: question };
-    setMessages((prev) => [...prev, userMessage, { id: newId(), role: "assistant", content: "" }]);
+    const sent = pictures.length > 0 ? { images: pictures } : {};
+    const history = toHistory(earlier, pictures);
+    const userMessage: ChatMessage = { id: newId(), role: "user", content: question, ...sent };
+    followRef.current = true;
+    setMessages([...earlier, userMessage, { id: newId(), role: "assistant", content: "" }]);
     setInput("");
+    setImages([]);
     setIsStreaming(true);
+    const takeBack = () => {
+      setMessages(earlier);
+      setInput(question);
+      setImages(pictures);
+    };
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -128,25 +263,34 @@ export default function AiChatPage() {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [...history, { role: "user", content: question }] }),
+        body: JSON.stringify({
+          messages: [...history, { role: "user", content: question, ...sent }],
+        }),
         signal: controller.signal,
       });
 
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
         if (res.status === 401 || data.requireLogin) {
-          router.push(LOGIN_URL);
+          takeBack();
+          goToLogin(question);
           return;
         }
         if (res.status === 403 || data.requireUpgrade) {
           setUpgradeText(data.upgradeMessage);
           setShowUpgrade(true);
-          setMessages((prev) => prev.slice(0, -2));
-          setInput(question);
+          takeBack();
           return;
         }
-        throw new Error(data.error || "Javob olishda xatolik yuz berdi.");
+        throw new Error(
+          (res.status === 413 && "Rasmlar hajmi katta. Kamroq rasm yuboring.") ||
+            data.error ||
+            "Javob olishda xatolik yuz berdi."
+        );
       }
+
+      const left = Number(res.headers.get("X-Chat-Remaining") ?? NaN);
+      setRemaining(Number.isFinite(left) ? left : null);
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -161,40 +305,82 @@ export default function AiChatPage() {
         updateLast((m) => (m.content ? m : { ...m, content: "_To'xtatildi._", failed: true }));
       } else {
         const message =
-          err instanceof Error && err.message ? err.message : "Server bilan aloqa uzildi.";
+          err instanceof Error && !(err instanceof TypeError) && err.message
+            ? err.message
+            : "Aloqa uzildi. Internetni tekshirib, qayta urinib ko'ring.";
         updateLast((m) => ({
           ...m,
-          content: m.content
-            ? `${m.content}\n\n_Javob uzilib qoldi. Qayta so'rab ko'ring._`
-            : message,
+          content: m.content ? `${m.content}\n\n_Javob uzilib qoldi._` : message,
           failed: true,
         }));
       }
     } finally {
       abortRef.current = null;
       setIsStreaming(false);
-      inputRef.current?.focus();
+      // On a phone this would open the keyboard over the answer.
+      if (!isTouch()) inputRef.current?.focus();
     }
   };
 
   const stop = () => abortRef.current?.abort();
 
+  const retry = () => {
+    const question = messages[messages.length - 2];
+    if (question?.role === "user") {
+      void send(question.content, question.images ?? [], messages.slice(0, -2));
+    }
+  };
+
+  const copy = async (msg: ChatMessage) => {
+    try {
+      await navigator.clipboard.writeText(msg.content);
+      setCopiedId(msg.id);
+      setTimeout(() => setCopiedId((id) => (id === msg.id ? null : id)), 1500);
+    } catch {
+      toast({ title: "Nusxa olinmadi", variant: "destructive" });
+    }
+  };
+
   const newChat = () => {
     abortRef.current?.abort();
+    if (userId) saveChat(userId, []);
     setMessages([]);
     setInput("");
+    setImages([]);
     inputRef.current?.focus();
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) {
       e.preventDefault();
       void send(input);
     }
   };
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] flex-col md:h-[calc(100dvh-80px)]">
+    <div
+      className="relative flex h-[calc(100dvh-64px)] flex-col md:h-[calc(100dvh-80px)]"
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDragging(false);
+        void addFiles(Array.from(e.dataTransfer.files));
+      }}
+    >
+      {dragging && (
+        <div className="bg-background/85 border-gilt! text-foreground pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed text-base font-semibold">
+          <ImagePlus className="text-gilt h-9 w-9" />
+          Rasmni shu yerga tashlang
+        </div>
+      )}
       {/* Header */}
       <div className={cn(holiday && "pt-7")}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -235,7 +421,14 @@ export default function AiChatPage() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto">
+      <div
+        ref={listRef}
+        onScroll={(e) => {
+          const { scrollHeight, scrollTop, clientHeight } = e.currentTarget;
+          followRef.current = scrollHeight - scrollTop - clientHeight < 80;
+        }}
+        className="flex-1 overflow-y-auto"
+      >
         <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center pt-4 text-center sm:pt-8">
@@ -261,7 +454,8 @@ export default function AiChatPage() {
                 style={order(3)}
               >
                 Savol bering, mavzuni tushuntirib beraman, reja tuzaman yoki matningizni ilmiy
-                uslubga keltiraman. Suhbat davomida oldingi gaplarimizni eslab qolaman.
+                uslubga keltiraman. Masala yoki konspekt rasmini ham yuborishingiz mumkin. Suhbat
+                davomida oldingi gaplarimizni eslab qolaman.
               </p>
 
               {status === "unauthenticated" && (
@@ -312,6 +506,22 @@ export default function AiChatPage() {
                   </div>
                   {isUser ? (
                     <div className="bg-surface-elevated border-border text-foreground max-w-[85%] rounded-2xl rounded-tr-sm border px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap sm:max-w-[75%]">
+                      {msg.images && (
+                        <div className={cn("flex flex-wrap gap-2", msg.content && "mb-2")}>
+                          {msg.images.map((src, n) => (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={n}
+                              src={src}
+                              alt={`Yuborilgan rasm ${n + 1}`}
+                              className={cn(
+                                "rounded-xl object-contain",
+                                msg.images!.length > 1 ? "max-h-40" : "max-h-72"
+                              )}
+                            />
+                          ))}
+                        </div>
+                      )}
                       {msg.content}
                     </div>
                   ) : (
@@ -319,12 +529,35 @@ export default function AiChatPage() {
                       className={`min-w-0 flex-1 pt-1 ${msg.failed ? "text-foreground-secondary" : ""}`}
                     >
                       {msg.content ? (
-                        <div className={markdownClass}>
-                          <ReactMarkdown>{msg.content}</ReactMarkdown>
-                          {isLastStreaming && (
+                        <>
+                          <ChatAnswer text={msg.content} />
+                          {isLastStreaming ? (
                             <span className="bg-gilt ml-0.5 inline-block h-4 w-1.5 animate-pulse align-middle" />
+                          ) : (
+                            <div className="mt-2 -ml-2 flex gap-1">
+                              {!msg.failed && (
+                                <button
+                                  type="button"
+                                  onClick={() => void copy(msg)}
+                                  className={actionClass}
+                                >
+                                  {copiedId === msg.id ? (
+                                    <Check className="text-gilt h-3.5 w-3.5" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                  {copiedId === msg.id ? "Nusxa olindi" : "Nusxalash"}
+                                </button>
+                              )}
+                              {i === messages.length - 1 && !isStreaming && (
+                                <button type="button" onClick={retry} className={actionClass}>
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  {msg.failed ? "Qayta urinish" : "Boshqacha javob"}
+                                </button>
+                              )}
+                            </div>
                           )}
-                        </div>
+                        </>
                       ) : (
                         waitingFirstChunk && (
                           <div className="text-foreground-secondary flex items-center gap-3 text-sm">
@@ -339,7 +572,6 @@ export default function AiChatPage() {
               );
             })
           )}
-          <div ref={endRef} />
         </div>
       </div>
 
@@ -352,44 +584,103 @@ export default function AiChatPage() {
           }}
           className="mx-auto max-w-4xl px-4 py-3 sm:px-6"
         >
-          <div className={cn(styles.box, "flex items-end gap-2 p-2")}>
-            <textarea
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              rows={1}
-              maxLength={MAX_CHAT_MESSAGE_CHARS}
-              placeholder={
-                status === "unauthenticated"
-                  ? "Savol berish uchun avval tizimga kiring"
-                  : "Savolingizni yozing... (Shift+Enter — yangi qator)"
-              }
-              aria-label="Savolingiz"
-              className="text-foreground placeholder:text-foreground-muted [field-sizing:content] max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-sm focus:outline-none"
-            />
-            {isStreaming ? (
+          <div className={cn(styles.box, "p-2")}>
+            {(images.length > 0 || readingImages) && (
+              <div className="flex flex-wrap items-center gap-3 px-1 pt-1 pb-3">
+                {images.map((src, n) => (
+                  <div key={n} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Tanlangan rasm ${n + 1}`}
+                      className="h-16 w-16 rounded-xl object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setImages((prev) => prev.filter((_, k) => k !== n))}
+                      aria-label={`${n + 1}-rasmni olib tashlash`}
+                      className="bg-foreground text-background absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {readingImages && (
+                  <span className="text-foreground-secondary text-xs">Rasm tayyorlanmoqda...</span>
+                )}
+              </div>
+            )}
+            <div className="flex items-end gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  void addFiles(files);
+                }}
+              />
               <button
                 type="button"
-                onClick={stop}
-                aria-label="To'xtatish"
-                className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors"
+                onClick={() => (isSignedIn ? fileRef.current?.click() : goToLogin(input))}
+                disabled={readingImages || images.length >= MAX_CHAT_IMAGES || status === "loading"}
+                title="Rasm qo'shish"
+                aria-label="Rasm qo'shish"
+                className="text-gilt hover:bg-surface-elevated flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40"
               >
-                <Square className="h-4 w-4 fill-current" />
+                <ImagePlus className="h-5 w-5" />
               </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                aria-label="Yuborish"
-                className="bg-gilt text-background hover:bg-gilt/90 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40"
-              >
-                <ArrowUp className="h-5 w-5" />
-              </button>
-            )}
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKeyDown}
+                onPaste={(e) => {
+                  const files = Array.from(e.clipboardData.files);
+                  // Text copied from Word also carries a picture of itself: keep the text then.
+                  if (files.length === 0 || e.clipboardData.getData("text/plain")) return;
+                  e.preventDefault();
+                  void addFiles(files);
+                }}
+                rows={1}
+                maxLength={MAX_CHAT_MESSAGE_CHARS}
+                placeholder={
+                  status === "unauthenticated"
+                    ? "Savol berish uchun avval tizimga kiring"
+                    : images.length > 0
+                      ? "Rasm bo'yicha savol..."
+                      : "Savol yoki rasm yuboring..."
+                }
+                aria-label="Savolingiz"
+                className="text-foreground placeholder:text-foreground-muted [field-sizing:content] max-h-40 min-h-[40px] flex-1 resize-none bg-transparent px-1 py-2 text-base focus:outline-none sm:text-sm"
+              />
+              {isStreaming ? (
+                <button
+                  type="button"
+                  onClick={stop}
+                  aria-label="To'xtatish"
+                  className="border-border bg-surface-elevated text-foreground hover:bg-border/60 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors"
+                >
+                  <Square className="h-4 w-4 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={(!input.trim() && images.length === 0) || readingImages}
+                  aria-label="Yuborish"
+                  className="bg-gilt text-background hover:bg-gilt/90 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40"
+                >
+                  <ArrowUp className="h-5 w-5" />
+                </button>
+              )}
+            </div>
           </div>
           <p className="text-foreground-muted mt-2 text-center text-[11px]">
             AI xato qilishi mumkin. Muhim ma&apos;lumotlarni manbalar bilan tekshiring.
+            {remaining !== null && ` Bu oy yana ${remaining} ta savol qoldi.`}
           </p>
         </form>
       </div>
