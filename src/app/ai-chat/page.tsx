@@ -29,7 +29,6 @@ import { useToast } from "@/hooks/use-toast";
 import { ChatAnswer } from "@/components/chat/chat-answer";
 import { isPicture, readChatImage } from "@/lib/ai/chat-image";
 import {
-  MAX_CHAT_CONTEXT_IMAGE_CHARS,
   MAX_CHAT_CONTEXT_IMAGES,
   MAX_CHAT_IMAGES,
   MAX_CHAT_MESSAGE_CHARS,
@@ -100,10 +99,13 @@ function saveChat(userId: string, messages: ChatMessage[]) {
   }
 }
 
+/** Earlier pictures go along with every question, so they get only a small share of the upload. */
+const MAX_RESENT_IMAGE_CHARS = 600_000;
+
 /** What the model needs to know: finished exchanges, with the newest pictures that fit. */
 function toHistory(messages: ChatMessage[], newImages: string[]) {
   let count = newImages.length;
-  let chars = newImages.join("").length;
+  let chars = 0;
   return messages
     .filter((m, i) => !m.failed && !messages[i + 1]?.failed && (m.content.trim() || m.images))
     .reverse()
@@ -111,7 +113,7 @@ function toHistory(messages: ChatMessage[], newImages: string[]) {
       if (!images) return { role, content };
       count += images.length;
       chars += images.join("").length;
-      return count <= MAX_CHAT_CONTEXT_IMAGES && chars <= MAX_CHAT_CONTEXT_IMAGE_CHARS
+      return count <= MAX_CHAT_CONTEXT_IMAGES && chars <= MAX_RESENT_IMAGE_CHARS
         ? { role, content, images }
         : { role, content: content || "(rasm)" };
     })
@@ -205,7 +207,7 @@ export default function AiChatPage() {
   const addFiles = async (files: File[]) => {
     const pictures = files.filter(isPicture);
     if (files.length === 0 || readingImages) return;
-    if (!isSignedIn) {
+    if (status === "unauthenticated") {
       goToLogin(input);
       return;
     }
@@ -229,6 +231,7 @@ export default function AiChatPage() {
   const send = async (text: string, pictures: string[] = images, earlier = messages) => {
     const question = text.trim();
     if ((!question && pictures.length === 0) || isStreaming || readingImages) return;
+    if (status === "loading") return; // the page is still finding out who this is
     if (!isSignedIn) {
       goToLogin(question);
       return;
@@ -562,7 +565,9 @@ export default function AiChatPage() {
                         waitingFirstChunk && (
                           <div className="text-foreground-secondary flex items-center gap-3 text-sm">
                             <NovaStar className={cn(styles.thinking, "text-gilt h-5 w-5")} />
-                            Nova o&apos;ylamoqda...
+                            {messages[i - 1]?.images
+                              ? "Rasm yuborilmoqda va o'qilmoqda..."
+                              : "Nova o'ylamoqda..."}
                           </div>
                         )
                       )}
